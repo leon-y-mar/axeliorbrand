@@ -18,6 +18,7 @@
 --p:#9D44B5;--p2:light-dark(#86379C,#C88BDA);--pt:light-dark(#F7EFFA,#24132A);
 --ok:light-dark(#098551,#2BB57A);--bad:light-dark(#CF202F,#F0616D);--wn:light-dark(#B26B00,#F2A93B)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+[hidden]{display:none!important}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance;letter-spacing:-.01em}
@@ -74,9 +75,9 @@ main{padding:36px clamp(20px,4vw,56px) 80px;max-width:880px;width:100%}
 .chat{border-left:1px solid var(--line);display:flex;flex-direction:column;height:100vh;position:sticky;top:0;background:var(--bg)}
 .ch{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
 .ch .t{flex:1}.ch b{font-weight:600}.ch small{display:block;color:var(--mut);font-size:12px}
-.sw{width:40px;height:24px;border-radius:99px;background:var(--bg2);position:relative;transition:.2s;flex:none}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--bg2);position:relative;transition:.2s;flex:none}
 .sw:after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
-.sw[aria-checked=true]{background:var(--p)}.sw[aria-checked=true]:after{left:19px}
+.sw[aria-checked=true]{background:var(--p)}.sw[aria-checked=true]:after{left:21px}.sw:before{content:"";position:absolute;inset:-9px -2px}
 .apl{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:var(--mut)}
 .apl.on{color:var(--p2)}
 .msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px;scroll-behavior:smooth}
@@ -92,7 +93,8 @@ main{padding:36px clamp(20px,4vw,56px) 80px;max-width:880px;width:100%}
 .drop svg{width:20px;height:20px;color:var(--p2)}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{border:1px solid var(--line);border-radius:99px;padding:0 12px;min-height:32px;font-size:12px;font-weight:600}
-.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true]{background:var(--pt);border-color:var(--p);color:var(--p2)}
+.file svg{width:18px;height:18px;flex:none;color:var(--p2)}.file>button[aria-label]{width:32px;height:32px;border-radius:8px;flex:none}.file>button[aria-label]:hover{background:var(--line)}
 .file{display:flex;align-items:center;gap:8px;background:var(--bg3);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600}
 .file span{flex:1}
 .steps{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:13px}
@@ -112,7 +114,8 @@ main{padding:36px clamp(20px,4vw,56px) 80px;max-width:880px;width:100%}
 .cnt{font-size:12px;color:var(--p2);font-weight:600}
 .seg{display:inline-flex;background:var(--bg2);border-radius:99px;padding:3px;gap:2px}
 .seg button{padding:0 12px;min-height:30px;border-radius:99px;font-size:12px;font-weight:600}
-.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 2px #0002}
+.seg button[aria-pressed=true]{background:var(--p);color:#fff}
+.seg button.sg:not([aria-pressed=true]){outline:1.5px dashed var(--p);outline-offset:-4px;color:var(--p2)}
 .sel{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--bg);font-size:14px;margin-bottom:10px}
 .tb{width:100%;border-collapse:collapse;font-size:13px}
 .tb td{padding:7px 0;border-bottom:1px solid var(--line)}.tb td:last-child{text-align:right}
@@ -120,7 +123,7 @@ main{padding:36px clamp(20px,4vw,56px) 80px;max-width:880px;width:100%}
 .note{background:var(--bg3);border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
 .cdn{font-size:12px;color:var(--p2);font-weight:600}
 .done{color:var(--ok);font-weight:600;font-size:13px}
-.sc{padding:8px 12px 0;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.sc{padding:8px 12px 0;display:flex;flex-wrap:wrap;gap:6px}
 .sc::-webkit-scrollbar{display:none}
 .scb{flex:none;border:1px solid var(--line);border-radius:99px;padding:0 12px;min-height:32px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
 .scb:hover{border-color:var(--p)}
@@ -148,6 +151,9 @@ main{padding:36px clamp(20px,4vw,56px) 80px;max-width:880px;width:100%}
 .fab{display:none}
 .toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:99px;font-size:13px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:40}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.pbar{display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--pt);color:var(--p2);font-size:12px;font-weight:600;border-bottom:1px solid var(--line)}.pbar svg{width:12px;height:12px}
+.fab b{background:var(--p);color:#fff;border-radius:99px;font-size:11px;padding:0 7px;line-height:20px}
+.hint{font-size:12px;color:var(--wn);font-weight:600}
 .in-a{animation:ia .3s ease}@keyframes ia{from{opacity:0;transform:translateY(6px)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media(max-width:1100px){#app{grid-template-columns:64px minmax(0,1fr) 360px}}
@@ -186,6 +192,7 @@ main{padding:36px clamp(20px,4vw,56px) 80px;max-width:880px;width:100%}
     <div class="ch"><div class="mark" aria-hidden="true"></div><div class="t"><b>Axel</b><small id="chs">Listo</small></div>
       <div class="apl" id="apl"><span>Piloto</span><button class="sw" id="auto" role="switch" aria-checked="false" aria-label="Piloto automático"></button></div>
       <button class="btn sec xbtn" id="xc" style="min-height:34px;padding:0 12px" aria-label="Cerrar chat">✕</button></div>
+    <div class="pbar" id="pbar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Piloto: avanza solo en pasos reversibles. Altas y excepciones te esperan.</div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="sc" id="sc"></div>
     <form class="cmp" id="cf"><div class="cf" style="flex-wrap:wrap"><div class="att" id="att" style="width:100%" hidden></div>
@@ -193,7 +200,7 @@ main{padding:36px clamp(20px,4vw,56px) 80px;max-width:880px;width:100%}
       <input type="text" id="ci" autocomplete="off" placeholder="Pídele algo a Axel" aria-label="Mensaje">
       <button class="send" aria-label="Enviar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div></form>
   </aside>
-  <button class="fab" id="fab"><span class="mark"></span>Axel</button>
+  <button class="fab" id="fab"><span class="mark"></span>Axel<b id="fabn"></b></button>
 </div>
 <div class="scrim" id="scrim"></div>
 <aside class="dr" id="dr" aria-label="Detalle"></aside>
@@ -221,9 +228,9 @@ const DELS=["C1","C2","C3","BPMN","Despliegue","ARQC","ARQL"];
 const S={auto:store.get("auto",false),sc:store.get("sc",["c4","imp","gob"]),msgs:[],files:[],timer:null,
  dec:[{id:"d1",k:"alta",t:"svc-conciliacion-legacy",s:"Servicio sin registrar · falta dueño de negocio",f:{dn:"",dt:"M. Rojas",ci:"Producción",cr:"Media",ifs:"SFTP core · DB pagos"}},
       {id:"d2",k:"alta",t:"pagos-webhook-gw",s:"Servicio sin registrar · atributos completos",f:{dn:"Tesorería",dt:"Core Pagos",ci:"Producción",cr:"Alta",ifs:"REST /callbacks · Kafka"}},
-      {id:"d3",k:"dev",t:"Portal clientes sin SSO",s:"Desvío RIE-P1 · detectado por Gobernanza"},
+      {id:"d3",k:"dev",t:"Portal clientes sin SSO",s:"Desvío RIE-P1 · detectado por Gobernanza",fi:0},
       {id:"d4",k:"dup",t:"Pagos Express duplica a API Pagos v2",s:"$180k/año · Portafolio sugiere eliminar"}],
- jobs:[{id:"j1",t:"Documentación C4 · pagos-core.zip",s:"Esperando que elijas los flujos",p:45,wait:true}],apm:42};
+ jobs:[{id:"j1",t:"Documentación C4 · pagos-core.zip",s:"Esperando que elijas los flujos",p:45,wait:true,cid:null}],apm:42};
 
 /* ---------- dashboard ---------- */
 function dash(){const n=S.dec.length;
@@ -232,11 +239,11 @@ function dash(){const n=S.dec.length;
  <div class="kpis">
   <div class="kpi"><b>${S.apm}</b><span>Apps en APM</span><i class="up">+${S.apm-40}</i></div>
   <div class="kpi"><b>${S.dec.filter(d=>d.k==="dev").length}</b><span>Desvíos abiertos</span></div>
-  <div class="kpi"><b>3 m</b><span>A fin de soporte</span><i class="dn">Java 8</i></div>
-  <div class="kpi"><b>$12.4</b><span>Gasto de agentes · de $50</span></div></div>
+  <div class="kpi"><b>3 meses</b><span>A fin de soporte</span><i class="dn">Java 8</i></div>
+  <div class="kpi"><b>$12.4</b><span>Gasto · tope $50</span></div></div>
  <div class="sec-b"><div class="sh"><h2>Para decidir</h2><span class="mut sm">${n}</span></div>
- ${n?S.dec.map(d=>`<div class="row in-a"><span class="ic ${d.k==="alta"?"p":""}">${d.k==="alta"?I.search:d.k==="dev"?I.shield:I.grid}</span><div class="t"><b>${esc(d.t)}</b><small>${esc(d.s)}</small></div>
-  ${d.k==="alta"?`<span class="lock" title="El piloto automático nunca aprueba altas">${I.lock}Solo tú</span><button class="btn sec" data-rev="${d.id}">Revisar</button>`:`<button class="btn sec" data-ask="${d.k==="dev"?"gob":"dup"}" data-dec="${d.id}">Abrir con Axel</button>`}</div>`).join(""):`<p class="mut">Nada pendiente.</p>`}</div>
+ ${n?S.dec.map(d=>`<div class="row"><span class="ic ${d.k==="alta"?"p":""}">${d.k==="alta"?I.search:d.k==="dev"?I.shield:I.grid}</span><div class="t"><b>${esc(d.t)}</b><small>${esc(d.s)}</small></div>
+  ${d.k==="alta"?`<span class="lock" title="El piloto automático nunca aprueba altas">${I.lock}Solo tú</span><button class="btn sec" data-rev="${d.id}">Revisar</button>`:`<button class="btn sec" data-open="${d.id}">Abrir con Axel</button>`}</div>`).join(""):`<p class="mut">Nada pendiente.</p>`}</div>
  <div class="sec-b"><div class="sh"><h2>En curso</h2></div>
  ${S.jobs.map(j=>`<div class="row"><span class="ic p">${I.doc}</span><div class="t"><b>${esc(j.t)}</b><small>${esc(j.s)}</small><div class="prog"><b style="width:${j.p}%"></b></div></div>${j.wait?`<button class="btn pri" data-job="${j.id}">Continuar</button>`:`<span class="mut sm">${j.p}%</span>`}</div>`).join("")||`<p class="mut">Sin trabajos en curso.</p>`}</div>
  <div class="sec-b"><div class="sh"><h2>Mientras no estabas</h2></div><div class="feed">
@@ -251,12 +258,12 @@ const me=t=>{S.msgs.push({who:"me",t});chat(true)};
 function newCard(k,o={}){const c={k,id:Math.random().toString(36).slice(2,7),st:"ask",...o};
  if(k==="c4"){c.files=c.files||[];c.dels=new Set(["C1","C2","ARQC"]);c.fl=new Set([0,1,2,3,4,5]);if(c.files.length&&!o.st)c.st="ready"}
  if(k==="imp"){c.svc=o.svc||"api-pagos-v1";c.chg=o.chg||"Retirar"}
- if(k==="gob"){c.lvl="crit";c.res={}}
+ if(k==="gob"){c.lvl="crit";c.res={};if(o.fi!==undefined)c.st="done"}
  if(k==="alt"){c.w={costo:3,riesgo:5,plazo:2};c.pick=null}
  if(k==="dup"){c.t={}}
  return c}
 const INTRO={c4:"Sube el .zip del repo y elige qué necesitas. Yo detecto contenedores y flujos.",imp:"¿Qué servicio y qué cambio?",gob:"¿Qué reviso y con qué nivel de gobierno?",alt:"Ajusta tus prioridades; reordeno las opciones.",dup:"Revisé el repositorio de aplicaciones.",shadow:"Busqué en Git, nube, DNS y API Gateway."};
-function ask(k,o){const c=newCard(k,o);ax(INTRO[k],c);if(["dup","shadow"].includes(k))runCard(c,["Leyendo fuentes","Cruzando con el APM"],"done");if(k==="c4"&&c.st==="pick")checkpoint(c)}
+function ask(k,o={}){const c=newCard(k,o);ax(o.intro||INTRO[k],c);if(k==="c4"&&!c.jid){const j={id:"j"+c.id,t:"Documentación C4",s:"",p:5,wait:true,cid:c.id};c.jid=j.id;S.jobs.push(j);sync()}if(["dup","shadow"].includes(k))runCard(c,["Leyendo fuentes","Cruzando con el APM"],"done");if(k==="c4"&&c.st==="pick")checkpoint(c)}
 function route(t){t=t.toLowerCase();
  if(/c4|document|diagrama|arqc|arql|zip/.test(t))return"c4";
  if(/rompe|impacto|depende|afecta|retir|migr/.test(t))return"imp";
@@ -267,9 +274,15 @@ function route(t){t=t.toLowerCase();
 
 function runCard(c,steps,next,after){c.st="run";c.steps=steps;c.i=0;setStatus("Trabajando…");chat();
  const tick=()=>{if(c.st!=="run")return;c.i++;if(c.i>steps.length){c.st=next;setStatus("Listo");chat(true);after&&after();return}chat();c.t1=setTimeout(tick,700)};c.t1=setTimeout(tick,500)}
-function checkpoint(c){clearInterval(S.timer);if(!S.auto)return;c.cd=5;S.timer=setInterval(()=>{if(c.st!=="pick"){clearInterval(S.timer);return}c.cd--;if(c.cd<=0){clearInterval(S.timer);c.cd=null;gen(c)}else{const e=document.querySelector(`[data-cd="${c.id}"]`);if(e)e.textContent=`Piloto: continúo en ${c.cd}s`}},1000);chat()}
-function gen(c){clearInterval(S.timer);c.cd=null;runCard(c,["Aplicando plantilla C4 oficial","Generando "+[...c.dels].join(", ")],"done",()=>{const j=S.jobs.find(j=>j.id==="j1");if(j&&c.job){S.jobs=S.jobs.filter(x=>x!==j);dash()}ax("Listo. ¿Lo paso por el filtro previo antes del comité?")})}
-const setStatus=t=>$("#chs").textContent=t;
+function checkpoint(c){clearInterval(S.timer);if(!S.auto)return;c.cd=5;S.timer=setInterval(()=>{if(c.st!=="pick"){clearInterval(S.timer);return}c.cd--;if(c.cd<=0){clearInterval(S.timer);c.cd=null;gen(c)}else{const e=document.querySelector(`[data-cd="${c.id}"]`);if(e)e.textContent=`Piloto: continúo en ${c.cd}s`;$("#chs").textContent=status()}},1000);chat()}
+function gen(c){clearInterval(S.timer);c.cd=null;runCard(c,["Aplicando plantilla C4 oficial","Generando "+[...c.dels].join(", ")],"done",()=>{sync();ax("Listo. ¿Lo paso por el filtro previo antes del comité?")})}
+const setStatus=()=>{};
+const cards=()=>S.msgs.map(m=>m.card).filter(Boolean);
+function status(){const cs=cards();if(cs.some(c=>c.st==="run"))return"Trabajando…";const cd=cs.find(c=>c.cd);if(cd)return`Continúo en ${cd.cd}s`;if(cs.some(c=>c.k==="c4"&&c.st==="pick"))return"Esperando tu elección";return"Listo"}
+function sync(){cards().filter(c=>c.jid).forEach(c=>{const j=S.jobs.find(x=>x.id===c.jid);if(!j)return;if(c.files&&c.files.length)j.t="Documentación C4 · "+c.files.join(", ");
+ if(c.st==="done"||c.st==="x"){S.jobs=S.jobs.filter(x=>x!==j);return}
+ Object.assign(j,{ask:{s:"Esperando el .zip",p:5,wait:true},ready:{s:"Listo para analizar",p:10,wait:true},run:{s:"Axel trabajando…",p:c.steps&&c.steps.length===2?75:30,wait:false},pick:{s:"Esperando que elijas los flujos",p:45,wait:true}}[c.st]||{})});
+ if(!$("#app").hidden)dash()}
 
 function card(c){
  if(c.st==="run")return `<div class="cd"><ul class="steps">${c.steps.map((s,i)=>`<li><span class="ck ${i<c.i?"ok":i===c.i?"run":""}"></span>${s}</li>`).join("")}</ul><div class="acts"><button class="btn sec" data-c="${c.id}" data-a="cancel">Cancelar</button></div></div>`;
@@ -297,22 +310,22 @@ gob(c){const F=[["RIE-P1","SSO corporativo obligatorio","Portal clientes mantien
  if(c.st==="ask")return `<div class="cd"><select class="sel" aria-label="Qué revisar"><option>ADR-031 · Migración incremental</option><option>Documentación C4 · pagos-core</option></select>
   <div class="seg"><button data-c="${c.id}" data-a="lvl" data-v="min" aria-pressed="${c.lvl==="min"}">Cambio menor</button><button data-c="${c.id}" data-a="lvl" data-v="crit" aria-pressed="${c.lvl==="crit"}">Crítico</button></div>
   <div class="acts"><button class="btn pri" data-c="${c.id}" data-a="gobgo">Revisar</button></div></div>`;
- const open=F.filter((f,i)=>!c.res[i]).length;
- return `<div class="cd"><h3>3 de 5 principios cumplen</h3>${F.map((f,i)=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:13px"><b>${f[0]}</b> · ${f[1]}<div class="mut">${f[2]}</div>${c.res[i]?`<div class="done">${c.res[i]}</div>`:`<div class="acts" style="margin-top:6px"><button class="btn sec" data-c="${c.id}" data-a="res" data-i="${i}" data-v="Devuelto al equipo">Devolver</button><button class="btn sec" data-c="${c.id}" data-a="res" data-i="${i}" data-v="Excepción hasta 30/06/2027">Excepción</button><span class="lock">${I.lock}Solo tú</span></div>`}</div>`).join("")}
-  <div class="note">${c.lvl==="crit"?"La aprobación formal es del comité.":"Puede avanzar sin comité."}</div>
-  ${c.lvl==="crit"?`<div class="acts"><button class="btn pri" data-a="toast" data-v="Paquete enviado al comité" ${open?"disabled":""}>Enviar al comité</button>${open?`<span class="mut sm">${open} abiertas</span>`:""}</div>`:""}</div>`},
+ const idx=c.fi!==undefined?[c.fi]:[0,1],open=idx.filter(i=>!c.res[i]).length;
+ return `<div class="cd"><h3>${c.fi!==undefined?"Portal clientes · 1 desvío":"3 de 5 principios cumplen"}</h3>${idx.map(i=>[F[i],i]).map(([f,i])=>`<div style="padding:8px 0;border-top:1px solid var(--line);font-size:13px"><b>${f[0]}</b> · ${f[1]}<div class="mut">${f[2]}</div>${c.res[i]?`<div class="done">${c.res[i]}</div>`:`<div class="acts" style="margin-top:6px"><button class="btn sec" data-c="${c.id}" data-a="res" data-i="${i}" data-v="Devuelto al equipo">Devolver</button><button class="btn sec" data-c="${c.id}" data-a="res" data-i="${i}" data-v="Excepción hasta 30/06/2027">Excepción</button><span class="lock">${I.lock}Solo tú</span></div>`}</div>`).join("")}
+  ${c.fi!==undefined?"":`<div class="note">${c.lvl==="crit"?"La aprobación formal es del comité.":"Puede avanzar sin comité."}</div>`}
+  ${c.lvl==="crit"&&c.fi===undefined?`<div class="acts"><button class="btn pri" data-a="toast" data-v="Paquete enviado al comité" ${open?"disabled":""}>Enviar al comité</button>${open?`<span class="mut sm">${open} abiertas</span>`:""}</div>`:""}</div>`},
 alt(c){const A=[["Migración incremental",{costo:4,riesgo:5,plazo:2}],["Re-plataforma en una ola",{costo:2,riesgo:2,plazo:4}],["Consolidar en Pagos Express",{costo:5,riesgo:3,plazo:5}]];const K=[["costo","Costo"],["riesgo","Riesgo"],["plazo","Plazo"]];
  const sc=s=>Math.round(K.reduce((a,[k])=>a+c.w[k]*s[k],0)/K.reduce((a,[k])=>a+c.w[k]*5,0)*100);const rk=[...A].sort((a,b)=>sc(b[1])-sc(a[1]));
  return `<div class="cd">${K.map(([k,l])=>`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;font-size:13px"><span>${l}</span><div class="seg">${[1,3,5].map(v=>`<button data-c="${c.id}" data-a="w" data-k="${k}" data-v="${v}" aria-pressed="${c.w[k]===v}">${["","Baja","","Media","","Alta"][v]}</button>`).join("")}</div></div>`).join("")}
   ${rk.map((a,i)=>`<button class="opt" role="radio" aria-checked="${c.pick===a[0]}" data-c="${c.id}" data-a="pick" data-v="${a[0]}" style="border-top:1px solid var(--line)"><span class="box" style="border-radius:50%"></span><span class="t">${a[0]}${i===0?` <span class="cnt">· recomendada</span>`:""}</span><em>${sc(a[1])}</em></button>`).join("")}
   ${c.pick?`<div class="note">ADR-031 en borrador: «${c.pick}».</div><div class="acts"><button class="btn pri" data-a="ask" data-v="gob">Pasar a filtro previo</button></div>`:""}</div>`},
 dup(c){const T=[["API Pagos v2","I"],["Pagos Express","E"],["API Pagos v1","M"]];
- return `<div class="cd"><h3>Pagos Express y API Pagos v2 hacen lo mismo · $180k/año</h3>${T.map(([n,s])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px"><span>${n}</span><div class="seg">${["T","I","M","E"].map(x=>`<button data-c="${c.id}" data-a="time" data-k="${n}" data-v="${x}" aria-pressed="${c.t[n]===x}" style="${x===s?"color:var(--p2)":""}" title="${{T:"Tolerar",I:"Invertir",M:"Migrar",E:"Eliminar"}[x]}${x===s?" · sugerido":""}">${x}</button>`).join("")}</div></div>`).join("")}
-  <p class="mut sm" style="margin:8px 0 0">En morado, mi sugerencia. Tú clasificas.</p></div>`},
+ return `<div class="cd"><h3>Pagos Express y API Pagos v2 hacen lo mismo · $180k/año</h3>${T.map(([n,s])=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-top:1px solid var(--line);font-size:13px"><span>${n}</span><div class="seg">${["T","I","M","E"].map(x=>`<button data-c="${c.id}" data-a="time" data-k="${n}" data-v="${x}" aria-pressed="${c.t[n]===x}" class="${x===s?"sg":""}" title="${{T:"Tolerar",I:"Invertir",M:"Migrar",E:"Eliminar"}[x]}${x===s?" · sugerido":""}">${x}</button>`).join("")}</div></div>`).join("")}
+  <p class="mut sm" style="margin:8px 0 0">Punteado: mi sugerencia. Tú clasificas.</p></div>`},
 shadow(){return `<div class="cd"><h3>2 servicios sin registrar</h3><p class="mut sm" style="margin:0">Los dejé en «Para decidir». Un alta siempre necesita tu aprobación.</p></div>`}};
 
-function chat(scroll){const m=$("#msgs");
- m.innerHTML=S.msgs.map(x=>x.who==="me"?`<div class="me">${esc(x.t)}</div>`:`<div class="ax"><span class="mark"></span><div>${x.html?`<p>${x.html}</p>`:""}${x.card?card(x.card):""}</div></div>`).join("");
+function chat(scroll){const m=$("#msgs");sync();$("#chs").textContent=status();$("#pbar").hidden=!S.auto;const pn=S.dec.length+S.jobs.filter(j=>j.wait).length;$("#fabn").textContent=pn||"";$("#fabn").hidden=!pn;
+ m.innerHTML=S.msgs.map(x=>x.who==="me"?`<div class="me">${esc(x.t)}</div>`:`<div class="ax"><span class="mark"></span><div>${x.greet?`<p>${greet()}</p>`:x.html?`<p>${x.html}</p>`:""}${x.card?card(x.card):""}</div></div>`).join("");
  if(scroll)m.scrollTop=m.scrollHeight;
  $("#sc").innerHTML=S.sc.map(k=>`<button class="scb" data-ask="${k}">${SC[k]}</button>`).join("")+`<button class="scb edit" id="edsc" aria-label="Personalizar atajos">+</button>`;
  $("#apl").classList.toggle("on",S.auto);$("#auto").setAttribute("aria-checked",S.auto)}
@@ -330,8 +343,8 @@ function review(id){const d=S.dec.find(x=>x.id===id);const L=[["dn","Dueño de n
  $("#dr").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px"><span class="lock">${I.lock}Requiere tu aprobación</span><button class="btn sec" data-a="close" aria-label="Cerrar" style="min-height:34px;padding:0 12px">✕</button></div>
  <h2 style="font-size:24px">${esc(d.t)}</h2><p class="mut" style="margin:6px 0 18px">Axel infirió: ${d.id==="d1"?"batch nocturno que concilia pagos con el core":"recibe webhooks de la pasarela y los publica en Kafka"}.</p>
  ${L.map(([k,l])=>`<label class="fl ${d.f[k]?"":"miss"}">${l}${d.f[k]?"":" · falta"}<input data-f="${k}" value="${esc(d.f[k])}"></label>`).join("")}
- <div class="acts" style="margin-top:16px"><button class="btn pri" id="apv" ${ok()?"":"disabled"} style="min-height:44px">Aprobar alta</button><button class="btn sec" id="dsc" style="min-height:44px">Descartar</button></div>`;
- const dr=$("#dr");dr.oninput=e=>{const k=e.target.dataset.f;if(!k)return;d.f[k]=e.target.value;e.target.parentElement.classList.toggle("miss",!e.target.value.trim());$("#apv").disabled=!ok()};
+ <div class="acts" style="margin-top:16px"><button class="btn pri" id="apv" ${ok()?"":"disabled"} style="min-height:44px">Aprobar alta</button><button class="btn sec" id="dsc" style="min-height:44px">Descartar</button></div><p class="hint" id="hint" style="margin:8px 0 0" ${ok()?"hidden":""}>Completa los campos marcados para aprobar.</p>`;
+ const dr=$("#dr");dr.oninput=e=>{const k=e.target.dataset.f;if(!k)return;d.f[k]=e.target.value;e.target.parentElement.classList.toggle("miss",!e.target.value.trim());$("#apv").disabled=!ok();$("#hint").hidden=ok()};
  $("#apv").onclick=()=>{S.dec=S.dec.filter(x=>x!==d);S.apm++;closeDr();dash();toast("Alta aprobada en el APM")};
  $("#dsc").onclick=()=>{S.dec=S.dec.filter(x=>x!==d);closeDr();dash();toast("Descartado")};
  dr.classList.add("on");$("#scrim").classList.add("on");setTimeout(()=>{const f=dr.querySelector(".miss input")||$("#apv");f&&f.focus()},250)}
@@ -339,7 +352,8 @@ const closeDr=()=>{$("#dr").classList.remove("on");$("#scrim").classList.remove(
 
 /* ---------- events ---------- */
 function enter(){$("#login").hidden=true;$("#app").hidden=false;dash();
- if(!S.msgs.length)ax("Buen día, Laura. Tienes un C4 esperando tu elección de flujos y 2 altas que solo tú puedes aprobar.");chat(true)}
+ if(!S.msgs.length)S.msgs.push({who:"ax",greet:1});chat(true)}
+function greet(){const a=S.dec.filter(d=>d.k==="alta").length,w=S.jobs.filter(j=>j.wait).length;return "Buen día, Laura. "+([w?`Tienes ${w===1?"un trabajo esperándote":w+" trabajos esperándote"}`:"",a?`${a===1?"1 alta":a+" altas"} que solo tú puedes aprobar`:""].filter(Boolean).join(" y ")||"Todo al día")+"."}
 $("#lf").onsubmit=e=>{e.preventDefault();enter()};$("#sso").onclick=enter;
 $("#out").onclick=()=>{$("#app").hidden=true;$("#login").hidden=false};
 $("#auto").onclick=()=>{S.auto=!S.auto;store.set("auto",S.auto);toast(S.auto?"Piloto activado · avanza solo en pasos reversibles":"Piloto desactivado");S.msgs.forEach(m=>{if(m.card&&m.card.k==="c4"&&m.card.st==="pick"){S.auto?checkpoint(m.card):(clearInterval(S.timer),m.card.cd=null)}});chat()};
@@ -358,7 +372,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(d.soon!==undefined){toast("Ingeniería y DevSecOps llegan pronto");return}
  if(b.id==="edsc"){editSC();return}
  if(d.rev){review(d.rev);return}
- if(d.job){const j=S.jobs.find(x=>x.id===d.job);me("Continuar "+j.t);ask("c4",{files:["pagos-core.zip"],st:"pick",job:true});openChat();return}
+ if(d.job){const j=S.jobs.find(x=>x.id===d.job);openChat();if(j.cid&&findCard(j.cid)){focusCard(j.cid);return}me("Continuar "+j.t);const c=newCard("c4",{files:["pagos-core.zip"],st:"pick",jid:j.id});j.cid=c.id;ax("Retomemos. Preseleccioné los flujos más trazables.",c);checkpoint(c);return}
+ if(d.open){const x=S.dec.find(y=>y.id===d.open);openChat();me(x.t);if(x.k==="dev")ask("gob",{fi:x.fi,dec:x.id,intro:"Gobernanza detectó esto en el repo de Portal clientes. ¿Lo devuelves al equipo o registras una excepción?"});else ask("dup",{dec:x.id});return}
  if(d.ask){me(SC[d.ask]||"Abrir");ask(d.ask);openChat();return}
  const a=d.a;if(!a)return;if(a==="close"){closeDr();return}
  if(a==="dl"){toast("Descarga simulada");return}
@@ -374,8 +389,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
   chg(){c.chg=d.v},chg2(){c.chg=d.v;me("¿Y si "+d.v.toLowerCase()+"?");runCard(c,["Recalculando dependientes"],"done");return 1},
   impgo(){runCard(c,["Consultando repositorio y código","Mapeando dependientes"],"done");return 1},
   lvl(){c.lvl=d.v},gobgo(){runCard(c,["Clasificando","Verificando principios y seguridad"],"done");return 1},
-  res(){c.res[d.i]=d.v},w(){c.w[d.k]=+d.v},pick(){c.pick=d.v},time(){c.t[d.k]=d.v}})[a]?.()||chat()});
+  res(){c.res[d.i]=d.v;if(c.dec){S.dec=S.dec.filter(y=>y.id!==c.dec);dash()}},w(){c.w[d.k]=+d.v},pick(){c.pick=d.v},time(){c.t[d.k]=d.v;if(c.dec&&Object.keys(c.t).length===3){S.dec=S.dec.filter(y=>y.id!==c.dec);dash();toast("Clasificación TIME guardada")}}})[a]?.()||chat()});
 const openChat=()=>$("#chat").classList.add("open");
+const focusCard=id=>{chat();const e=document.querySelector(`[data-c="${id}"]`);if(e){const m=e.closest(".ax");m.scrollIntoView({block:"center",behavior:"smooth"});m.animate([{background:"var(--pt)"},{background:"transparent"}],{duration:1200})}};
 chat();
 }
 </script>
