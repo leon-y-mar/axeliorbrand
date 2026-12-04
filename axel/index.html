@@ -192,7 +192,7 @@ main{padding:36px clamp(20px,4vw,56px) 80px;max-width:880px;width:100%}
     <div class="ch"><div class="mark" aria-hidden="true"></div><div class="t"><b>Axel</b><small id="chs">Listo</small></div>
       <div class="apl" id="apl"><span>Piloto</span><button class="sw" id="auto" role="switch" aria-checked="false" aria-label="Piloto automático"></button></div>
       <button class="btn sec xbtn" id="xc" style="min-height:34px;padding:0 12px" aria-label="Cerrar chat">✕</button></div>
-    <div class="pbar" id="pbar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Piloto: avanza solo en pasos reversibles. Altas y excepciones te esperan.</div>
+    <div class="pbar" id="pbar" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span id="pbt"></span></div>
     <div class="msgs" id="msgs" aria-live="polite"></div>
     <div class="sc" id="sc"></div>
     <form class="cmp" id="cf"><div class="cf" style="flex-wrap:wrap"><div class="att" id="att" style="width:100%" hidden></div>
@@ -230,7 +230,7 @@ const S={auto:store.get("auto",false),sc:store.get("sc",["c4","imp","gob"]),msgs
       {id:"d2",k:"alta",t:"pagos-webhook-gw",s:"Servicio sin registrar · atributos completos",f:{dn:"Tesorería",dt:"Core Pagos",ci:"Producción",cr:"Alta",ifs:"REST /callbacks · Kafka"}},
       {id:"d3",k:"dev",t:"Portal clientes sin SSO",s:"Desvío RIE-P1 · detectado por Gobernanza",fi:0},
       {id:"d4",k:"dup",t:"Pagos Express duplica a API Pagos v2",s:"$180k/año · Portafolio sugiere eliminar"}],
- jobs:[{id:"j1",t:"Documentación C4 · pagos-core.zip",s:"Esperando que elijas los flujos",p:45,wait:true,cid:null}],apm:42};
+ jobs:[{id:"j1",t:"Documentación C4 · pagos-core.zip",s:"Esperando que elijas los flujos",p:45,wait:true,cid:null,named:1}],apm:42};
 
 /* ---------- dashboard ---------- */
 function dash(){const n=S.dec.length;
@@ -263,7 +263,8 @@ function newCard(k,o={}){const c={k,id:Math.random().toString(36).slice(2,7),st:
  if(k==="dup"){c.t={}}
  return c}
 const INTRO={c4:"Sube el .zip del repo y elige qué necesitas. Yo detecto contenedores y flujos.",imp:"¿Qué servicio y qué cambio?",gob:"¿Qué reviso y con qué nivel de gobierno?",alt:"Ajusta tus prioridades; reordeno las opciones.",dup:"Revisé el repositorio de aplicaciones.",shadow:"Busqué en Git, nube, DNS y API Gateway."};
-function ask(k,o={}){const c=newCard(k,o);ax(o.intro||INTRO[k],c);if(k==="c4"&&!c.jid){const j={id:"j"+c.id,t:"Documentación C4",s:"",p:5,wait:true,cid:c.id};c.jid=j.id;S.jobs.push(j);sync()}if(["dup","shadow"].includes(k))runCard(c,["Leyendo fuentes","Cruzando con el APM"],"done");if(k==="c4"&&c.st==="pick")checkpoint(c)}
+function ask(k,o={}){const pj=S.jobs.find(j=>j.wait);if(k==="c4"&&!o.force&&!(o.files&&o.files.length)&&pj){ax(`Ya tienes «${esc(pj.t)}» esperando. <div class="acts"><button class="btn pri" data-job="${pj.id}">Retomarlo</button><button class="btn sec" data-a="newc4">Empezar otro</button></div>`);return}
+ const c=newCard(k,o);ax(o.intro||INTRO[k],c);if(k==="c4"&&!c.jid){const j={id:"j"+c.id,t:"Documentación C4",s:"",p:5,wait:true,cid:c.id};c.jid=j.id;S.jobs.push(j);sync()}if(["dup","shadow"].includes(k))runCard(c,["Leyendo fuentes","Cruzando con el APM"],"done");if(k==="c4"&&c.st==="pick")checkpoint(c)}
 function route(t){t=t.toLowerCase();
  if(/c4|document|diagrama|arqc|arql|zip/.test(t))return"c4";
  if(/rompe|impacto|depende|afecta|retir|migr/.test(t))return"imp";
@@ -274,12 +275,12 @@ function route(t){t=t.toLowerCase();
 
 function runCard(c,steps,next,after){c.st="run";c.steps=steps;c.i=0;setStatus("Trabajando…");chat();
  const tick=()=>{if(c.st!=="run")return;c.i++;if(c.i>steps.length){c.st=next;setStatus("Listo");chat(true);after&&after();return}chat();c.t1=setTimeout(tick,700)};c.t1=setTimeout(tick,500)}
-function checkpoint(c){clearInterval(S.timer);if(!S.auto)return;c.cd=5;S.timer=setInterval(()=>{if(c.st!=="pick"){clearInterval(S.timer);return}c.cd--;if(c.cd<=0){clearInterval(S.timer);c.cd=null;gen(c)}else{const e=document.querySelector(`[data-cd="${c.id}"]`);if(e)e.textContent=`Piloto: continúo en ${c.cd}s`;$("#chs").textContent=status()}},1000);chat()}
-function gen(c){clearInterval(S.timer);c.cd=null;runCard(c,["Aplicando plantilla C4 oficial","Generando "+[...c.dels].join(", ")],"done",()=>{sync();ax("Listo. ¿Lo paso por el filtro previo antes del comité?")})}
+function checkpoint(c){clearInterval(S.timer);if(!S.auto)return;c.cd=5;setTimeout(()=>{const e=document.querySelector(`[data-cd="${c.id}"]`);e&&e.scrollIntoView({block:"end",behavior:"smooth"})},60);S.timer=setInterval(()=>{if(c.st!=="pick"){clearInterval(S.timer);return}c.cd--;if(c.cd<=0){clearInterval(S.timer);c.cd=null;c.byPilot=1;gen(c)}else{const e=document.querySelector(`[data-cd="${c.id}"]`);if(e)e.textContent=`Piloto: continúo en ${c.cd}s`;$("#chs").textContent=status()}},1000);chat()}
+function gen(c){clearInterval(S.timer);c.cd=null;runCard(c,["Aplicando plantilla C4 oficial","Generando "+[...c.dels].join(", ")],"done",()=>{sync();ax(c.byPilot?`Piloto avanzó 1 paso: generé con ${c.fl.size} flujos. <button class="ghost" style="padding:0 2px" data-c="${c.id}" data-a="undo">Deshacer</button> · ¿Lo paso por el filtro previo?`:"Listo. ¿Lo paso por el filtro previo antes del comité?")})}
 const setStatus=()=>{};
 const cards=()=>S.msgs.map(m=>m.card).filter(Boolean);
 function status(){const cs=cards();if(cs.some(c=>c.st==="run"))return"Trabajando…";const cd=cs.find(c=>c.cd);if(cd)return`Continúo en ${cd.cd}s`;if(cs.some(c=>c.k==="c4"&&c.st==="pick"))return"Esperando tu elección";return"Listo"}
-function sync(){cards().filter(c=>c.jid).forEach(c=>{const j=S.jobs.find(x=>x.id===c.jid);if(!j)return;if(c.files&&c.files.length)j.t="Documentación C4 · "+c.files.join(", ");
+function sync(){cards().filter(c=>c.jid).forEach(c=>{const j=S.jobs.find(x=>x.id===c.jid);if(!j)return;if(c.files&&c.files.length&&!j.named){const base="Documentación C4 · "+c.files.join(", ");const n=S.jobs.filter(x=>x!==j&&x.t.startsWith(base)).length;j.t=base+(n?` (${n+1})`:"");j.named=1}
  if(c.st==="done"||c.st==="x"){S.jobs=S.jobs.filter(x=>x!==j);return}
  Object.assign(j,{ask:{s:"Esperando el .zip",p:5,wait:true},ready:{s:"Listo para analizar",p:10,wait:true},run:{s:"Axel trabajando…",p:c.steps&&c.steps.length===2?75:30,wait:false},pick:{s:"Esperando que elijas los flujos",p:45,wait:true}}[c.st]||{})});
  if(!$("#app").hidden)dash()}
@@ -324,7 +325,7 @@ dup(c){const T=[["API Pagos v2","I"],["Pagos Express","E"],["API Pagos v1","M"]]
   <p class="mut sm" style="margin:8px 0 0">Punteado: mi sugerencia. Tú clasificas.</p></div>`},
 shadow(){return `<div class="cd"><h3>2 servicios sin registrar</h3><p class="mut sm" style="margin:0">Los dejé en «Para decidir». Un alta siempre necesita tu aprobación.</p></div>`}};
 
-function chat(scroll){const m=$("#msgs");sync();$("#chs").textContent=status();$("#pbar").hidden=!S.auto;const pn=S.dec.length+S.jobs.filter(j=>j.wait).length;$("#fabn").textContent=pn||"";$("#fabn").hidden=!pn;
+function chat(scroll){const m=$("#msgs");sync();$("#chs").textContent=status();$("#pbar").hidden=!S.auto;{const cdc=cards().find(c=>c.cd);$("#pbt").innerHTML=cdc?`Piloto continúa en unos segundos. <button class="ghost" style="min-height:24px;padding:0 4px" data-c="${cdc.id}" data-a="hold">Revisar yo</button>`:"Piloto: avanza solo en pasos reversibles. Altas y excepciones te esperan."}const pn=S.dec.length+S.jobs.filter(j=>j.wait).length;$("#fabn").textContent=pn||"";$("#fabn").hidden=!pn;
  m.innerHTML=S.msgs.map(x=>x.who==="me"?`<div class="me">${esc(x.t)}</div>`:`<div class="ax"><span class="mark"></span><div>${x.greet?`<p>${greet()}</p>`:x.html?`<p>${x.html}</p>`:""}${x.card?card(x.card):""}</div></div>`).join("");
  if(scroll)m.scrollTop=m.scrollHeight;
  $("#sc").innerHTML=S.sc.map(k=>`<button class="scb" data-ask="${k}">${SC[k]}</button>`).join("")+`<button class="scb edit" id="edsc" aria-label="Personalizar atajos">+</button>`;
@@ -353,7 +354,7 @@ const closeDr=()=>{$("#dr").classList.remove("on");$("#scrim").classList.remove(
 /* ---------- events ---------- */
 function enter(){$("#login").hidden=true;$("#app").hidden=false;dash();
  if(!S.msgs.length)S.msgs.push({who:"ax",greet:1});chat(true)}
-function greet(){const a=S.dec.filter(d=>d.k==="alta").length,w=S.jobs.filter(j=>j.wait).length;return "Buen día, Laura. "+([w?`Tienes ${w===1?"un trabajo esperándote":w+" trabajos esperándote"}`:"",a?`${a===1?"1 alta":a+" altas"} que solo tú puedes aprobar`:""].filter(Boolean).join(" y ")||"Todo al día")+"."}
+function greet(){const a=S.dec.filter(d=>d.k==="alta").length,w=S.jobs.filter(j=>j.wait).length;const n=S.dec.length;return "Buen día, Laura. "+(n||w?[n?`${n} ${n===1?"decisión":"decisiones"} en «Para decidir»${a?` (${a} solo tuyas)`:""}`:"",w?`${w} ${w===1?"trabajo esperándote":"trabajos esperándote"}`:""].filter(Boolean).join(" y "):"Todo al día")+"."}
 $("#lf").onsubmit=e=>{e.preventDefault();enter()};$("#sso").onclick=enter;
 $("#out").onclick=()=>{$("#app").hidden=true;$("#login").hidden=false};
 $("#auto").onclick=()=>{S.auto=!S.auto;store.set("auto",S.auto);toast(S.auto?"Piloto activado · avanza solo en pasos reversibles":"Piloto desactivado");S.msgs.forEach(m=>{if(m.card&&m.card.k==="c4"&&m.card.st==="pick"){S.auto?checkpoint(m.card):(clearInterval(S.timer),m.card.cd=null)}});chat()};
@@ -379,13 +380,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  if(a==="dl"){toast("Descarga simulada");return}
  if(a==="toast"){toast(d.v);return}
  if(a==="ask"){me(SC[d.v]);ask(d.v);return}
+ if(a==="newc4"){ask("c4",{force:1});return}
  const c=d.c&&findCard(d.c);if(!c)return;
  ({cancel(){clearTimeout(c.t1);c.st="x";setStatus("Listo")},
   demo(){c.files=["pagos-core.zip"]},rmf(){c.files=c.files.filter(f=>f!==d.v)},
   del(){c.dels.has(d.v)?c.dels.delete(d.v):c.dels.add(d.v)},
   scan(){runCard(c,["Descomprimiendo "+c.files.length+" repo(s)","Detectando contenedores","Trazando flujos"],"pick",()=>checkpoint(c));return 1},
   fl(){if(b.getAttribute("aria-disabled")==="true"){toast("Máximo 8 flujos");return}clearInterval(S.timer);c.cd=null;const i=+d.v;c.fl.has(i)?c.fl.delete(i):c.fl.add(i)},
-  hold(){clearInterval(S.timer);c.cd=null},gen(){gen(c);return 1},
+  hold(){clearInterval(S.timer);c.cd=null},
+  undo(){if(c.st!=="done")return;c.st="pick";c.byPilot=0;const j={id:"j"+c.id+"u",t:"Documentación C4 · "+c.files.join(", "),s:"",p:45,wait:true,cid:c.id,named:1};c.jid=j.id;S.jobs.push(j);ax("Volví a la selección de flujos. Esta vez decides tú.");focusCard(c.id);return 1},gen(){gen(c);return 1},
   chg(){c.chg=d.v},chg2(){c.chg=d.v;me("¿Y si "+d.v.toLowerCase()+"?");runCard(c,["Recalculando dependientes"],"done");return 1},
   impgo(){runCard(c,["Consultando repositorio y código","Mapeando dependientes"],"done");return 1},
   lvl(){c.lvl=d.v},gobgo(){runCard(c,["Clasificando","Verificando principios y seguridad"],"done");return 1},
