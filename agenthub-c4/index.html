@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgentHub C4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sobrio, de producto financiero — Coinbase Design System, primario #9D44B5.
+   IDEA: el panel de "orden" de Coinbase (Buy/Sell) convertido en panel de "trabajo" del agente.
+   PICTURE: el hilo de trabajo con checkpoints humanos + vista previa C4 en vivo.
+   COLOUR and TYPE: blanco, gris CDS #EEF0F3, tinta #0A0B0D, primario #9D44B5; Inter Tight + Inter.
+   LAYOUT: 3 columnas CDS (nav · hilo · panel de trabajo); apila en móvil. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0A0B0D);--bg2:light-dark(#EEF0F3,#1E2025);--bg3:light-dark(#F7F8F9,#141519);
+--ink:light-dark(#0A0B0D,#F5F7F8);--mut:light-dark(#5B616E,#8A919E);--line:light-dark(#E3E6EA,#2A2D33);
+--p:#9D44B5;--p2:light-dark(#86379C,#B565CB);--pt:light-dark(#F6EDF9,#2A1631);--pink:light-dark(#6E2A80,#D9A6E6);
+--ok:light-dark(#098551,#27AD75);--bad:light-dark(#CF202F,#F0616D);--warn:light-dark(#FFF6E5,#2B2312)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr) 360px;min-height:100vh}
+/* nav */
+nav{border-right:1px solid var(--line);padding:16px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 10px 18px;font:700 17px "Inter Tight"}
+.logo i{width:30px;height:30px;border-radius:50%;background:var(--p);display:grid;place-items:center}
+.logo i:after{content:"";width:12px;height:12px;border:3px solid #fff;border-radius:50%;border-right-color:transparent}
+.nv{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:999px;font-weight:600;color:var(--ink);min-height:44px;text-align:left}
+.nv svg{width:20px;height:20px;flex:none}
+.nv.on{background:var(--pt);color:var(--p2)}
+.nv:hover:not(.on){background:var(--bg3)}
+.auto{margin-top:auto;border-top:1px solid var(--line);padding:14px 10px 4px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:600}
+.sw{width:44px;height:26px;border-radius:99px;background:var(--bg2);position:relative;transition:.2s}
+.sw:after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0003;transition:.2s}
+.sw[aria-checked=true]{background:var(--p)}.sw[aria-checked=true]:after{left:21px}
+.auto p{margin:6px 0 0;font-size:13px;color:var(--mut)}
+/* header */
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
+header h1{font-size:22px;flex:1}
+.steps{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mut);font-weight:600}
+.bar{width:140px;height:6px;border-radius:9px;background:var(--bg2);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--p);transition:width .5s}
+main{scroll-margin-top:80px;padding:24px 28px 120px;max-width:860px;width:100%}
+/* step rail */
+.rail{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:22px}
+.rs{font-size:13px;font-weight:600;color:var(--mut);padding-top:8px;border-top:3px solid var(--bg2)}
+.rs.done{color:var(--ink);border-color:var(--p)}.rs.cur{color:var(--p2);border-color:var(--p)}
+.rs small{display:block;font-weight:500;color:var(--mut);font-size:12px}
+/* thread */
+.msg{display:flex;gap:12px;margin:0 0 18px;scroll-margin-top:80px}
+.av{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 13px "Inter Tight";background:var(--pt);color:var(--p2)}
+.av.me{background:var(--bg2);color:var(--ink)}
+.bub{flex:1}
+.who{font-size:13px;color:var(--mut);font-weight:600;margin-bottom:4px}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px;background:var(--bg)}
+.card+.card{margin-top:10px}
+.card h3{font-size:18px;margin-bottom:4px}
+.sub{color:var(--mut);margin:0 0 14px}
+.past{opacity:.72}.past .card{background:var(--bg3)}
+.drop{border:1.5px dashed var(--line);border-radius:14px;padding:22px;text-align:center;display:grid;gap:6px;place-items:center;transition:.15s}
+.drop.hov{border-color:var(--p);background:var(--pt)}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.file{display:flex;align-items:center;gap:8px;background:var(--bg2);border-radius:99px;padding:6px 8px 6px 12px;font-size:13px;font-weight:600}
+.file button{width:24px;height:24px;border-radius:50%;display:grid;place-items:center}
+.file button:hover{background:var(--line)}
+.needs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.need{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px 14px;min-height:56px}
+.need b{font-weight:600;font-size:14px}.need span{font-size:12px;color:var(--mut);white-space:nowrap}
+.need[aria-pressed=true]{border-color:var(--p);background:var(--pt)}
+.need[aria-pressed=true] span{color:var(--p2);font-weight:600}
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:999px;padding:0 22px;min-height:44px;font-weight:600;white-space:nowrap}
+.pri{background:var(--p);color:#fff}.pri:hover{background:#8a39a0}
+.pri:disabled{opacity:.4;cursor:not-allowed}
+.sec{background:var(--bg2)}.sec:hover{background:var(--line)}
+.ghost{color:var(--p2)}.danger{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+/* log */
+.log{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.log li{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.ck{width:20px;height:20px;border-radius:50%;flex:none;display:grid;place-items:center;background:var(--bg2);margin-top:1px}
+.ck.ok{background:var(--ok)}.ck.ok:after{content:"";width:8px;height:4px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.ck.run{border:2.5px solid var(--pt);border-top-color:var(--p);background:none;animation:sp 0.8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.log small{color:var(--mut);display:block}
+/* select lists */
+.lh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 8px;font-weight:600}
+.lh span{font-size:13px;color:var(--mut);font-weight:500}
+.lh span.full{color:var(--p2);font-weight:600}
+.opt{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:12px;width:100%;text-align:left;min-height:52px}
+.opt:hover{background:var(--bg3)}
+.opt[aria-disabled=true]{opacity:.4;cursor:not-allowed}
+.box{width:22px;height:22px;border-radius:6px;border:2px solid var(--line);flex:none;display:grid;place-items:center}
+.opt[aria-checked=true] .box{background:var(--p);border-color:var(--p)}
+.opt[aria-checked=true] .box:after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.opt .t{flex:1}.opt .t b{display:block;font-weight:600;font-size:14px}.opt .t small{color:var(--mut);font-size:12px}
+.conf{font-size:12px;font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:6px}
+.conf i{width:36px;height:4px;border-radius:4px;background:var(--bg2);overflow:hidden;display:block}
+.conf i b{display:block;height:100%;background:var(--p)}
+.tag{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--pt);color:var(--p2);white-space:nowrap}
+.tag.g{background:var(--bg2);color:var(--mut)}
+.why{background:var(--bg3);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--mut);margin-top:12px}
+.why b{color:var(--ink)}
+.count{background:var(--warn);border-radius:12px;padding:12px 14px;font-size:13px;margin-top:10px;display:flex;gap:10px;align-items:center}
+/* gen */
+.gr{display:grid;grid-template-columns:minmax(0,1fr) 140px 44px;gap:12px;align-items:center;padding:8px 0;font-size:14px;font-weight:600}
+.gr .bar{width:100%}
+.gr em{font-style:normal;font-size:12px;color:var(--mut);text-align:right}
+/* review */
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:12px}
+.tab{padding:0 14px;min-height:36px;border-radius:99px;font-size:13px;font-weight:600;background:var(--bg2);white-space:nowrap}
+.tab.on{background:var(--ink);color:var(--bg)}
+.prev{border:1px solid var(--line);border-radius:14px;background:var(--bg3);aspect-ratio:16/9;overflow:hidden}
+.prev svg{width:100%;height:100%;display:block}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.dlc{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:left;min-height:60px}
+.dlc:hover{border-color:var(--p)}
+.dlc b{display:block;font-size:14px}.dlc small{color:var(--mut);font-size:12px}
+.ic{width:36px;height:36px;border-radius:50%;background:var(--p);color:#fff;display:grid;place-items:center;flex:none}
+.ic svg{width:18px;height:18px}
+/* composer */
+.comp{position:fixed;bottom:0;left:232px;right:360px;padding:12px 28px 18px;background:linear-gradient(transparent,var(--bg) 30%);z-index:4}
+.cf{display:flex;gap:8px;align-items:center;max-width:804px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 18px;box-shadow:0 8px 24px #0000000f}
+.cf input{flex:1;border:0;background:none;font-size:16px;outline:0;min-height:36px}
+.cf .btn{min-height:38px;padding:0 16px}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0 18px}
+/* right panel */
+aside{border-left:1px solid var(--line);padding:16px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.seg{display:flex;gap:4px;background:var(--bg2);border-radius:99px;padding:4px;width:max-content}
+.seg button{padding:0 16px;min-height:36px;border-radius:99px;font-weight:600;font-size:14px}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.big{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.big label{font-size:13px;color:var(--mut);font-weight:600;display:block}
+.cap{display:flex;align-items:baseline;font:600 clamp(40px,5vw,56px)/1 "Inter Tight";letter-spacing:-.02em}
+.cap input{width:2ch;border:0;background:none;font:inherit;outline:0;padding:0}
+.cap span{color:var(--mut);font-size:.5em;margin-left:6px}
+.meter{height:6px;border-radius:9px;background:var(--bg2);overflow:hidden}
+.meter b{display:block;height:100%;background:var(--p);width:0;transition:width .4s}
+.mt{display:flex;justify-content:space-between;font-size:12px;color:var(--mut);margin-top:6px}
+.pl{border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.pr{display:flex;align-items:center;gap:12px;padding:12px 14px;width:100%;text-align:left;min-height:56px}
+.pr+.pr{border-top:1px solid var(--line)}
+.pr .t{flex:1}.pr b{display:block;font-size:14px}.pr small{color:var(--mut);font-size:12px}
+.dot{width:28px;height:28px;border-radius:50%;flex:none;display:grid;place-items:center;font:700 12px "Inter Tight";color:#fff}
+.rad{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none}
+.pr[aria-checked=true] .rad{border:6px solid var(--p)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:0 12px;min-height:34px;border-radius:99px;border:1px solid var(--line);font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:var(--pt);border-color:var(--p);color:var(--p2)}
+.chip i{font-style:normal;font-size:10px;opacity:.8}
+.ah{font-size:13px;font-weight:600;color:var(--mut);margin:0 0 8px}
+.note{font-size:12px;color:var(--mut)}
+.qf{display:grid;gap:10px}
+.qf label{font-size:13px;font-weight:600;display:grid;gap:4px}
+.qf input{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;background:var(--bg)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;font-weight:600;opacity:0;transition:.25s;pointer-events:none;z-index:9}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.fade{animation:fd .35s ease}
+@keyframes fd{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:1180px){.app{grid-template-columns:72px minmax(0,1fr) 340px}.nv span,.logo span,.auto p,.auto .tg span{display:none}.nv{justify-content:center}.comp{left:72px;right:340px}}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}nav{display:none}aside{position:static;height:auto;border-left:0;border-top:1px solid var(--line)}.comp{left:0;right:0}main{padding-bottom:40px}.steps .bar{width:80px}}
+@media(max-width:600px){main,header{padding-inline:16px}header h1{font-size:18px}.needs,.dl{grid-template-columns:minmax(0,1fr)}.rs small{display:none}.gr{grid-template-columns:minmax(0,1fr) 80px 40px}.comp{padding:10px 12px 12px}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav aria-label="Principal">
+  <div class="logo"><i></i><span>AgentHub C4</span></div>
+  <button class="nv on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg><span>Nuevo trabajo</span></button>
+  <button class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Mis trabajos</span></button>
+  <button class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="7" height="6" rx="1"/><rect x="14" y="4" width="7" height="6" rx="1"/><rect x="8.5" y="14" width="7" height="6" rx="1"/><path d="M6.5 10v2h11v-2M12 12v2"/></svg><span>Plantilla C4</span></button>
+  <button class="nv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg><span>Credenciales</span></button>
+  <div class="auto">
+    <div class="tg"><span>Piloto automático</span><button class="sw" id="auto" role="switch" aria-checked="false" aria-label="Piloto automático"></button></div>
+    <p>Acepta la propuesta del agente en cada checkpoint tras 5 s. Siempre puedes intervenir.</p>
+  </div>
+</nav>
+
+<div>
+  <header>
+    <h1>Nuevo trabajo de documentación</h1>
+    <div class="steps"><div class="bar"><b id="pbar" style="width:20%"></b></div><span id="ptxt">1/5</span></div>
+  </header>
+  <main>
+    <div class="rail" id="rail"></div>
+    <div id="thread"></div>
+  </main>
+  <div class="comp">
+    <form class="cf" id="cf"><input id="ci" autocomplete="off" placeholder="Cuéntale al agente qué necesitas…" aria-label="Mensaje al agente"><button class="btn pri">Enviar</button></form>
+    <p class="hint" id="hint">Ej.: “Necesito saber dónde corre y un documento formal”</p>
+  </div>
+</div>
+
+<aside aria-label="Panel del trabajo">
+  <div class="seg" role="group" aria-label="Origen"><button id="sCode" aria-pressed="true">Con código</button><button id="sVend" aria-pressed="false">App de proveedor</button></div>
+  <div>
+    <div class="big"><div><label for="capIn">Tope de gasto</label><div class="cap">$<input id="capIn" inputmode="decimal" value="5"><span>USD</span></div></div><button class="btn sec" id="capMax" style="min-height:36px;padding:0 14px">Máx</button></div>
+    <div class="meter" style="margin-top:12px"><b id="meter"></b></div>
+    <div class="mt"><span id="spent">$0.00 usados</span><span id="est">Estimado ≈ $1.40</span></div>
+  </div>
+  <div><p class="ah">Modelo del agente</p><div class="pl" id="models" role="radiogroup" aria-label="Modelo"></div><p class="note" style="margin:6px 2px 0">Corre aislado: solo ve las credenciales de su proveedor.</p></div>
+  <div><p class="ah">Entregables <span class="note" id="dlnote"></span></p><div class="chips" id="dels"></div></div>
+  <button class="btn pri" id="go" style="width:100%;min-height:52px">Iniciar análisis</button>
+  <div class="pl">
+    <button class="pr" id="cancelBtn"><span class="ic" style="background:var(--bg2);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 6l12 12M18 6L6 18"/></svg></span><span class="t"><b>Cancelar análisis</b><small>Detiene el gasto al instante</small></span></button>
+    <button class="pr" id="resetBtn"><span class="ic" style="background:var(--bg2);color:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg></span><span class="t"><b>Empezar de nuevo</b><small>Conserva modelo y tope</small></span></button>
+  </div>
+  <p class="note">Prototipo con datos de ejemplo: repositorios, costos y diagramas son simulados.</p>
+</aside>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STEPS=[["Subir","Código o cuestionario"],["Descubrir","El agente analiza"],["Elegir","Tú decides el alcance"],["Generar","Diagramas y Word"],["Descargar","Revisa e itera"]];
+const DELS={C1:"C1 · Contexto",C2:"C2 · Contenedores",C3:"C3 · Componentes",BPMN:"BPMN por flujo",DEP:"Despliegue",ARQC:"ARQC (Word)",ARQL:"ARQL (Word)",XLS:"Excel proveedor"};
+const NEEDS=[["Ver el sistema y quién lo usa",["C1"]],["Ver contenedores y tecnologías",["C2"]],["Entender los componentes de cada API",["C3"]],["Ver cómo funciona cada flujo",["BPMN"]],["Saber dónde y cómo corre",["DEP"]],["Un documento formal del sistema",["ARQC","C1","C2"]],["Describir componentes y criterios",["ARQL","C3","DEP"]]];
+const MODELS=[["claude","Claude","#9D44B5","≈ $1.40 · razonamiento largo"],["gemini","Gemini","#1A73E8","≈ $1.10 · contexto amplio"],["openai","OpenAI","#0A0B0D","≈ $1.25 · rápido"]];
+const COST={claude:1.4,gemini:1.1,openai:1.25};
+const CONT=[["web","Portal clientes","React · Next.js",96],["api","API Pagos","Java · Spring Boot",98],["wrk","Worker conciliación","Python · Celery",89],["db","Base transaccional","PostgreSQL 15",99],["mq","Bus de eventos","Kafka",84]];
+const FLOWS=[["Registrar pago",94,"api"],["Consultar saldo",91,"api"],["Conciliar transacciones",88,"wrk"],["Reversar pago",86,"api"],["Notificar cliente",82,"mq"],["Alta de cliente",79,"web"],["Login con MFA",77,"web"],["Exportar estado de cuenta",71,"api"],["Calcular comisiones",64,"wrk"],["Sincronizar catálogo",52,"wrk"],["Purga de logs",38,"wrk"]];
+const S={stage:0,vendor:false,model:"claude",cap:5,spent:0,dels:new Set(),agentDels:new Set(),needs:new Set(),files:[],cont:new Set(),flows:new Set(),hist:[],tab:"C1",ver:1,auto:false,timer:null,run:null,vq:{},last:0};
+const fmt=n=>"$"+n.toFixed(2);
+const toast=t=>{const e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove("on"),2600)};
+const say=(who,html)=>S.hist.push({who,html,st:S.stage});
+
+function rail(){
+  $("#rail").innerHTML=STEPS.map((s,i)=>`<div class="rs ${i<S.stage?"done":i===S.stage?"cur":""}">${i+1} · ${s[0]}<small>${s[1]}</small></div>`).join("");
+  $("#pbar").style.width=((S.stage+1)*20)+"%";$("#ptxt").textContent=(S.stage+1)+"/5";
+}
+function panel(){
+  $("#models").innerHTML=MODELS.map(m=>`<button class="pr" role="radio" data-m="${m[0]}" aria-checked="${S.model===m[0]}" ${S.stage>0?"disabled":""}><span class="dot" style="background:${m[2]}">${m[1][0]}</span><span class="t"><b>${m[1]}</b><small>${m[3]}</small></span><span class="rad"></span></button>`).join("");
+  const keys=S.vendor?["ARQC","C1","C2","DEP","XLS"]:["C1","C2","C3","BPMN","DEP","ARQC","ARQL"];
+  $("#dels").innerHTML=keys.map(k=>`<button class="chip" data-d="${k}" aria-pressed="${S.dels.has(k)}" ${S.vendor||S.stage>2?"disabled":""}>${DELS[k]}${S.agentDels.has(k)&&S.dels.has(k)?' <i>✦ agente</i>':""}</button>`).join("");
+  $("#dlnote").textContent=S.vendor?"· fijos para proveedor":S.dels.size?`· ${S.dels.size} seleccionados`:"";
+  const est=COST[S.model]*(S.vendor?.6:1)*(1+S.dels.size*.08);
+  $("#est").textContent="Estimado ≈ "+fmt(est);
+  $("#spent").textContent=fmt(S.spent)+" usados";
+  $("#meter").style.width=Math.min(100,S.spent/S.cap*100)+"%";
+  $("#meter").style.background=S.spent/S.cap>.85?"var(--bad)":"var(--p)";
+  const g=$("#go");
+  const labels=["Iniciar análisis","Analizando…","Generar entregables","Generando…","Descargar todo"];
+  g.textContent=labels[S.stage];
+  g.disabled=(S.stage===0&&!ready())||S.stage===1||S.stage===3||(S.stage===2&&(!S.cont.size||!S.flows.size));
+  $("#sCode").setAttribute("aria-pressed",!S.vendor);$("#sVend").setAttribute("aria-pressed",S.vendor);
+  $("#sCode").disabled=$("#sVend").disabled=S.stage>0;
+  $("#cancelBtn").style.display=(S.stage===1||S.stage===3)?"":"none";
+}
+const ready=()=>S.vendor?Object.values(S.vq).filter(v=>v.trim()).length>=3:(S.files.length&&S.dels.size);
+
+function past(){
+  return S.hist.map(h=>`<div class="msg past"><div class="av ${h.who==="me"?"me":""}">${h.who==="me"?"TÚ":"✦"}</div><div class="bub"><div class="who">${h.who==="me"?"Tú":"Agente"}</div><div class="card">${h.html}</div></div></div>`).join("");
+}
+function agent(inner){return `<div class="msg ${S.anim?"fade":""}" id="cur"><div class="av">✦</div><div class="bub"><div class="who">Agente · ${MODELS.find(m=>m[0]===S.model)[1]}</div>${inner}</div></div>`}
+
+function view(){
+  S.anim=S.stage!==S.last;S.last=S.stage;
+  rail();panel();let h=past();
+  if(S.stage===0) h+=S.vendor?vendorView():uploadView();
+  if(S.stage===1) h+=agent(`<div class="card"><h3>Descubriendo arquitectura</h3><p class="sub">Leyendo ${S.files.length?esc(S.files.join(", ")):"el cuestionario"}. Puedes cancelar en cualquier momento.</p><ul class="log" id="log"></ul></div>`);
+  if(S.stage===2) h+=chooseView();
+  if(S.stage===3) h+=agent(`<div class="card"><h3>Generando entregables</h3><p class="sub">Aplicando la plantilla C4 oficial de la empresa.</p><div id="gen">${[...S.dels].map(k=>`<div class="gr" data-g="${k}"><span>${DELS[k]}</span><div class="bar"><b style="width:0"></b></div><em>0%</em></div>`).join("")}</div></div>`);
+  if(S.stage===4) h+=reviewView();
+  $("#thread").innerHTML=h;
+  if(S.anim){const c=$("#cur");if(c)c.scrollIntoView({block:"start",behavior:"smooth"})}
+  $("#hint").textContent=["Ej.: “Necesito saber dónde corre y un documento formal”","El agente está trabajando. Puedes escribirle igual.","Ej.: “Quita purga de logs y agrega calcular comisiones”","Generando… escribe si quieres ajustar algo.","Ej.: “En C2 agrupa Kafka dentro de la API”"][S.stage];
+}
+
+function uploadView(){
+  return agent(`<div class="card"><h3>¿Qué vamos a documentar?</h3><p class="sub">Sube el .zip de uno o varios repositorios. Yo detecto contenedores y flujos; tú decides qué entra.</p>
+  <label class="drop" id="drop"><input type="file" id="fi" accept=".zip" multiple hidden><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="var(--p)" stroke-width="2"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><b>Arrastra los .zip aquí o elige archivos</b><span class="note">Hasta 3 repos · 200 MB c/u</span></label>
+  <div class="files">${S.files.map((f,i)=>`<span class="file">${esc(f)}<button data-rm="${i}" aria-label="Quitar ${esc(f)}">✕</button></span>`).join("")}${S.files.length?"":`<button class="btn ghost" id="demo" style="min-height:32px;padding:0 6px">Usar repos de ejemplo</button>`}</div></div>
+  <div class="card"><h3>¿Qué necesitas?</h3><p class="sub">Elige en tus palabras; traduzco a entregables C4. También puedes escribirme abajo o marcar los chips del panel.</p>
+  <div class="needs">${NEEDS.map((n,i)=>`<button class="need" data-n="${i}" aria-pressed="${S.needs.has(i)}"><b>${n[0]}</b><span>${n[1].map(k=>k).join(" + ")}</span></button>`).join("")}</div></div>`);
+}
+function vendorView(){
+  const f=[["app","Nombre de la aplicación","Ej. Salesforce Service Cloud"],["prov","Proveedor","Ej. Salesforce"],["users","¿Quién la usa?","Ej. Agentes de servicio, clientes"],["int","Integraciones","Ej. API Pagos, SAP, Okta"],["host","¿Dónde corre?","Ej. SaaS en AWS us-east-1"]];
+  return agent(`<div class="card"><h3>App de proveedor, sin código</h3><p class="sub">Sin repositorio, el cuestionario es mi fuente. Con 3 respuestas puedo empezar; el resto lo infiero y te lo marco para validar.</p>
+  <form class="qf" id="vq">${f.map(x=>`<label>${x[1]}<input name="${x[0]}" placeholder="${x[2]}" value="${esc(S.vq[x[0]]||"")}"></label>`).join("")}</form>
+  <p class="note" style="margin:12px 0 0">Entregables para proveedor: ARQC, C1, C2, despliegue y Excel.</p></div>`);
+}
+function chooseView(){
+  const nf=S.flows.size,full=nf>=8;
+  return agent(`<div class="card"><h3>Encontré ${CONT.length} contenedores y ${FLOWS.length} flujos trazables</h3><p class="sub">Preseleccioné lo que puedo trazar con más confianza. Revisa y ajusta: tú decides el alcance.</p>
+  <div class="lh">Contenedores <span>${S.cont.size}/${CONT.length} · un C3 por cada uno</span></div>
+  ${CONT.map(c=>`<button class="opt" role="checkbox" data-c="${c[0]}" aria-checked="${S.cont.has(c[0])}"><span class="box"></span><span class="t"><b>${c[1]}</b><small>${c[2]}</small></span><span class="conf">${c[3]}%<i><b style="width:${c[3]}%"></b></i></span></button>`).join("")}
+  <div class="lh">Flujos para BPMN <span class="${full?"full":""}">${nf}/8 máximo</span></div>
+  ${FLOWS.map((f,i)=>{const on=S.flows.has(i),dis=!on&&full;return `<button class="opt" role="checkbox" data-f="${i}" aria-checked="${on}" aria-disabled="${dis}"><span class="box"></span><span class="t"><b>${f[0]}</b><small>${CONT.find(c=>c[0]===f[2])[1]}</small></span>${f[1]>=85?'<span class="tag">Recomendado</span>':f[1]<55?'<span class="tag g">Baja traza</span>':""}<span class="conf">${f[1]}%<i><b style="width:${f[1]}%"></b></i></span></button>`}).join("")}
+  ${full?`<div class="count">Llegaste al máximo de 8 flujos. Quita uno para agregar otro.</div>`:""}
+  <div class="why"><b>Por qué esta propuesta:</b> los flujos con más de 80% tienen endpoint, servicio y persistencia trazables de punta a punta. “Purga de logs” es un cron sin consumidores: lo dejaría fuera.</div>
+  <div class="row"><button class="btn pri" data-act="continue">Continuar con ${S.cont.size} contenedores y ${nf} flujos</button><button class="btn sec" data-act="reco">Restaurar propuesta</button>${S.auto?`<span class="note" id="cd"></span>`:""}</div></div>`);
+}
+function reviewView(){
+  const keys=[...S.dels].filter(k=>!["ARQC","ARQL","XLS"].includes(k));
+  if(!keys.includes(S.tab))S.tab=keys[0]||"C1";
+  const docs=[...S.dels].filter(k=>["ARQC","ARQL","XLS"].includes(k));
+  return agent(`<div class="card"><h3>Listo para revisar · v${S.ver}</h3><p class="sub">${keys.length} diagramas .drawio editables${docs.length?" y "+docs.length+" documentos":""}. Gasto total ${fmt(S.spent)} de ${fmt(S.cap)}.</p>
+  <div class="tabs" role="tablist">${keys.map(k=>`<button class="tab ${S.tab===k?"on":""}" role="tab" aria-selected="${S.tab===k}" data-t="${k}">${DELS[k]}</button>`).join("")}</div>
+  <div class="prev">${diagram(S.tab)}</div>
+  <div class="row"><button class="btn sec" data-act="ok">✓ Se ve bien</button><button class="btn sec" data-act="fix">Pedir ajuste</button><span class="note">O escribe el cambio abajo; regenero solo ese diagrama.</span></div>
+  <div class="dl"><button class="dlc" data-act="dl" data-z="result.zip"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg></span><span><b>result.zip</b><small>${keys.length} diagramas .drawio</small></span></button>
+  ${docs.length?`<button class="dlc" data-act="dl" data-z="documents.zip"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 4v12M7 11l5 5 5-5M4 20h16"/></svg></span><span><b>documents.zip</b><small>${docs.map(d=>DELS[d]).join(", ")}</small></span></button>`:""}</div></div>`);
+}
+function diagram(k){
+  const box=(x,y,w,h,t,s,fill)=>`<g><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill||"var(--bg)"}" stroke="${fill?"none":"var(--line)"}" stroke-width="1.5"/><text x="${x+w/2}" y="${y+h/2-3}" text-anchor="middle" font-size="13" font-weight="600" fill="${fill?"#fff":"var(--ink)"}">${esc(t)}</text><text x="${x+w/2}" y="${y+h/2+14}" text-anchor="middle" font-size="10" fill="${fill?"#ffffffcc":"var(--mut)"}">${esc(s)}</text></g>`;
+  const ln=(x1,y1,x2,y2,t)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--mut)" stroke-width="1.4" marker-end="url(#a)"/>${t?`<text x="${(x1+x2)/2+6}" y="${(y1+y2)/2-4}" font-size="10" fill="var(--mut)">${t}</text>`:""}`;
+  let g="";
+  if(k==="C1"){g=box(40,140,130,70,"Cliente","Persona","var(--ink)")+box(255,130,150,90,"Sistema de Pagos","Sistema en alcance","#9D44B5")+box(490,60,120,60,"Banco Central","Sistema externo")+box(490,230,120,60,"Okta","Identidad")+ln(170,175,253,175,"usa")+ln(405,160,488,95,"liquida")+ln(405,195,488,258,"autentica")}
+  else if(k==="C2"){const cs=CONT.filter(c=>S.cont.has(c[0]));const w=Math.min(150,560/Math.max(cs.length,1)-14);g=`<rect x="20" y="70" width="600" height="250" rx="14" fill="none" stroke="#9D44B5" stroke-dasharray="6 5"/><text x="34" y="92" font-size="11" fill="#9D44B5" font-weight="600">Sistema de Pagos</text>`+box(255,10,130,44,"Cliente","Persona","var(--ink)")+cs.map((c,i)=>{const x=40+i*(w+14);return box(x,170,w,74,c[1],c[2],i%2?null:"#9D44B5")+ln(320,56,x+w/2,168)}).join("")}
+  else if(k==="C3"){const n=["Controller","Servicio","Validador","Repositorio","Cliente HTTP"];g=`<text x="20" y="28" font-size="12" fill="var(--mut)">API Pagos · componentes</text>`+n.map((t,i)=>box(30+(i%3)*200,60+Math.floor(i/3)*130,170,70,t,"Spring "+["@RestController","@Service","@Component","JPA","WebClient"][i],i===1?"#9D44B5":null)).join("")+ln(200,95,228,95)+ln(400,95,428,95)+ln(315,130,115,188)+ln(315,130,315,188)}
+  else if(k==="BPMN"){const st=["Recibir solicitud","Validar fondos","Registrar pago","Notificar"];g=`<rect x="10" y="80" width="620" height="200" rx="6" fill="none" stroke="var(--line)"/><text x="22" y="100" font-size="11" fill="var(--mut)">${esc(FLOWS[[...S.flows][0]??0][0])}</text><circle cx="45" cy="180" r="14" fill="none" stroke="var(--ok)" stroke-width="2.5"/>`+st.map((t,i)=>box(80+i*135,150,115,60,t,"Tarea",i===2?"#9D44B5":null)+ln(i?80+i*135-20:59,180,80+i*135-2,180)).join("")+`<circle cx="${80+4*135+10}" cy="180" r="14" fill="none" stroke="var(--bad)" stroke-width="4"/>`}
+  else {g=`<rect x="30" y="30" width="580" height="290" rx="14" fill="var(--bg2)"/><text x="46" y="54" font-size="12" font-weight="600" fill="var(--mut)">AWS · us-east-1 · EKS</text><rect x="60" y="80" width="250" height="200" rx="12" fill="none" stroke="var(--line)"/><text x="74" y="100" font-size="11" fill="var(--mut)">Namespace pagos</text>`+box(80,120,100,60,"api-pagos","3 pods","#9D44B5")+box(195,120,100,60,"worker","2 pods")+box(80,200,215,60,"portal-web","CloudFront + S3")+box(360,90,220,70,"RDS PostgreSQL","Multi-AZ")+box(360,190,220,70,"MSK Kafka","3 brokers")+ln(312,150,358,125)+ln(312,200,358,225)}
+  return `<svg viewBox="0 0 640 360" role="img" aria-label="Vista previa ${DELS[k]}"><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--mut)"/></marker></defs><style>text{font-family:Inter,sans-serif}</style>${g}</svg>`;
+}
+
+function recoSel(){S.cont=new Set(CONT.map(c=>c[0]));S.flows=new Set(FLOWS.map((f,i)=>f[1]>=77?i:-1).filter(i=>i>=0).slice(0,6))}
+function addAgentDels(list){list.forEach(k=>{if(!S.dels.has(k)){S.dels.add(k);S.agentDels.add(k)}})}
+function startAuto(next){clearInterval(S.timer);if(!S.auto)return;let n=5;const tick=()=>{const e=$("#cd");if(e)e.textContent=`Piloto automático: continúo en ${n}s`;if(n--<=0){clearInterval(S.timer);next()}};tick();S.timer=setInterval(tick,1000)}
+
+function discover(){
+  S.stage=1;say("me",`Inicié el análisis con <b>${MODELS.find(m=>m[0]===S.model)[1]}</b> · tope ${fmt(S.cap)} · ${[...S.dels].map(k=>DELS[k]).join(", ")}`);view();
+  const L=S.vendor?[["Leyendo cuestionario","5 respuestas"],["Infiriendo actores y sistemas externos",""],["Proponiendo contenedores lógicos",""]]:[["Descomprimiendo "+S.files.length+" repositorio(s)","1.284 archivos"],["Detectando contenedores","Dockerfile, helm/, package.json"],["Trazando endpoints → servicios → persistencia","212 rutas"],["Agrupando flujos de negocio",FLOWS.length+" candidatos"]];
+  let i=0;const step=()=>{const ul=$("#log");if(!ul)return;ul.innerHTML=L.map((l,j)=>`<li><span class="ck ${j<i?"ok":j===i?"run":""}"></span><span>${l[0]}${j<i&&l[1]?`<small>${l[1]}</small>`:""}</span></li>`).join("");
+    S.spent=Math.min(S.cap,S.spent+COST[S.model]*.12);panel();
+    if(S.spent>=S.cap){cancel("Se alcanzó el tope de gasto. Sube el tope para continuar.");return}
+    if(i++<L.length){S.run=setTimeout(step,900)}else{say("agent",`Descubrí <b>${CONT.length} contenedores</b> y <b>${FLOWS.length} flujos</b>.`);S.stage=2;recoSel();view();startAuto(generate)}};
+  step();
+}
+function generate(){
+  clearInterval(S.timer);
+  if(!S.vendor){if(S.dels.has("C3")||S.dels.has("BPMN")){}say("me",`Elegí ${S.cont.size} contenedores y ${S.flows.size} flujos: ${[...S.flows].map(i=>esc(FLOWS[i][0])).join(", ")}.`)}
+  S.stage=3;view();
+  const ks=[...S.dels],p=Object.fromEntries(ks.map(k=>[k,0]));
+  const tick=()=>{ks.forEach(k=>{p[k]=Math.min(100,p[k]+Math.random()*28);const r=document.querySelector(`[data-g="${k}"]`);if(r){r.querySelector("b").style.width=p[k]+"%";r.querySelector("em").textContent=Math.round(p[k])+"%"}});
+    S.spent=Math.min(S.cap,S.spent+COST[S.model]*.06);panel();
+    if(S.spent>=S.cap){cancel("Se alcanzó el tope de gasto durante la generación.");return}
+    if(ks.every(k=>p[k]>=100)){say("agent",`Generé ${ks.length} entregables con la plantilla C4.`);S.stage=4;view()}else S.run=setTimeout(tick,500)};
+  tick();
+}
+function cancel(msg){clearTimeout(S.run);clearInterval(S.timer);const back=S.stage===1?0:2;say("agent",esc(msg||"Análisis cancelado. No se generó gasto adicional."));S.stage=back;view();toast(msg?"Tope alcanzado":"Análisis cancelado")}
+
+function parse(t){
+  const r=[[/contexto|qui[eé]n|usuarios|actores/,"C1"],[/contenedor|tecnolog|stack/,"C2"],[/componente|api|clases/,"C3"],[/flujo|bpmn|proceso/,"BPMN"],[/despliegue|corre|aws|nube|kubern|infra|servidor/,"DEP"],[/documento|word|formal|arqc/,"ARQC"],[/criterio|arql/,"ARQL"]];
+  if(/todo/.test(t))return Object.keys(DELS).filter(k=>k!=="XLS");
+  return r.filter(x=>x[0].test(t)).map(x=>x[1]);
+}
+$("#cf").addEventListener("submit",e=>{e.preventDefault();const v=$("#ci").value.trim();if(!v)return;$("#ci").value="";
+  say("me",esc(v));const t=v.toLowerCase();
+  if(S.stage===0&&!S.vendor){const f=parse(t);if(f.length){addAgentDels(f);say("agent",`Entendido. Agregué <b>${f.map(k=>DELS[k]).join(", ")}</b>. Los marqué con ✦ en el panel; quítalos si no aplican.`)}else say("agent","No identifiqué un entregable. Prueba con “quién lo usa”, “dónde corre” o “documento formal”.")}
+  else if(S.stage===2){let n=0;FLOWS.forEach((f,i)=>{const nm=f[0].toLowerCase();if(t.includes(nm)){if(/quit|sin|saca/.test(t.split(nm)[0].slice(-14))){S.flows.delete(i);n++}else if(S.flows.size<8){S.flows.add(i);n++}}});say("agent",n?`Actualicé ${n} flujo(s) según tu indicación.`:"No encontré ese flujo. Puedes marcarlo directamente en la lista.")}
+  else if(S.stage===4){S.ver++;say("agent",`Apliqué el ajuste y regeneré <b>${DELS[S.tab]}</b> (v${S.ver}). Costo ${fmt(COST[S.model]*.05)}.`);S.spent+=COST[S.model]*.05}
+  else say("agent","Anotado. Lo tendré en cuenta en el siguiente paso.");
+  view();window.scrollTo({top:document.body.scrollHeight,behavior:"smooth"})});
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.m&&S.stage===0){S.model=d.m;panel()}
+  else if(d.d&&!b.disabled){S.dels.has(d.d)?S.dels.delete(d.d):S.dels.add(d.d);S.agentDels.delete(d.d);panel()}
+  else if(d.n!==undefined){const i=+d.n;if(S.needs.has(i))S.needs.delete(i);else{S.needs.add(i);addAgentDels(NEEDS[i][1])}view()}
+  else if(d.rm!==undefined){S.files.splice(+d.rm,1);view()}
+  else if(b.id==="demo"){S.files=["pagos-core.zip","portal-clientes.zip"];view()}
+  else if(d.c){S.cont.has(d.c)?S.cont.delete(d.c):S.cont.add(d.c);clearInterval(S.timer);view()}
+  else if(d.f!==undefined){if(b.getAttribute("aria-disabled")==="true"){toast("Máximo 8 flujos");return}const i=+d.f;S.flows.has(i)?S.flows.delete(i):S.flows.add(i);clearInterval(S.timer);view()}
+  else if(d.t){S.tab=d.t;view()}
+  else if(d.act==="continue")generate();
+  else if(d.act==="reco"){recoSel();view()}
+  else if(d.act==="ok")toast(DELS[S.tab]+" aprobado");
+  else if(d.act==="fix"){$("#ci").focus();$("#ci").placeholder=`Describe el ajuste para ${DELS[S.tab]}…`}
+  else if(d.act==="dl")toast(d.z+": descarga simulada en este prototipo");
+});
+$("#go").onclick=()=>{if(S.stage===0){if(S.vendor){S.dels=new Set(["ARQC","C1","C2","DEP","XLS"]);S.files=[]}discover()}else if(S.stage===2)generate();else if(S.stage===4)toast("result.zip + documents.zip: descarga simulada")};
+$("#cancelBtn").onclick=()=>cancel();
+$("#resetBtn").onclick=()=>{clearTimeout(S.run);clearInterval(S.timer);Object.assign(S,{stage:0,spent:0,dels:new Set(),agentDels:new Set(),needs:new Set(),files:[],hist:[],ver:1,vq:{}});view()};
+$("#sCode").onclick=()=>{S.vendor=false;view()};
+$("#sVend").onclick=()=>{S.vendor=true;view()};
+const fit=()=>{const i=$("#capIn");i.style.width=(Math.max(1,i.value.length)+.2)+"ch"};fit();
+$("#capIn").oninput=e=>{fit();const v=parseFloat(e.target.value);S.cap=v>0?v:0.01;panel()};
+$("#capMax").onclick=()=>{$("#capIn").value="25";fit();S.cap=25;panel()};
+$("#auto").onclick=e=>{S.auto=!S.auto;e.currentTarget.setAttribute("aria-checked",S.auto);toast(S.auto?"Piloto automático activado":"Control manual");if(S.stage===2){view();startAuto(generate)}};
+document.addEventListener("input",e=>{if(e.target.closest("#vq")){S.vq[e.target.name]=e.target.value;panel()}});
+document.addEventListener("change",e=>{if(e.target.id==="fi"){S.files.push(...[...e.target.files].map(f=>f.name).slice(0,3-S.files.length));view()}});
+document.addEventListener("dragover",e=>{const d=e.target.closest("#drop");if(d){e.preventDefault();d.classList.add("hov")}});
+document.addEventListener("dragleave",e=>{const d=e.target.closest("#drop");if(d)d.classList.remove("hov")});
+document.addEventListener("drop",e=>{const d=e.target.closest("#drop");if(!d)return;e.preventDefault();S.files.push(...[...e.dataTransfer.files].filter(f=>/\.zip$/i.test(f.name)).map(f=>f.name).slice(0,3-S.files.length));view()});
+view();
+}
+</script>
+</body>
+</html>
