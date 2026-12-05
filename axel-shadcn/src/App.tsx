@@ -280,9 +280,15 @@ export default function App() {
           <div ref={endRef} />
         </div>
       </div>
-      <div className="flex flex-wrap gap-1.5 px-3 pt-2">
+      <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
         <Button variant="outline" size="sm" className="rounded-full text-xs" onClick={again}>Crear documentación C4</Button>
         <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="size-8 rounded-full" aria-label="Agregar atajos" onClick={() => toast("Más atajos cuando uses otros agentes")}><Plus /></Button></TooltipTrigger><TooltipContent>Personalizar atajos</TooltipContent></Tooltip>
+            <Popover><PopoverTrigger asChild><Button variant="ghost" size="sm" className="ml-auto h-8 gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground" aria-label="Modelo y gasto"><Settings2 />{model} · ${cap}</Button></PopoverTrigger>
+              <PopoverContent align="end" side="top" className="grid w-72 gap-3">
+                <div className="grid gap-1.5"><Label>Modelo</Label><ToggleGroup type="single" variant="outline" value={model} onValueChange={v => v && setModel(v)}>{["Claude", "Gemini", "OpenAI"].map(m => <ToggleGroupItem key={m} value={m} className="flex-1">{m}</ToggleGroupItem>)}</ToggleGroup></div>
+                <div className="grid gap-1.5"><Label>Tope de gasto por trabajo</Label><ToggleGroup type="single" variant="outline" value={cap} onValueChange={v => v && setCap(v)}>{["2", "5", "10"].map(c => <ToggleGroupItem key={c} value={c} className="flex-1">${c}</ToggleGroupItem>)}</ToggleGroup></div>
+                <p className="text-xs text-muted-foreground">Corre aislado y solo ve las credenciales de su proveedor.</p>
+              </PopoverContent></Popover>
       </div>
       <form className="p-3" onSubmit={e => { e.preventDefault(); send() }}>
         <div className="flex items-center gap-1.5 rounded-xl border bg-background p-1.5 focus-within:border-primary">
@@ -360,15 +366,6 @@ export default function App() {
               </div>
             </Section>)}
 
-          <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted-foreground">
-            Axel usa <b className="text-foreground">{model}</b> · tope <b className="text-foreground">${cap}</b> por trabajo
-            <Popover><PopoverTrigger asChild><Button variant="link" size="sm" className="h-auto px-1"><Settings2 />Cambiar</Button></PopoverTrigger>
-              <PopoverContent className="grid w-72 gap-3">
-                <div className="grid gap-1.5"><Label>Modelo</Label><ToggleGroup type="single" variant="outline" value={model} onValueChange={v => v && setModel(v)}>{["Claude", "Gemini", "OpenAI"].map(m => <ToggleGroupItem key={m} value={m} className="flex-1">{m}</ToggleGroupItem>)}</ToggleGroup></div>
-                <div className="grid gap-1.5"><Label>Tope de gasto por trabajo</Label><ToggleGroup type="single" variant="outline" value={cap} onValueChange={v => v && setCap(v)}>{["2", "5", "10"].map(c => <ToggleGroupItem key={c} value={c} className="flex-1">${c}</ToggleGroupItem>)}</ToggleGroup></div>
-                <p className="text-xs text-muted-foreground">Corre aislado y solo ve las credenciales de su proveedor.</p>
-              </PopoverContent></Popover>
-          </div>
           <p className="mt-7 text-xs text-muted-foreground">Datos de ejemplo · <Button variant="link" size="sm" className="h-auto px-0 text-xs" onClick={() => location.reload()}>Reiniciar primera vez</Button></p>
         </main>
 
