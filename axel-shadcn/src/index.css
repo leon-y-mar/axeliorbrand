@@ -103,3 +103,23 @@
 @media (prefers-reduced-motion: reduce) { .cube, .cube .f b { animation: none !important; transform: rotateX(-16deg) rotateY(-28deg); } .cube .f b { transform: none; } }
 .cube-scene[data-mood="still"] .cube { animation: none; transform: rotateX(-16deg) rotateY(-28deg); }
 .cube-scene[data-mood="still"] .cube .f b { animation: none; }
+
+/* ---------- motion ---------- */
+:root { --ease-out: cubic-bezier(.22, 1, .36, 1); --ease-io: cubic-bezier(.65, 0, .35, 1); }
+.skeleton { background: linear-gradient(90deg, var(--muted) 0%, color-mix(in oklab, var(--accent) 70%, var(--muted)) 40%, var(--muted) 80%) 0 0 / 300% 100%; animation: shimmer 1.6s var(--ease-io) infinite; }
+@keyframes shimmer { from { background-position: 100% 0 } to { background-position: -50% 0 } }
+.msg-in { animation: msg-in .42s var(--ease-out) both; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(8px); filter: blur(2px) } to { opacity: 1; transform: none; filter: none } }
+.fade-in-soft { animation: fade-soft .35s var(--ease-out) both; }
+@keyframes fade-soft { from { opacity: 0 } to { opacity: 1 } }
+.typing { display: inline-flex; gap: 4px; padding: 10px 12px; border-radius: 14px; background: var(--muted); }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted-foreground); opacity: .35; animation: typing 1.2s var(--ease-io) infinite; }
+.typing i:nth-child(2) { animation-delay: .15s } .typing i:nth-child(3) { animation-delay: .3s }
+@keyframes typing { 0%,60%,100% { opacity: .35; transform: none } 30% { opacity: 1; transform: translateY(-3px) } }
+::view-transition-group(axel-panel) { animation-duration: .42s; animation-timing-function: var(--ease-out); }
+::view-transition-old(axel-panel), ::view-transition-new(axel-panel) { animation-duration: .3s; animation-timing-function: var(--ease-out); height: 100%; object-fit: cover; object-position: top left; }
+::view-transition-group(root) { animation-duration: .3s; }
+@media (prefers-reduced-motion: reduce) {
+  .skeleton, .msg-in, .fade-in-soft, .typing i { animation: none !important; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

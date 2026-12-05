@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
+import { flushSync } from "react-dom"
 import { Toaster, toast } from "sonner"
 import {
   ArrowUp, Check, Code2, FileText, LayoutGrid, Paperclip, Plus, Settings2, ShieldCheck, Upload, Download, Sparkles, Minus, Maximize2, Minimize2, X, RotateCcw, Expand,
@@ -18,6 +19,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog"
+import { Skeleton } from "@/components/ui/skeleton"
 import { cn } from "@/lib/utils"
 
 /* ---------------- data ---------------- */
@@ -33,7 +35,7 @@ const STEPS = [["Sube el código", "Un .zip del repo, o un cuestionario si es ap
 const isDoc = (d: string) => d.startsWith("ARQ")
 
 type CardKind = "up" | "need" | "run" | "pick" | "gen" | "result" | "pilot"
-type Msg = { id: number; who: "ax" | "me"; text: string; card?: CardKind }
+type Msg = { id: number; who: "ax" | "me"; text: string; card?: CardKind; typing?: boolean }
 let mid = 0
 
 /* ---------------- diagram ---------------- */
@@ -106,12 +108,21 @@ export default function App() {
   const timer = useRef<number | undefined>(undefined)
   const endRef = useRef<HTMLDivElement>(null)
 
-  const ax = (text: string, card?: CardKind) => setMsgs(m => [...m, { id: ++mid, who: "ax", text, card }])
+  const ax = (text: string, card?: CardKind) => {
+    const id = ++mid
+    setMsgs(m => [...m, { id, who: "ax", text, card, typing: true }])
+    setTimeout(() => setMsgs(m => m.map(x => x.id === id ? { ...x, typing: false } : x)), 520)
+  }
+  const morph = (f: () => void) => {
+    const d = document as Document & { startViewTransition?: (cb: () => void) => unknown }
+    if (!d.startViewTransition || matchMedia("(prefers-reduced-motion: reduce)").matches) return f()
+    d.startViewTransition(() => flushSync(f))
+  }
   const me = (text: string) => setMsgs(m => [...m, { id: ++mid, who: "me", text }])
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }) }, [msgs, prog, step])
 
-  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key !== "Escape" || document.querySelector("[data-slot=dialog-content]")) return; if (big) setBig(false); else setSheet(false) }; addEventListener("keydown", k); return () => removeEventListener("keydown", k) }, [big])
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key !== "Escape" || document.querySelector("[data-slot=dialog-content]")) return; if (big) morph(() => setBig(false)); else setSheet(false) }; addEventListener("keydown", k); return () => removeEventListener("keydown", k) }, [big])
   const enter = () => setLogged(true)
   const start = () => { if (started) return; setStarted(true); ax("Empecemos. Sube el .zip del repositorio que quieres documentar.", "up") }
 
@@ -189,7 +200,7 @@ export default function App() {
   const Steps = ({ items }: { items: string[] }) => (
     <ul className="grid gap-2 text-sm">{items.map((s, i) => (
       <li key={s} className="flex items-center gap-2">
-        <span className={cn("grid size-4 place-items-center rounded-full", i < prog ? "bg-success text-white" : i === prog ? "animate-spin border-2 border-accent border-t-primary" : "bg-muted")}>{i < prog && <Check className="size-2.5" strokeWidth={4} />}</span>{s}
+        <span className={cn("grid size-4 place-items-center rounded-full transition-colors duration-300", i < prog ? "bg-success text-white" : i === prog ? "animate-spin border-2 border-accent border-t-primary" : "bg-muted")}>{i < prog && <Check className="size-2.5" strokeWidth={4} />}</span>{s}
       </li>))}</ul>)
 
   function renderCard(k: CardKind, cur: boolean) {
@@ -226,6 +237,9 @@ export default function App() {
     if (k === "run" || k === "gen") return (
       <div className={box}><Steps items={k === "run" ? (vendor ? ["Leyendo tus respuestas", "Infiriendo actores y sistemas externos"] : ["Abriendo " + files[0], "Buscando contenedores: apps, APIs y datos", "Siguiendo flujos de punta a punta"]) : ["Aplicando la plantilla C4 de la empresa", ...dels.map(d => "Generando " + d)]} />
         {k === "run" && <p className="mt-2.5 text-xs text-muted-foreground">Tarda un minuto. Puedes seguir navegando.</p>}
+        {k === "run" ? <div className="mt-3 flex flex-wrap gap-1.5" aria-hidden>{[86, 64, 112, 96, 74].map((w, i) => <Skeleton key={i} className="h-7 rounded-full" style={{ width: w, animationDelay: `${i * 90}ms` }} />)}</div>
+          : <div className="mt-3 grid gap-2" aria-hidden><div className="flex gap-1.5">{diagrams.map(d => <Skeleton key={d} className="h-7 w-10" />)}</div><Skeleton className="aspect-[56/30] w-full" />
+            <div className="flex gap-1.5">{[0, 1, 2].map(i => <Skeleton key={i} className="size-9" />)}</div></div>}
         <Button variant="secondary" size="sm" className="mt-3" onClick={cancel}>Cancelar</Button></div>)
     if (k === "pick") { const b = dels.includes("BPMN"); return (
       <div className={box}><p className="mb-1 text-sm font-semibold">Encontré {CONT.length} contenedores{b && ` y ${FLOWS.length} flujos`}</p>
@@ -272,18 +286,19 @@ export default function App() {
         <Cube size={22} mood={mood} className="mx-1" /><div className="flex-1"><p className="text-sm font-semibold leading-tight">Axel</p><p className="text-xs text-muted-foreground">{status}</p></div>
         <Label htmlFor={undefined} className={cn("gap-2 text-xs", auto ? "text-primary" : "text-muted-foreground")}>Piloto
           <Switch checked={auto} onCheckedChange={v => { setAuto(v); toast(v ? "Piloto activado" : "Piloto desactivado") }} aria-label="Piloto automático" /></Label>
-        <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={big ? "Volver a ventana" : "Expandir Axel"} onClick={() => setBig(b => !b)}>{big ? <Minimize2 /> : <Maximize2 />}</Button></TooltipTrigger><TooltipContent>{big ? "Volver a ventana" : "Pantalla completa"}</TooltipContent></Tooltip>
-        <Button variant="ghost" size="icon" aria-label="Minimizar Axel" onClick={() => { setSheet(false); setBig(false) }}><Minus /></Button>
+        <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={big ? "Volver a ventana" : "Expandir Axel"} onClick={() => morph(() => setBig(b => !b))}>{big ? <Minimize2 /> : <Maximize2 />}</Button></TooltipTrigger><TooltipContent>{big ? "Volver a ventana" : "Pantalla completa"}</TooltipContent></Tooltip>
+        <Button variant="ghost" size="icon" aria-label="Minimizar Axel" onClick={() => big ? morph(() => { setSheet(false); setBig(false) }) : setSheet(false)}><Minus /></Button>
       </div>
       {auto && <div className="border-b bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground">Piloto: avanza solo en pasos reversibles.</div>}
       <div className={cn("flex-1 overflow-y-auto px-4 py-4", big && "[&>*]:mx-auto [&>*]:max-w-3xl")} aria-live="polite">
         {!started && msgs.length === 0 && <div className="grid h-full place-items-center text-center"><div className="grid justify-items-center gap-2"><Cube size={44} className="mb-3" /><p className="text-sm font-semibold">¿En qué te ayudo?</p><p className="max-w-[26ch] text-xs text-muted-foreground">Pulsa «Empezar» en la guía, usa un atajo o adjunta un .zip.</p></div></div>}
         <div className="flex flex-col gap-3.5">
           {msgs.map((m, i) => m.who === "me"
-            ? <div key={m.id} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-secondary px-3.5 py-2 text-sm">{m.text}</div>
-            : <div key={m.id} className="flex gap-2.5 text-sm"><Cube size={16} mood="still" className="mx-0.5 mt-1" /><div className="min-w-0 flex-1">
+            ? <div key={m.id} className="msg-in max-w-[85%] self-end rounded-2xl rounded-br-sm bg-secondary px-3.5 py-2 text-sm">{m.text}</div>
+            : <div key={m.id} className="msg-in flex gap-2.5 text-sm"><Cube size={16} mood="still" className="mx-0.5 mt-1" /><div className="min-w-0 flex-1">
+                {m.typing ? <span className="typing" aria-label="Axel está escribiendo"><i /><i /><i /></span> : <div key="body" className="fade-in-soft">
                 {m.text && <p className="mb-1.5">{m.text}</p>}
-                {m.card && renderCard(m.card, m.card === "pilot" || (m.card === curKind && lastIdx(m.card) === i))}</div></div>)}
+                {m.card && <div key={m.card + (m.card === "pilot" || (m.card === curKind && lastIdx(m.card) === i))} className="fade-in-soft">{renderCard(m.card, m.card === "pilot" || (m.card === curKind && lastIdx(m.card) === i))}</div>}</div>}</div></div>)}
           <div ref={endRef} />
         </div>
       </div>
@@ -379,13 +394,14 @@ export default function App() {
       </div>
 
       <section role="dialog" aria-label="Axel" aria-hidden={!sheet} inert={!sheet}
-        className={cn("fixed z-30 flex origin-bottom-right flex-col overflow-hidden bg-background transition-all duration-200",
+        style={{ viewTransitionName: "axel-panel" }}
+        className={cn("fixed z-30 flex origin-bottom-right flex-col overflow-hidden bg-background transition-[opacity,transform,translate,scale] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
           big ? "inset-0 lg:left-16 lg:border-l" : "bottom-24 right-4 h-[min(640px,calc(100svh-8rem))] w-[min(400px,calc(100vw-2rem))] rounded-2xl border shadow-2xl",
-          sheet ? "scale-100 opacity-100" : "pointer-events-none translate-y-2 scale-95 opacity-0")}>{chat}</section>
+          sheet ? "scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-[.96] opacity-0 duration-200")}>{chat}</section>
       <div className={cn("fixed bottom-4 right-4 z-30 flex items-center gap-2", big && sheet && "hidden")}>
-        {!sheet && !started && <button onClick={focusChat} className="animate-in fade-in slide-in-from-right-2 rounded-full rounded-br-sm border bg-background px-3 py-1.5 text-xs font-semibold shadow-md">¿Empezamos?</button>}
+        {!sheet && !started && <button onClick={focusChat} className="animate-in fade-in slide-in-from-right-3 duration-500 ease-[cubic-bezier(.22,1,.36,1)] rounded-full rounded-br-sm border bg-background px-3 py-1.5 text-xs font-semibold shadow-md">¿Empezamos?</button>}
         <button onClick={() => setSheet(o => !o)} aria-label={sheet ? "Minimizar Axel" : "Abrir Axel"} aria-expanded={sheet}
-          className="relative grid size-16 place-items-center rounded-2xl bg-background shadow-lg ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-xl">
+          className="relative grid size-16 place-items-center rounded-2xl bg-background shadow-lg ring-1 ring-border transition-[translate,box-shadow,scale] duration-300 ease-[cubic-bezier(.22,1,.36,1)] hover:-translate-y-1 hover:shadow-xl active:scale-95">
           <Cube size={30} mood={mood} />
           {started && step < 5 && !sheet && <span className="absolute -right-1 -top-1 size-3.5 rounded-full border-2 border-background bg-primary" aria-label="Te espera" />}
         </button>
