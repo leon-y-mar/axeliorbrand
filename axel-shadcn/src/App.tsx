@@ -57,6 +57,16 @@ function Diagram({ k, cont, flow }: { k: string; cont: number[]; flow: string })
     dangerouslySetInnerHTML={{ __html: `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--muted-foreground)"/></marker></defs><style>text{font-family:Inter,sans-serif}</style>${g}` }} />
 }
 
+function Glyph({ k }: { k: string }) {
+  const b = (x: number, y: number, w: number, h: number, f = false) => <rect key={`${x}${y}`} x={x} y={y} width={w} height={h} rx="2" fill={f ? "var(--primary)" : "none"} stroke={f ? "none" : "var(--primary)"} strokeWidth="1.5" />
+  const l = (a: number, c: number, d: number, e: number) => <line key={`l${a}${c}${d}`} x1={a} y1={c} x2={d} y2={e} stroke="var(--primary)" strokeWidth="1.5" opacity=".5" />
+  const g = k === "C1" ? [<circle key="p" cx="7" cy="20" r="4" fill="none" stroke="var(--primary)" strokeWidth="1.5" />, l(11, 20, 15, 20), b(15, 14, 12, 12, true), l(27, 17, 31, 11), l(27, 23, 31, 29), b(31, 7, 6, 7), b(31, 26, 6, 7)]
+    : k === "C2" ? [<rect key="o" x="4" y="4" width="32" height="32" rx="4" fill="none" stroke="var(--primary)" strokeWidth="1.5" strokeDasharray="3 2" />, b(9, 10, 9, 8, true), b(22, 10, 9, 8), b(9, 23, 22, 7)]
+    : k === "C3" ? [b(6, 6, 12, 12, true), b(22, 6, 12, 12), b(6, 22, 12, 12), b(22, 22, 12, 12)]
+    : [<circle key="s" cx="6" cy="20" r="3" fill="none" stroke="var(--primary)" strokeWidth="1.5" />, l(9, 20, 12, 20), b(12, 15, 8, 10, true), l(20, 20, 23, 20), b(23, 15, 8, 10), l(31, 20, 33, 20), <circle key="e" cx="36" cy="20" r="3" fill="var(--primary)" />]
+  return <svg viewBox="0 0 40 40" aria-hidden className="size-11 shrink-0 rounded-lg bg-accent p-1">{g}</svg>
+}
+
 const Mark = ({ className }: { className?: string }) => (
   <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-lg bg-primary", className)}>
     <span className="size-[38%] -rotate-45 rounded-full border-[2.5px] border-white border-r-transparent" />
@@ -84,6 +94,7 @@ export default function App() {
   const [countdown, setCountdown] = useState<number | null>(null)
   const [sheet, setSheet] = useState(false)
   const [draft, setDraft] = useState("")
+  const [started, setStarted] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -92,7 +103,8 @@ export default function App() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }) }, [msgs, prog, step])
 
-  const enter = () => { setLogged(true); if (!msgs.length) ax("Hola, Laura. Soy Axel. Te ayudo a documentar sistemas a partir de su código. ¿Empezamos con tu primer repo?", "up") }
+  const enter = () => setLogged(true)
+  const start = () => { if (started) return; setStarted(true); ax("Empecemos. Sube el .zip del repositorio que quieres documentar.", "up") }
 
   const run = (n: number, done: () => void) => {
     setProg(0); clearInterval(timer.current); let i = 0
@@ -106,7 +118,7 @@ export default function App() {
   const takeFiles = (list: FileList | null) => {
     const z = [...(list ?? [])].map(f => f.name).filter(n => /\.zip$/i.test(n)).slice(0, 3)
     if (!z.length) { toast("Solo archivos .zip"); return }
-    setFiles(z); setVendor(false); me(z.join(", ")); afterUpload(false)
+    setStarted(true); setFiles(z); setVendor(false); me(z.join(", ")); afterUpload(false)
   }
   const analyze = () => {
     setStep(2); me("Analizar · " + dels.join(", ")); ax("Estoy leyendo el código.", "run")
@@ -132,6 +144,7 @@ export default function App() {
   useEffect(() => { if (countdown === 0 && step === 3) generate(true) }, [countdown]) // eslint-disable-line
   const hold = () => setCountdown(null)
   const focusChat = () => {
+    if (!started) start()
     if (!window.matchMedia("(min-width: 1024px)").matches) { setSheet(true); return }
     const el = endRef.current?.previousElementSibling as HTMLElement | null
     el?.scrollIntoView({ block: "center", behavior: "smooth" })
@@ -143,19 +156,22 @@ export default function App() {
     if (step === 2) { setStep(1); ax("Cancelado. No se generó gasto adicional.", "need") } else { setStep(3); ax("Cancelado. Puedes ajustar y volver a generar.", "pick") }
   }
   const again = () => {
+    if (!started) { me("Crear documentación C4"); start(); setSheet(true); return }
     if (step < 5) { setSheet(true); toast("Termina tu primer C4 primero"); return }
     setStep(0); setFiles([]); setVendor(false); setVq({}); setDels(["C1", "C2"]); setRated(null); me("Crear documentación C4"); ax("Vamos con otro. Sube el .zip.", "up")
   }
   const send = () => {
     const v = draft.trim(); if (!v) return; setDraft(""); me(v); const t = v.toLowerCase()
+    if (!started && /document|c4|diagrama|zip|repo|empez|arquitectura/.test(t) && !/qu[eé] es/.test(t)) { start(); return }
     if (/c4/.test(t) && /qu[eé]/.test(t)) ax("C4 describe un sistema en niveles de zoom: C1 el contexto, C2 sus contenedores, C3 los componentes de cada uno. Mira las miniaturas del panel.")
     else if (/flujo|bpmn/.test(t)) ax("Un flujo es un recorrido completo, como «Registrar pago». Lo dibujo en BPMN paso a paso.")
     else if (/proveedor|sin c[oó]digo/.test(t) && step === 0) setVendor(true)
+    else if (!started) ax("Puedo documentar un sistema a partir de su código. Pulsa «Empezar» o adjunta el .zip con el clip.")
     else ax(step < 5 ? "Anotado. Sigamos con el paso actual; lo tendré en cuenta." : "Anotado. Lo aplico en la próxima versión.")
   }
 
   const doneN = step >= 5 ? 4 : step >= 4 ? 3 : step >= 2 ? 2 : files.length || (vendor && step >= 1) ? 1 : 0
-  const status = step === 2 || step === 4 ? "Trabajando…" : countdown ? `Continúo en ${countdown}s` : step === 5 ? "Listo" : "Esperando tu respuesta"
+  const status = !started ? "Disponible" : step === 2 || step === 4 ? "Trabajando…" : countdown ? `Continúo en ${countdown}s` : step === 5 ? "Listo" : "Esperando tu respuesta"
   const curKind: CardKind = (["up", "need", "run", "pick", "gen", "result"] as CardKind[])[step]
   const lastIdx = (k: CardKind) => msgs.map(m => m.card).lastIndexOf(k)
   const diagrams = dels.filter(d => !isDoc(d)), docs = dels.filter(isDoc)
@@ -249,6 +265,7 @@ export default function App() {
       </div>
       {auto && <div className="border-b bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground">Piloto: avanza solo en pasos reversibles.</div>}
       <div className="flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
+        {!started && msgs.length === 0 && <div className="grid h-full place-items-center text-center"><div className="grid justify-items-center gap-2"><Mark className="size-10 rounded-xl" /><p className="text-sm font-semibold">¿En qué te ayudo?</p><p className="max-w-[26ch] text-xs text-muted-foreground">Pulsa «Empezar» en la guía, usa un atajo o adjunta un .zip.</p></div></div>}
         <div className="flex flex-col gap-3.5">
           {msgs.map((m, i) => m.who === "me"
             ? <div key={m.id} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-secondary px-3.5 py-2 text-sm">{m.text}</div>
@@ -304,7 +321,7 @@ export default function App() {
         <main className="w-full max-w-[880px] px-5 pb-24 pt-9 sm:px-10">
           <p className="mb-2 flex items-center gap-2 text-sm text-muted-foreground"><Mark className="size-[18px] rounded-md" />Tu primer día con Axel</p>
           <h1 className="max-w-[26ch] text-balance text-[clamp(26px,3vw,34px)] font-bold leading-[1.1] tracking-tight">
-            {fin ? <>Tu primera documentación C4 <span className="text-primary">está lista</span>.</> : <>Hola, Laura. <span className="text-primary">Documentemos tu primer sistema</span> a partir de su código.</>}
+            {fin ? <>Tu primera documentación C4 <span className="text-primary">está lista</span>.</> : <>Hola, Laura.</>}
           </h1>
 
           <Card className="my-7 gap-0 py-0 shadow-none">
@@ -332,9 +349,9 @@ export default function App() {
             </Section>
           </> : (
             <Section title="Lo que vas a obtener" right="plantilla C4 de la empresa">
-              <div className="grid grid-cols-2 gap-2.5 md:grid-cols-4">
-                {[["C1", "Contexto", "Quién usa el sistema"], ["C2", "Contenedores", "Apps, APIs y datos"], ["C3", "Componentes", "Dentro de cada API"], ["BPMN", "Flujos", "Paso a paso"]].map(([k, t, s]) => (
-                  <Card key={k} className="gap-2 p-2.5 shadow-none"><Diagram k={k} cont={cont} flow={flowName} /><div className="px-0.5"><p className="text-[13px] font-semibold">{k} · {t}</p><p className="text-xs text-muted-foreground">{s}</p></div></Card>))}
+              <div className="grid gap-2 sm:grid-cols-2">
+                {[["C1", "Contexto", "Quién lo usa"], ["C2", "Contenedores", "Qué partes tiene"], ["C3", "Componentes", "Cómo está hecho"], ["BPMN", "Flujos", "Qué procesos sigue"]].map(([k, t, s]) => (
+                  <div key={k} className="flex items-center gap-3 rounded-xl border p-3"><Glyph k={k} /><div className="min-w-0"><p className="text-sm font-semibold">{t} <span className="font-normal text-muted-foreground">· {k}</span></p><p className="text-xs text-muted-foreground">{s}</p></div></div>))}
               </div>
             </Section>)}
 
@@ -354,7 +371,7 @@ export default function App() {
       </div>
 
       <Button onClick={() => setSheet(true)} className="fixed bottom-4 right-4 z-20 h-13 rounded-full pl-2 pr-5 shadow-lg lg:hidden" variant="default">
-        <Mark className="bg-white/20" />Axel{step < 5 && <Badge variant="secondary" className="ml-1 rounded-full">1</Badge>}
+        <Mark className="bg-white/20" />Axel{started && step < 5 && <Badge variant="secondary" className="ml-1 rounded-full">1</Badge>}
       </Button>
       <Sheet open={sheet} onOpenChange={setSheet}>
         <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md lg:hidden">
