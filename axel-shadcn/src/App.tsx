@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Toaster, toast } from "sonner"
 import {
-  ArrowUp, Check, Code2, FileText, LayoutGrid, Paperclip, Plus, Settings2, ShieldCheck, Upload, Download, Sparkles, Minus,
+  ArrowUp, Check, Code2, FileText, LayoutGrid, Paperclip, Plus, Settings2, ShieldCheck, Upload, Download, Sparkles, Minus, Maximize2, Minimize2, X, RotateCcw, Expand,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardAction } from "@/components/ui/card"
@@ -17,6 +17,7 @@ import { Separator } from "@/components/ui/separator"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog"
 import { cn } from "@/lib/utils"
 
 /* ---------------- data ---------------- */
@@ -100,6 +101,8 @@ export default function App() {
   const [sheet, setSheet] = useState(false)
   const [draft, setDraft] = useState("")
   const [started, setStarted] = useState(false)
+  const [big, setBig] = useState(false)
+  const [zoom, setZoom] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   const endRef = useRef<HTMLDivElement>(null)
 
@@ -108,7 +111,7 @@ export default function App() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }) }, [msgs, prog, step])
 
-  useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && setSheet(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k) }, [])
+  useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key !== "Escape" || document.querySelector("[data-slot=dialog-content]")) return; if (big) setBig(false); else setSheet(false) }; addEventListener("keydown", k); return () => removeEventListener("keydown", k) }, [big])
   const enter = () => setLogged(true)
   const start = () => { if (started) return; setStarted(true); ax("Empecemos. Sube el .zip del repositorio que quieres documentar.", "up") }
 
@@ -191,7 +194,7 @@ export default function App() {
 
   function renderCard(k: CardKind, cur: boolean) {
     if (!cur) {
-      const past: Partial<Record<CardKind, string>> = { up: vendor ? `Cuestionario de ${vq.app || "la app"}` : files.join(", "), need: "Pediste " + dels.join(", "), run: "Análisis completo", pick: `${cont.length} contenedores${dels.includes("BPMN") ? ` · ${fl.length} flujos` : ""}`, gen: "Generado con la plantilla C4" }
+      const past: Partial<Record<CardKind, string>> = { up: vendor ? `Cuestionario de ${vq.app || "la app"}` : files.join(", "), need: "Pediste " + dels.join(", "), run: "Análisis completo", pick: `${cont.length} contenedores${dels.includes("BPMN") ? ` · ${fl.length} flujos` : ""}`, gen: "Generado con la plantilla C4", result: "Versión anterior" }
       if (past[k]) return <Past>{past[k]}</Past>
     }
     const box = "mt-1 rounded-xl border bg-card p-3.5"
@@ -244,15 +247,14 @@ export default function App() {
     if (k === "result") return (
       <div className={box}>
         {diagrams.length > 0 && <Tabs value={tab} onValueChange={setTab} className="mb-2"><TabsList>{diagrams.map(d => <TabsTrigger key={d} value={d}>{d}</TabsTrigger>)}</TabsList></Tabs>}
-        {diagrams.length > 0 && <div className="overflow-hidden rounded-md border"><Diagram k={tab} cont={cont} flow={flowName} /></div>}
-        <div className="mt-2.5 grid gap-1.5">
-          {diagrams.length > 0 && <FileRow name={`result.zip · ${diagrams.length} diagramas .drawio`} />}
-          {(docs.length > 0 || vendor) && <FileRow name={`documents.zip · ${vendor ? "ARQC + Excel" : docs.join(" + ")}`} />}
-        </div>
+        {diagrams.length > 0 && <div className="relative overflow-hidden rounded-md border"><Diagram k={tab} cont={cont} flow={flowName} />
+          <Button variant="secondary" size="icon" className="absolute right-1.5 top-1.5 size-8 bg-background/90 shadow-sm" aria-label="Ampliar diagrama" onClick={() => setZoom(true)}><Expand /></Button></div>}
+        <p className="mt-2 text-xs text-muted-foreground">{[diagrams.length && `${diagrams.length} .drawio`, (docs.length || vendor) && (vendor ? "ARQC + Excel" : docs.join(" + "))].filter(Boolean).join(" · ")}</p>
         {rated ? <p className="mt-2.5 text-sm font-semibold text-success">{rated}</p> :
-          <div className="mt-3 flex flex-wrap items-center gap-2"><span className="text-xs text-muted-foreground">¿Se parece a tu sistema?</span>
-            <Button variant="secondary" size="sm" onClick={() => setRated("¡Bien! Lo guardé en «Tu documentación».")}>Sí</Button>
-            <Button variant="secondary" size="sm" onClick={() => setRated("Dime qué cambiar abajo y regenero solo ese diagrama.")}>Hay que ajustar</Button></div>}
+          <div className="mt-2.5 flex items-center gap-1.5">
+            {([["Aprobar y descargar", Check, approve, "text-success"], ["Rechazar", X, reject, "text-destructive"], ["Regenerar", RotateCcw, regen, ""]] as const).map(([l, I, f, c]) =>
+              <Tooltip key={l}><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={l} className={c} onClick={f}><I /></Button></TooltipTrigger><TooltipContent>{l}</TooltipContent></Tooltip>)}
+          </div>}
       </div>)
     if (k === "pilot") return pilotAsked === "done" ? null : (
       <div className="mt-1 flex gap-2"><Button onClick={() => { setPilotAsked("done"); setAuto(true); me("Activar piloto"); ax("Hecho. Te avisaré antes de avanzar y podrás detenerme.") }}>Activar piloto</Button>
@@ -260,16 +262,21 @@ export default function App() {
     return null
   }
 
+  const approve = () => { setRated("Aprobado. Lo guardé en «Tu documentación»."); toast("Descarga simulada en este prototipo") }
+  const reject = () => { setRated("Rechazado. Dime qué cambiar y regenero solo eso."); document.querySelector<HTMLInputElement>("[aria-label=Mensaje]")?.focus() }
+  const regen = () => { setRated(null); setStep(4); me("Regenerar"); ax("Regenerando con los mismos datos.", "gen"); run(1 + dels.length, () => { setStep(5); ax("Nueva versión lista.", "result") }) }
+
   const chat = (
     <div className="flex h-full min-h-0 flex-col">
       <div className="flex items-center gap-2.5 border-b py-3 pl-4 pr-2">
         <Cube size={22} mood={mood} className="mx-1" /><div className="flex-1"><p className="text-sm font-semibold leading-tight">Axel</p><p className="text-xs text-muted-foreground">{status}</p></div>
         <Label htmlFor={undefined} className={cn("gap-2 text-xs", auto ? "text-primary" : "text-muted-foreground")}>Piloto
           <Switch checked={auto} onCheckedChange={v => { setAuto(v); toast(v ? "Piloto activado" : "Piloto desactivado") }} aria-label="Piloto automático" /></Label>
-        <Button variant="ghost" size="icon" aria-label="Minimizar Axel" onClick={() => setSheet(false)}><Minus /></Button>
+        <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon" className="hidden sm:inline-flex" aria-label={big ? "Volver a ventana" : "Expandir Axel"} onClick={() => setBig(b => !b)}>{big ? <Minimize2 /> : <Maximize2 />}</Button></TooltipTrigger><TooltipContent>{big ? "Volver a ventana" : "Pantalla completa"}</TooltipContent></Tooltip>
+        <Button variant="ghost" size="icon" aria-label="Minimizar Axel" onClick={() => { setSheet(false); setBig(false) }}><Minus /></Button>
       </div>
       {auto && <div className="border-b bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground">Piloto: avanza solo en pasos reversibles.</div>}
-      <div className="flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div className={cn("flex-1 overflow-y-auto px-4 py-4", big && "[&>*]:mx-auto [&>*]:max-w-3xl")} aria-live="polite">
         {!started && msgs.length === 0 && <div className="grid h-full place-items-center text-center"><div className="grid justify-items-center gap-2"><Cube size={44} className="mb-3" /><p className="text-sm font-semibold">¿En qué te ayudo?</p><p className="max-w-[26ch] text-xs text-muted-foreground">Pulsa «Empezar» en la guía, usa un atajo o adjunta un .zip.</p></div></div>}
         <div className="flex flex-col gap-3.5">
           {msgs.map((m, i) => m.who === "me"
@@ -280,7 +287,7 @@ export default function App() {
           <div ref={endRef} />
         </div>
       </div>
-      <div className="flex flex-wrap items-center gap-1.5 px-3 pt-2">
+      <div className={cn("flex w-full flex-wrap items-center gap-1.5 px-3 pt-2", big && "mx-auto max-w-3xl")}>
         <Button variant="outline" size="sm" className="rounded-full text-xs" onClick={again}>Crear documentación C4</Button>
         <Tooltip><TooltipTrigger asChild><Button variant="outline" size="icon" className="size-8 rounded-full" aria-label="Agregar atajos" onClick={() => toast("Más atajos cuando uses otros agentes")}><Plus /></Button></TooltipTrigger><TooltipContent>Personalizar atajos</TooltipContent></Tooltip>
             <Popover><PopoverTrigger asChild><Button variant="ghost" size="sm" className="ml-auto h-8 gap-1.5 rounded-full px-2.5 text-xs text-muted-foreground" aria-label="Modelo y gasto"><Settings2 />{model} · ${cap}</Button></PopoverTrigger>
@@ -290,7 +297,7 @@ export default function App() {
                 <p className="text-xs text-muted-foreground">Corre aislado y solo ve las credenciales de su proveedor.</p>
               </PopoverContent></Popover>
       </div>
-      <form className="p-3" onSubmit={e => { e.preventDefault(); send() }}>
+      <form className={cn("w-full p-3", big && "mx-auto max-w-3xl pb-6")} onSubmit={e => { e.preventDefault(); send() }}>
         <div className="flex items-center gap-1.5 rounded-xl border bg-background p-1.5 focus-within:border-primary">
           <Button asChild variant="ghost" size="icon" aria-label="Adjuntar .zip"><label className="cursor-pointer"><Paperclip /><input type="file" accept=".zip" multiple hidden onChange={e => { if (step === 0) takeFiles(e.target.files); else toast("Ya tengo un repo en este trabajo"); e.target.value = "" }} /></label></Button>
           <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Pregúntale lo que sea a Axel" aria-label="Mensaje" className="h-9 flex-1 bg-transparent text-[15px] outline-none" />
@@ -372,9 +379,10 @@ export default function App() {
       </div>
 
       <section role="dialog" aria-label="Axel" aria-hidden={!sheet} inert={!sheet}
-        className={cn("fixed bottom-24 right-4 z-30 flex h-[min(640px,calc(100svh-8rem))] w-[min(400px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl transition-all duration-200",
+        className={cn("fixed z-30 flex origin-bottom-right flex-col overflow-hidden bg-background transition-all duration-200",
+          big ? "inset-0 lg:left-16 lg:border-l" : "bottom-24 right-4 h-[min(640px,calc(100svh-8rem))] w-[min(400px,calc(100vw-2rem))] rounded-2xl border shadow-2xl",
           sheet ? "scale-100 opacity-100" : "pointer-events-none translate-y-2 scale-95 opacity-0")}>{chat}</section>
-      <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2">
+      <div className={cn("fixed bottom-4 right-4 z-30 flex items-center gap-2", big && sheet && "hidden")}>
         {!sheet && !started && <button onClick={focusChat} className="animate-in fade-in slide-in-from-right-2 rounded-full rounded-br-sm border bg-background px-3 py-1.5 text-xs font-semibold shadow-md">¿Empezamos?</button>}
         <button onClick={() => setSheet(o => !o)} aria-label={sheet ? "Minimizar Axel" : "Abrir Axel"} aria-expanded={sheet}
           className="relative grid size-16 place-items-center rounded-2xl bg-background shadow-lg ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-xl">
@@ -382,15 +390,17 @@ export default function App() {
           {started && step < 5 && !sheet && <span className="absolute -right-1 -top-1 size-3.5 rounded-full border-2 border-background bg-primary" aria-label="Te espera" />}
         </button>
       </div>
+      <Dialog open={zoom} onOpenChange={setZoom}>
+        <DialogContent className="max-w-[min(1000px,calc(100vw-2rem))] sm:max-w-[min(1000px,calc(100vw-2rem))]">
+          <DialogTitle>{tab} · {flowName && tab === "BPMN" ? flowName : "Sistema de Pagos"}</DialogTitle>
+          <DialogDescription className="sr-only">Vista ampliada del diagrama</DialogDescription>
+          <div className="overflow-hidden rounded-md border"><Diagram k={tab} cont={cont} flow={flowName} /></div>
+        </DialogContent>
+      </Dialog>
       <Toaster position="bottom-center" />
     </TooltipProvider>)
 }
 
-function FileRow({ name }: { name: string }) {
-  return <div className="flex items-center gap-2 rounded-lg bg-muted/60 px-2.5 py-1.5 text-[13px] font-semibold">
-    <FileText className="size-4 shrink-0 text-primary" /><span className="flex-1">{name}</span>
-    <Button variant="link" size="sm" className="h-7" onClick={() => toast("Descarga simulada en este prototipo")}>Descargar</Button></div>
-}
 function Section({ title, right, children }: { title: string; right?: string; children: ReactNode }) {
   return <section className="mb-9"><div className="mb-2 flex items-baseline justify-between"><h2 className="text-[17px] font-semibold">{title}</h2>{right && <span className="text-[13px] text-muted-foreground">{right}</span>}</div>{children}</section>
 }

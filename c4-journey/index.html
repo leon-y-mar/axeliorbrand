@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo nace un C4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: claro, didáctico, para alguien no técnico; frases cortas, cero jerga sin traducir.
+   IDEA: un mapa topográfico. El journey es una ruta con estaciones; C4 es el zoom del mapa.
+   PICTURE: la ruta de 7 estaciones con su leyenda al margen, y una lupa de 4 niveles de zoom.
+   COLOUR and TYPE: tierra #fbfbf2, mar #bfe3ee, curvas de nivel marrón, tinta #13242e, ruta magenta. Overpass 800 + Overpass.
+   LAYOUT: bandas completas; mapa a lo ancho con leyenda al margen; apila bajo 760px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#fbfbf2,#0d1c24);--sea:light-dark(#bfe3ee,#123341);--ink:light-dark(#13242e,#e6eef0);
+  --mut:light-dark(#4d5f68,#9fb3bb);--brown:light-dark(#a8551b,#d08a55);--route:light-dark(#d6127e,#ff4fa8);
+  --card:light-dark(#ffffff,#132a35);--line:light-dark(#e2dccb,#24414e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.2vw,34px);margin-bottom:10px}h3{font-size:19px;line-height:1.2}
+p{margin:0}.mut{color:var(--mut)}.small{font-size:13px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.sea{background:var(--sea)}
+a{color:var(--route)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--route);outline-offset:3px}
+/* nav */
+.nav{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:22px;font-weight:600;font-size:15px}
+.nav a{text-decoration:none;color:var(--ink);border-bottom:2px solid var(--route);padding-bottom:1px}
+/* hero answers */
+.lead{font-size:clamp(18px,2vw,21px);max-width:60ch;margin-top:16px}
+.qa{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:28px}
+.qa div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.qa b{display:block;font-size:13px;color:var(--brown);margin-bottom:4px}
+/* map */
+.map{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--bg);margin-top:20px}
+.terrain{position:relative;padding:40px 28px 56px;min-height:380px}
+.terrain>svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.route{position:relative;list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));align-items:start;height:100%}
+#rl{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.st{position:relative;z-index:1;display:grid;justify-items:center;text-align:center;gap:8px;padding:0 4px;margin-top:var(--y)}
+.st button{all:unset;cursor:pointer;display:grid;justify-items:center;gap:8px;width:100%;padding:6px 2px;border-radius:12px}
+.st button:focus-visible{outline:3px solid var(--route)}
+.dot{width:30px;height:30px;border-radius:50%;background:var(--card);border:5px solid var(--route);display:grid;place-items:center;font-weight:800;font-size:12px;transition:transform .2s}
+.st[aria-current=true] .dot{background:var(--route);color:#fff;transform:scale(1.25);border-color:var(--route)}
+.st .nm{font-weight:800;font-size:14px;line-height:1.15}
+.st .tm{font-size:13px;color:var(--mut)}
+.loop{position:absolute;right:28px;bottom:18px;font-size:13px;color:var(--brown);font-weight:600}
+.legend{background:var(--card);border-left:1px solid var(--line);padding:24px;display:grid;align-content:start;gap:14px}
+.legend .k{font-size:13px;font-weight:700;color:var(--brown)}
+.legend ul{margin:2px 0 0;padding-left:18px}
+.pain{border-radius:10px;background:light-dark(#fdeef5,#3a1427);padding:10px 12px}
+.axel{border-radius:10px;background:var(--sea);padding:10px 12px}
+.ctrl{display:flex;gap:8px}
+.ctrl button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+/* lens */
+.lens{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:20px}
+.lv{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.lv button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:700}
+.lv button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.fig{position:relative;aspect-ratio:1;max-width:440px;width:100%;justify-self:center}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.fig rect,.fig circle{transition:all .45s ease}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;margin-top:14px}
+.meta dt{font-size:13px;font-weight:700;color:var(--brown);padding-top:2px}.meta dd{margin:0}
+/* year */
+.year{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));border-top:2px solid var(--ink);margin-top:26px}
+.mo{border-left:1px dashed var(--line);padding:8px 4px 0;min-height:118px;font-size:13px;color:var(--mut)}
+.ev{display:block;margin-top:10px;background:var(--route);color:#fff;border-radius:8px;padding:5px 6px;font-size:13px;font-weight:600;line-height:1.2}
+.ev.u{background:var(--brown)}
+/* table */
+table{width:100%;border-collapse:collapse;margin-top:16px;background:var(--card);border-radius:14px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--brown)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+.ref li,.qs li{margin-bottom:8px}
+.note{font-size:13px;color:var(--mut);margin-top:14px}
+@media(max-width:900px){.map{grid-template-columns:1fr}.legend{border-left:0;border-top:1px solid var(--line)}.qa,.lens,.grid2{grid-template-columns:1fr}
+  .year{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(max-width:760px){
+  .terrain{min-height:0;padding:24px 18px}
+  .route{grid-template-columns:1fr;gap:4px}
+  .route::before{content:"";position:absolute;left:31px;top:20px;bottom:20px;width:6px;border-radius:6px;background:var(--route)}#rl{display:none}
+  .st{margin-top:0;justify-items:start;text-align:left}
+  .st button{grid-template-columns:auto minmax(0,1fr);justify-items:start;align-items:center;column-gap:14px;padding:6px 8px}
+  .st .tm{grid-column:2}.loop{position:static;display:block;margin-top:14px}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700;color:var(--brown)}.stack td:empty{display:none}
+  .year{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+
+<header class="band"><div class="wrap">
+  <p class="mut" style="font-weight:600">Guía para entender el trabajo del arquitecto</p>
+  <h1 style="margin-top:8px">Cómo nace una documentación C4</h1>
+  <p class="lead">No es una tarea diaria. Aparece cuando algo cambia o cuando alguien necesita entender un sistema para tomar una decisión. Y casi siempre llega con fecha límite.</p>
+  <div class="qa">
+    <div><b>¿Por qué ocurre?</b>Un proyecto nuevo, un cambio grande, una auditoría o un incidente obligan a explicar cómo funciona un sistema.</div>
+    <div><b>¿Quién lo pide?</b>El comité de arquitectura, el CTO, Seguridad, Auditoría o el equipo de producto, como entregable de un hito.</div>
+    <div><b>¿Lo hace todos los días?</b>No. Es por episodios. Crear uno desde cero es poco frecuente; lo habitual es actualizar uno que ya existe (cuando existe).</div>
+  </div>
+  <nav class="nav" aria-label="Secciones"><a href="#ruta">La ruta</a><a href="#zoom">Qué es C4</a><a href="#ano">Un año típico</a><a href="#roles">Quién participa</a><a href="#validar">Validar en entrevista</a></nav>
+</div></header>
+
+<section class="band sea" id="ruta"><div class="wrap">
+  <h2>La ruta, de punta a punta</h2>
+  <p class="mut">Toca cada estación. Las duraciones son orientativas, de equipos corporativos típicos.</p>
+  <div class="map">
+    <div class="terrain">
+      <svg viewBox="0 0 800 440" preserveAspectRatio="none" aria-hidden="true"><g fill="none" stroke="var(--brown)" stroke-width="1.2" opacity=".22">
+        <path d="M-20 90C120 40 220 120 360 80S620 10 820 70"/><path d="M-20 130C140 80 240 160 380 120S620 60 820 115"/>
+        <path d="M-20 330C150 280 260 380 420 330S650 270 820 320"/><path d="M-20 370C160 330 280 420 440 375S660 320 820 365"/>
+        <path d="M520 220c40-50 150-40 160 10s-90 70-130 50-60-30-30-60z"/><path d="M545 225c25-30 100-25 105 8s-60 45-85 32-40-20-20-40z"/>
+        <path d="M80 240c30-30 110-25 115 10s-70 45-95 30-40-20-20-40z"/></g></svg>
+      <svg id="rl" aria-hidden="true"></svg><ol class="route" id="route"></ol>
+      <span class="loop">↺ Cuando el sistema vuelve a cambiar, la ruta empieza otra vez</span>
+    </div>
+    <aside class="legend" aria-live="polite" id="legend"></aside>
+  </div>
+</div></section>
+
+<section class="band" id="zoom"><div class="wrap">
+  <h2>Qué es C4, sin tecnicismos</h2>
+  <p class="mut" style="max-width:62ch">C4 es una forma estándar de dibujar un sistema de software, creada por Simon Brown. Funciona como el zoom de un mapa: cada nivel acerca la vista y sirve a un público distinto.</p>
+  <div class="lens">
+    <div>
+      <div class="lv" role="group" aria-label="Nivel de zoom" id="lv"></div>
+      <h3 id="lt"></h3>
+      <p id="la" class="mut" style="margin-top:6px"></p>
+      <dl class="meta" id="lm"></dl>
+    </div>
+    <div class="fig"><svg viewBox="0 0 400 400" id="lens" role="img" aria-label="Zoom del nivel seleccionado"></svg></div>
+  </div>
+</div></section>
+
+<section class="band sea" id="ano"><div class="wrap">
+  <h2>¿Todos los días? Un año típico</h2>
+  <p class="mut" style="max-width:62ch">Un arquitecto de soluciones lleva varios sistemas a la vez. La documentación aparece en picos, empujada por hitos. Este calendario es un ejemplo ilustrativo, no un dato medido.</p>
+  <div class="year" id="year"></div>
+  <p class="note"><span style="color:var(--route);font-weight:700">■ Crear desde cero</span> &nbsp; <span style="color:var(--brown);font-weight:700">■ Actualizar uno existente</span></p>
+</div></section>
+
+<section class="band" id="roles"><div class="wrap">
+  <h2>Quién participa y qué pone en juego</h2>
+  <table class="stack"><thead><tr><th>Rol</th><th>Qué pide o aporta</th><th>Dónde aparece</th></tr></thead><tbody id="rt"></tbody></table>
+</div></section>
+
+<section class="band sea" id="validar"><div class="wrap grid2">
+  <div>
+    <h2>Valídalo en tu entrevista</h2>
+    <p class="mut">Esta ruta es el patrón común de la industria. Cada empresa lo vive distinto: confírmalo con estas preguntas.</p>
+    <ol class="qs" style="margin-top:14px;padding-left:20px">
+      <li>¿Cuándo fue la última vez que hiciste un C4 desde cero? ¿Qué lo disparó?</li>
+      <li>¿En qué estación se te va más tiempo? ¿Por qué?</li>
+      <li>¿Quién lo revisa y aprueba? ¿Qué te han devuelto con observaciones?</li>
+      <li>¿Dónde vive hoy la documentación y cuándo se actualizó por última vez?</li>
+      <li>Si mañana tuvieras que documentar un sistema que no conoces, ¿a quién le escribes primero?</li>
+    </ol>
+  </div>
+  <div>
+    <h2>Fuentes</h2>
+    <ul class="ref" style="margin-top:14px;padding-left:20px">
+      <li><a href="https://c4model.com">c4model.com</a>, el modelo oficial de Simon Brown y sus cuatro niveles.</li>
+      <li><a href="https://structurizr.com">Structurizr</a>, la herramienta del mismo autor para escribir diagramas como código.</li>
+      <li><a href="https://arc42.org">arc42</a>, una plantilla de documentación de arquitectura que suele convivir con C4.</li>
+      <li><a href="https://www.opengroup.org/togaf">TOGAF (The Open Group)</a>, origen del concepto de comité de arquitectura (Architecture Board).</li>
+      <li><a href="https://www.thoughtworks.com/radar">Thoughtworks Technology Radar</a>, que sigue la tendencia de los diagramas como código.</li>
+    </ul>
+  </div>
+</div></section>
+
+<script>
+{
+const S=[
+ {n:"Disparador",t:"un momento",h:"Algo obliga a explicar un sistema",d:["Arranca un proyecto o una integración nueva.","Hay un cambio grande, como migrar a la nube.","Llega una auditoría o una revisión de seguridad.","Ocurre un incidente y nadie sabe bien cómo funciona."],w:"CTO, comité de arquitectura, Seguridad, Auditoría o PMO",p:"Llega con fecha: «lo necesito para el comité del jueves».",a:null},
+ {n:"Alcance",t:"horas",h:"Decidir qué se dibuja y para quién",d:["Qué sistema y hasta dónde llega.","Quién lo leerá: los ejecutivos ven el nivel 1, los equipos y Seguridad el 2, los desarrolladores el 3.","Qué plantilla exige la empresa."],w:"El arquitecto con quien lo pidió",p:"Piden «todo», sin decir para qué decisión lo van a usar.",a:null},
+ {n:"Investigación",t:"días a semanas",h:"Reunir la verdad sobre el sistema",d:["Leer el código y los repositorios.","Revisar la nube, el catálogo de aplicaciones y la wiki.","Entrevistar a los líderes técnicos."],w:"El arquitecto con tech leads y desarrolladores",p:"Es la estación más larga. La información está dispersa, la wiki está vieja y la gente que sabe no tiene tiempo.",a:"Generador C4 lee el .zip del código; Descubrimiento ya tiene el sistema catalogado."},
+ {n:"Dibujo",t:"días",h:"Convertir lo aprendido en diagramas",d:["Se dibuja en draw.io, Visio o Lucidchart, o se escribe como código (Structurizr).","Se aplica la plantilla de la empresa.","Primero el nivel 1, luego el 2 y, solo si hace falta, el 3."],w:"El arquitecto",p:"Es trabajo manual y repetitivo, y los nombres no coinciden entre diagramas.",a:"Generador C4 produce los .drawio con la plantilla."},
+ {n:"Validación",t:"días",h:"Preguntar «¿así funciona?»",d:["Los líderes técnicos revisan el dibujo.","Se corrigen piezas que faltan o sobran.","Se itera hasta que el equipo lo reconoce."],w:"Tech leads y desarrolladores",p:"Idas y vueltas, y agendas que no coinciden.",a:"Revisas lo que encontró Axel, en vez de dibujar desde cero."},
+ {n:"Aprobación",t:"1 a 3 semanas",h:"Pasar el comité",d:["El comité de arquitectura revisa el diseño.","Seguridad usa el nivel 2 para analizar riesgos.","El resultado: aprobado, con observaciones o rechazado."],w:"Comité de arquitectura, Seguridad, riesgo",p:"El comité sesiona cada cierto tiempo; perder una sesión retrasa el proyecto.",a:"Gobernanza revisa contra las políticas antes del comité."},
+ {n:"Publicar y mantener",t:"continuo",h:"Publicarlo… y que no envejezca",d:["Se publica en Confluence, SharePoint o el repositorio.","Se enlaza a la ficha del sistema en el portafolio (APM).","Se debería actualizar con cada cambio."],w:"El arquitecto y el dueño del sistema",p:"Se desactualiza en cuanto el sistema cambia. A esto se le llama drift.",a:"Portafolio mantiene la ficha; Diagnóstico detecta cuándo quedó vieja."}];
+const ys=[150,70,0,96,190,110,30];
+const R=document.getElementById('route'),L=document.getElementById('legend');let cur=0;
+R.innerHTML=S.map((s,i)=>`<li class="st" style="--y:${ys[i]}px"><button data-i="${i}" aria-label="Estación ${i+1}: ${s.n}"><span class="dot">${i+1}</span><span class="nm">${s.n}</span><span class="tm">${s.t}</span></button></li>`).join('');
+function show(i){cur=(i+S.length)%S.length;const s=S[cur];
+  R.querySelectorAll('.st').forEach((e,j)=>e.setAttribute('aria-current',j===cur));
+  L.innerHTML=`<p class="k">Estación ${cur+1} de ${S.length}, ${s.t}</p><h3>${s.h}</h3>
+  <div><p class="k">Qué pasa</p><ul>${s.d.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+  <div><p class="k">Quién está</p><p>${s.w}</p></div>
+  <div class="pain"><p class="k">Dónde duele</p><p>${s.p}</p></div>
+  ${s.a?`<div class="axel"><p class="k">Dónde entra Axel</p><p>${s.a}</p></div>`:''}
+  <div class="ctrl"><button id="pv">← Anterior</button><button id="nx">Siguiente →</button></div>`;
+  L.querySelector('#pv').onclick=()=>show(cur-1);L.querySelector('#nx').onclick=()=>show(cur+1)}
+R.addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)});
+R.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();show(cur+1);R.querySelectorAll('button')[cur].focus()}if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();show(cur-1);R.querySelectorAll('button')[cur].focus()}});
+show(0);
+const RL=document.getElementById('rl'),T=R.parentElement;
+function rl(){const o=T.getBoundingClientRect(),pts=[...R.querySelectorAll('.dot')].map(d=>{const b=d.getBoundingClientRect();return[b.left+b.width/2-o.left,b.top+b.height/2-o.top]});
+  let d=`M${pts[0]}`;for(let i=1;i<pts.length;i++){const[a,b]=pts[i-1],[c,e]=pts[i],m=(a+c)/2;d+=` C${m},${b} ${m},${e} ${c},${e}`}
+  RL.innerHTML=`<path d="${d}" fill="none" stroke="var(--route)" stroke-width="6" stroke-linecap="round"/>`}
+const ro=new ResizeObserver(rl);ro.observe(T);
+
+const V=[
+ {k:"Nivel 1",n:"Contexto",an:"Como ver el país en el mapa: el sistema es una sola caja y alrededor están las personas y otros sistemas con los que habla.",q:"Quién lo usa y con qué sistemas externos se conecta.",f:"Ejecutivos, negocio, cualquier persona nueva.",u:"Casi siempre."},
+ {k:"Nivel 2",n:"Contenedores",an:"Como ver la ciudad: aparecen las piezas que se instalan por separado, como la app, las APIs y las bases de datos.",q:"De qué partes está hecho y cómo se comunican.",f:"Equipos técnicos, Seguridad, operaciones.",u:"Casi siempre. Es el nivel más útil."},
+ {k:"Nivel 3",n:"Componentes",an:"Como ver un barrio: se entra a una pieza y se ven sus bloques internos.",q:"Cómo está organizada por dentro una pieza.",f:"Desarrolladores de esa pieza.",u:"A veces, solo para piezas complejas."},
+ {k:"Nivel 4",n:"Código",an:"Como ver los planos de una casa: clases y archivos.",q:"El detalle del código.",f:"Desarrolladores.",u:"Casi nunca a mano; se genera con herramientas."}];
+const lv=document.getElementById('lv'),lens=document.getElementById('lens');let lc=0;
+lv.innerHTML=V.map((v,i)=>`<button data-i="${i}" aria-pressed="false">${v.k}: ${v.n}</button>`).join('');
+function lensDraw(i){const P='var(--route)',B='var(--brown)',I='var(--ink)',C='var(--card)';
+  const box=(x,y,w,h,f,o=1)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${Math.min(w,h)/6}" fill="${f}" stroke="${I}" stroke-width="2" opacity="${o}"/>`;
+  const per=(x,y)=>`<circle cx="${x}" cy="${y-16}" r="12" fill="${C}" stroke="${I}" stroke-width="2"/><rect x="${x-18}" y="${y}" width="36" height="22" rx="10" fill="${C}" stroke="${I}" stroke-width="2"/>`;
+  const ln=(a,b,c,d)=>`<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" stroke="${B}" stroke-width="2.5" stroke-dasharray="6 5"/>`;
+  let g=`<circle cx="200" cy="200" r="190" fill="var(--sea)"/>`;
+  if(i===0)g+=ln(90,200,160,200)+ln(240,200,310,130)+ln(240,200,310,270)+per(70,200)+box(150,160,100,80,P)+box(300,100,70,56,C)+box(300,244,70,56,C);
+  if(i===1)g+=box(60,60,280,280,'none',.5)+ln(140,150,260,150)+ln(140,150,200,270)+ln(260,150,200,270)+box(90,115,100,70,P)+box(220,115,90,70,C)+box(145,240,110,60,C);
+  if(i===2)g+=box(70,70,260,260,'none',.5)+[[100,100],[220,100],[100,220],[220,220]].map(([x,y],j)=>box(x,y,80,80,j===1?P:C)).join('')+ln(180,140,220,140)+ln(140,180,140,220)+ln(260,180,260,220);
+  if(i===3)g+=[0,1,2,3,4,5].map(j=>`<rect x="90" y="${95+j*36}" width="${[220,160,190,120,200,150][j]}" height="16" rx="8" fill="${j===2?P:C}" stroke="${I}" stroke-width="2"/>`).join('');
+  lens.innerHTML=g+`<circle cx="200" cy="200" r="190" fill="none" stroke="${I}" stroke-width="4"/>`}
+function lvShow(i){lc=i;const v=V[i];lv.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));
+  document.getElementById('lt').textContent=`${v.k}: ${v.n}`;document.getElementById('la').textContent=v.an;
+  document.getElementById('lm').innerHTML=`<dt>Muestra</dt><dd>${v.q}</dd><dt>Para</dt><dd>${v.f}</dd><dt>¿Se hace?</dt><dd>${v.u}</dd>`;lensDraw(i)}
+lv.addEventListener('click',e=>{const b=e.target.closest('button');if(b)lvShow(+b.dataset.i)});lvShow(0);
+
+const M=["Ene","Feb","Mar","Abr","May","Jun","Jul","Ago","Sep","Oct","Nov","Dic"],E={1:["Proyecto nuevo",0],3:["Comité de arquitectura",1],5:["Auditoría anual",1],8:["Incidente: sistema sin documentar",0],10:["Migración a la nube",1]};
+document.getElementById('year').innerHTML=M.map((m,i)=>`<div class="mo">${m}${E[i]?`<span class="ev${E[i][1]?' u':''}">${E[i][0]}</span>`:''}</div>`).join('');
+
+const RT=[["CTO o head de arquitectura","Pide entender el sistema para decidir: invertir, migrar o retirar.","Disparador, Aprobación"],["Comité de arquitectura","Exige los diagramas para aprobar un diseño.","Aprobación"],["Seguridad","Usa el nivel 2 para encontrar riesgos.","Aprobación"],["Producto o PMO","Lo pide como entregable de un hito del proyecto.","Disparador"],["Tech leads y desarrolladores","Aportan la verdad técnica y validan el dibujo.","Investigación, Validación"],["Auditoría y riesgo","Pide evidencia documentada.","Disparador, Aprobación"],["Personas nuevas y proveedores","Lo usan para entender el sistema rápido.","Publicar y mantener"]];
+document.getElementById('rt').innerHTML=RT.map(r=>`<tr><td><b>${r[0]}</b></td><td>${r[1]}</td><td class="mut">${r[2]}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
