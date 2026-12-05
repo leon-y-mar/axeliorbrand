@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react"
 import { flushSync } from "react-dom"
 import { Toaster, toast } from "sonner"
 import {
-  ArrowUp, Check, Code2, FileText, LayoutGrid, Paperclip, Plus, Settings2, ShieldCheck, Upload, Download, Sparkles, Minus, Maximize2, Minimize2, X, RotateCcw, Expand,
+  ArrowUp, Check, Code2, FileText, LayoutGrid, Paperclip, Plus, Settings2, ShieldCheck, Upload, Download, Sparkles, Minus, Maximize2, Minimize2, X, RotateCcw, Expand, Pencil,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardAction } from "@/components/ui/card"
@@ -81,6 +81,12 @@ function AutoHeight({ children }: { children: ReactNode }) {
   return <div className="-m-[3px] overflow-hidden p-[3px] transition-[height] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none" style={{ height: h === "auto" ? h : h + 6 }}><div ref={inner} className="flow-root">{children}</div></div>
 }
 
+function DocPreview({ k }: { k: string }) {
+  return <div className="grid aspect-[56/30] w-full place-items-center bg-muted/50"><div className="grid w-[38%] gap-1.5 rounded-sm bg-background p-3 shadow-sm">
+    <p className="text-[9px] font-bold text-primary">{k}</p><p className="text-[8px] font-semibold">Sistema de Pagos</p>
+    {[100, 92, 96, 70, 88, 60].map((w, i) => <span key={i} className="h-1 rounded-full bg-muted" style={{ width: w + "%" }} />)}</div></div>
+}
+
 const Mark = ({ className }: { className?: string }) => (
   <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-lg bg-primary", className)}>
     <span className="size-[38%] -rotate-45 rounded-full border-[2.5px] border-white border-r-transparent" />
@@ -104,6 +110,10 @@ export default function App() {
   const [msgs, setMsgs] = useState<Msg[]>([])
   const [prog, setProg] = useState(0)
   const [rated, setRated] = useState<string | null>(null)
+  type Item = { st: "pending" | "ok" | "no"; v: number; busy: boolean; note?: string }
+  const [items, setItems] = useState<Record<string, Item>>({})
+  const [editing, setEditing] = useState(false)
+  const [edit, setEdit] = useState("")
   const [pilotAsked, setPilotAsked] = useState<"no" | "asked" | "done">("no")
   const [countdown, setCountdown] = useState<number | null>(null)
   const [sheet, setSheet] = useState(false)
@@ -168,7 +178,7 @@ export default function App() {
     if (!silent) me("Generar")
     ax(fromVendor ? "Generando con la plantilla de la empresa." : silent ? "Piloto: generé con tu selección actual." : "Generando con la plantilla de la empresa.", "gen")
     run(1 + dels.length, () => {
-      setStep(5); setTab(dels.find(d => !isDoc(d)) ?? "C1")
+      setStep(5); setItems({}); setEditing(false); setTab(dels.find(d => !isDoc(d)) ?? dels[0] ?? "ARQC")
       ax("Tu primera documentación C4 está lista. Los .drawio son editables.", "result")
       setPilotAsked(p => { if (p === "no") { setTimeout(() => ax("La próxima vez puedo avanzar solo en pasos como elegir flujos, siempre con opción de detenerme. ¿Activo el piloto?", "pilot"), 700); return "asked" } return p })
     })
@@ -194,7 +204,7 @@ export default function App() {
   const again = () => {
     if (!started) { me("Crear documentación C4"); start(); setSheet(true); return }
     if (step < 5) { setSheet(true); toast("Termina tu primer C4 primero"); return }
-    setStep(0); setFiles([]); setVendor(false); setVq({}); setDels(["C1", "C2"]); setRated(null); me("Crear documentación C4"); ax("Vamos con otro. Sube el .zip.", "up")
+    setStep(0); setFiles([]); setVendor(false); setVq({}); setDels(["C1", "C2"]); setRated(null); setItems({}); me("Crear documentación C4"); ax("Vamos con otro. Sube el .zip.", "up")
   }
   const send = () => {
     const v = draft.trim(); if (!v) return; setDraft(""); me(v); const t = v.toLowerCase()
@@ -276,27 +286,48 @@ export default function App() {
         <div className="mt-3 flex flex-wrap items-center gap-2"><Button disabled={!cont.length} onClick={() => generate()}>Generar{b && ` · ${fl.length}/8 flujos`}</Button>
           {countdown !== null && <><Button variant="secondary" onClick={hold}>Revisar yo</Button><span className="text-xs font-semibold text-primary">Piloto: continúo en {countdown}s</span></>}</div>
       </div>) }
-    if (k === "result") return (
+    if (k === "result") {
+      const all = vendor ? [...new Set([...dels.filter(d => !isDoc(d)), "ARQC"])] : dels, it = items[tab] ?? { st: "pending", v: 1, busy: false }, okN = all.filter(d => items[d]?.st === "ok").length
+      const dot = (d: string) => { const st = items[d]?.st; return <span className={cn("size-1.5 rounded-full transition-colors duration-500", st === "ok" ? "bg-success" : st === "no" ? "bg-destructive" : "bg-muted-foreground/40")} /> }
+      const acts: [string, typeof Check, () => void, string, boolean?][] = [
+        ["Aprobar", Check, () => setItem(tab, { st: "ok" }), "text-success", it.st === "ok"],
+        ["Rechazar", X, () => setItem(tab, { st: "no" }), "text-destructive", it.st === "no"],
+        ["Editar con prompt", Pencil, () => { setEditing(e => !e); setEdit("") }, "", editing],
+        ["Regenerar", RotateCcw, () => rework(tab), ""],
+        ["Descargar", Download, () => toast(`${tab} v${it.v} · descarga simulada`), ""]]
+      return (
       <div className={box}>
-        {diagrams.length > 0 && <Tabs value={tab} onValueChange={setTab} className="mb-2"><TabsList>{diagrams.map(d => <TabsTrigger key={d} value={d}>{d}</TabsTrigger>)}</TabsList></Tabs>}
-        {diagrams.length > 0 && <div className="relative overflow-hidden rounded-md border"><Diagram k={tab} cont={cont} flow={flowName} />
-          <Button variant="secondary" size="icon" className="absolute right-1.5 top-1.5 size-8 bg-background/90 shadow-sm" aria-label="Ampliar diagrama" onClick={() => setZoom(true)}><Expand /></Button></div>}
-        <p className="mt-2 text-xs text-muted-foreground">{[diagrams.length && `${diagrams.length} .drawio`, (docs.length || vendor) && (vendor ? "ARQC + Excel" : docs.join(" + "))].filter(Boolean).join(" · ")}</p>
-        {rated ? <p className="mt-2.5 text-sm font-semibold text-success">{rated}</p> :
-          <div className="mt-2.5 flex items-center gap-1.5">
-            {([["Aprobar y descargar", Check, approve, "text-success"], ["Rechazar", X, reject, "text-destructive"], ["Regenerar", RotateCcw, regen, ""]] as const).map(([l, I, f, c]) =>
-              <Tooltip key={l}><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={l} className={c} onClick={f}><I /></Button></TooltipTrigger><TooltipContent>{l}</TooltipContent></Tooltip>)}
-          </div>}
-      </div>)
+        <Tabs value={tab} onValueChange={v => { setTab(v); setEditing(false) }} className="mb-2"><TabsList className="h-auto flex-wrap">{all.map(d => <TabsTrigger key={d} value={d} className="gap-1.5">{dot(d)}{d}</TabsTrigger>)}</TabsList></Tabs>
+        <div className="relative overflow-hidden rounded-md border">
+          {it.busy ? <Skeleton className="aspect-[56/30] w-full rounded-none" /> : <div key={tab + it.v} className="fade-in-soft">{isDoc(tab) ? <DocPreview k={tab} /> : <Diagram k={tab} cont={cont} flow={flowName} />}</div>}
+          {!isDoc(tab) && !it.busy && <Button variant="secondary" size="icon" className="absolute right-1.5 top-1.5 size-8 bg-background/90 shadow-sm" aria-label="Ampliar diagrama" onClick={() => setZoom(true)}><Expand /></Button>}
+          {it.st !== "pending" && !it.busy && <Badge variant="secondary" className={cn("absolute left-1.5 top-1.5 fade-in-soft", it.st === "ok" ? "bg-success/15 text-success" : "bg-destructive/10 text-destructive")}>{it.st === "ok" ? "Aprobado" : "Rechazado"}</Badge>}
+        </div>
+        <div className="mt-2.5 flex items-center gap-1">
+          {acts.map(([l, I, f, c, on]) => <Tooltip key={l}><TooltipTrigger asChild><Button variant="outline" size="icon" aria-label={`${l} ${tab}`} aria-pressed={on} disabled={it.busy} className={cn("size-9", c, on && "bg-accent")} onClick={f}><I /></Button></TooltipTrigger><TooltipContent>{l} {tab}</TooltipContent></Tooltip>)}
+          <span className="ml-auto text-xs tabular-nums text-muted-foreground">{tab} · v{it.v}</span>
+        </div>
+        <AutoHeight>{it.busy ? <p className="fade-in-soft mt-2 text-xs text-muted-foreground">Aplicando cambio en {tab}…</p> : it.note && <p key={it.v} className="fade-in-soft mt-2 flex gap-1.5 rounded-md bg-muted px-2.5 py-1.5 text-xs"><Pencil className="mt-0.5 size-3 shrink-0 text-primary" /><span><b>v{it.v}:</b> {it.note}</span></p>}</AutoHeight>
+        <AutoHeight>{editing && <form className="fade-in-soft mt-2 flex gap-1.5" onSubmit={e => { e.preventDefault(); if (!edit.trim()) return; rework(tab, edit.trim()); setEdit(""); setEditing(false) }}>
+          <Input autoFocus value={edit} onChange={e => setEdit(e.target.value)} placeholder={`¿Qué cambio en ${tab}?`} aria-label={`Cambio para ${tab}`} className="h-9" />
+          <Button size="icon" className="size-9 shrink-0" aria-label="Aplicar cambio"><ArrowUp /></Button></form>}</AutoHeight>
+        <div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
+          <span className="text-xs text-muted-foreground">{okN} de {all.length} aprobados</span>
+          <Button size="sm" variant={okN === all.length ? "default" : "secondary"} disabled={!okN} onClick={() => { toast(`Descarga simulada · ${okN} archivos aprobados`); if (okN === all.length) setRated("ok") }}><Download />Descargar aprobados</Button>
+        </div>
+      </div>) }
     if (k === "pilot") return pilotAsked === "done" ? null : (
       <div className="mt-1 flex gap-2"><Button onClick={() => { setPilotAsked("done"); setAuto(true); me("Activar piloto"); ax("Hecho. Te avisaré antes de avanzar y podrás detenerme.") }}>Activar piloto</Button>
         <Button variant="secondary" onClick={() => { setPilotAsked("done"); me("Ahora no"); ax("Sin problema. Lo encuentras arriba, junto a mi nombre.") }}>Ahora no</Button></div>)
     return null
   }
 
-  const approve = () => { setRated("Aprobado. Lo guardé en «Tu documentación»."); toast("Descarga simulada en este prototipo") }
-  const reject = () => { setRated("Rechazado. Dime qué cambiar y regenero solo eso."); document.querySelector<HTMLInputElement>("[aria-label=Mensaje]")?.focus() }
-  const regen = () => { setRated(null); setStep(4); me("Regenerar"); ax("Regenerando con los mismos datos.", "gen"); run(1 + dels.length, () => { setStep(5); ax("Nueva versión lista.", "result") }) }
+  const setItem = (d: string, p: Partial<Item>) => setItems(s => ({ ...s, [d]: { ...(s[d] ?? { st: "pending", v: 1, busy: false }), ...p } }))
+  const rework = (d: string, why?: string) => {
+    const v = (items[d]?.v ?? 1) + 1
+    setItem(d, { busy: true, st: "pending" })
+    setTimeout(() => { setItem(d, { busy: false, v, note: why ?? "Regenerado con los mismos datos" }); toast(why ? `${d} v${v}: cambio aplicado` : `${d} v${v} regenerado`) }, 1800)
+  }
 
   const chat = (
     <div className="flex h-full min-h-0 flex-col">
