@@ -126,7 +126,7 @@ export default function App() {
   const [systems, setSystems] = useState(SYSTEMS)
   const [jobs, setJobs] = useState(JOBS)
   const [past, setPast] = useState(PAST)
-  const [detail, setDetail] = useState<{ t: "job" | "sys"; id: string } | null>(null)
+  const [detail, setDetail] = useState<{ t: "job" | "sys" | "past"; id: string } | null>(null)
   const [showPast, setShowPast] = useState(false)
 
   const [ctx, setCtx] = useState<{ flow: Flow; job?: string; sys: string; dels: string[]; done?: boolean; gen?: boolean } | null>(null)
@@ -202,11 +202,11 @@ export default function App() {
   const mig = jobOf("mig"), sec = jobOf("sec"), aud = jobOf("aud"), onbn = jobOf("onbn")
   type Need = { id: string; job?: string; sys?: string; icon: ReactNode; title: string; sub: string; cta: string; go: () => void; urgent?: boolean }
   const needs: Need[] = []
-  if (mig && !mig.sent) needs.push({ id: "adr", job: "mig", icon: <CalendarClock />, title: "Comité de arquitectura · jue 10, 10:00", sub: `Migración de Pagos · ${mig.obs!.filter(o => !o.done).length} observaciones de Gobernanza sin resolver`, cta: "Preparar", go: () => start("adr"), urgent: true })
-  if (sec && sec.stage === 0) needs.push({ id: "sec", job: "sec", icon: <Inbox />, title: "Pedido nuevo de Andrea Vega · Seguridad", sub: "C2 + Despliegue de Portal Clientes · vence vie 11", cta: "Documentar", go: () => start("req") })
-  if (aud && aud.stage === 4) needs.push({ id: "aud", job: "aud", icon: <MessageSquareText />, title: "Diego Paredes comentó el C2 de Conciliación", sub: `${aud.comments!.filter(c => !c.done).length} comentarios · Auditoría vence lun 14`, cta: "Revisar", go: () => start("review") })
-  systems.filter(s => s.st === "drift").forEach(s => needs.push({ id: "drift-" + s.id, sys: s.id, icon: <GitCompareArrows />, title: `${s.name} cambió desde su C4 v${s.v}`, sub: `${s.changes?.length ?? 0} cambios en el código · documentación de ${s.ago.replace("hace ", "")}`, cta: "Actualizar", go: () => start("drift", s.id) }))
-  if (onbn?.ready) needs.push({ id: "notif", job: "onbn", icon: <Check />, title: "Axel terminó C2 y C3 de Notificaciones", sub: "Revísalo antes de entregarlo a Lucía (PMO)", cta: "Revisar", go: () => start("notif") })
+  if (mig && !mig.sent) needs.push({ id: "adr", job: "mig", icon: <CalendarClock />, title: "Comité · Migración de Pagos", sub: `jue 10 · ${mig.obs!.filter(o => !o.done).length} obs.`, cta: "Preparar", go: () => start("adr"), urgent: true })
+  if (sec && sec.stage === 0) needs.push({ id: "sec", job: "sec", icon: <Inbox />, title: "Pedido de Seguridad · Portal Clientes", sub: "vie 11", cta: "Documentar", go: () => start("req") })
+  if (aud && aud.stage === 4) needs.push({ id: "aud", job: "aud", icon: <MessageSquareText />, title: "Comentarios del tech lead · Conciliación", sub: `lun 14 · ${aud.comments!.filter(c => !c.done).length} com.`, cta: "Revisar", go: () => start("review") })
+  systems.filter(s => s.st === "drift").forEach(s => needs.push({ id: "drift-" + s.id, sys: s.id, icon: <GitCompareArrows />, title: `${s.name} cambió en el código`, sub: `${s.changes?.length ?? 0} cambios`, cta: "Actualizar", go: () => start("drift", s.id) }))
+  if (onbn?.ready) needs.push({ id: "notif", job: "onbn", icon: <Check />, title: "Revisar C2 y C3 · Notificaciones", sub: "listo", cta: "Revisar", go: () => start("notif") })
 
   /* ---------- flows ---------- */
   const open = () => setSheet(true)
@@ -250,7 +250,7 @@ export default function App() {
     if (/desactualiz|cambi|drift/.test(t)) { const d = systems.find(s => s.st === "drift"); if (d) return start("drift", d.id); me(raw); return ax("Todo está al día. Reviso tus repos cada noche.") }
     if (/document|c4|diagrama|nuevo/.test(t)) return start("new")
     me(raw)
-    if (/pendiente|hoy|resumen/.test(t)) return ax(needs.length ? `Tienes ${needs.length}: ${needs.map(n => n.title.split(" · ")[0]).join("; ")}.` : "Nada urgente hoy.")
+    if (/pendiente|hoy|resumen/.test(t)) return ax(needs.length ? `Tienes ${needs.length}: ${needs.map(n => n.title).join("; ")}.` : "Nada urgente hoy.")
     ax("Puedo documentar un sistema, actualizar lo desactualizado, aplicar comentarios o preparar un comité. ¿Qué hacemos?")
   }
 
@@ -372,7 +372,7 @@ export default function App() {
           <Cube size={48} mood={mood} glow className="mb-6" /><p className="text-xl font-medium leading-snug tracking-tight text-foreground/55">¿En qué te ayudo,<br /><span className="text-foreground">Laura?</span></p>
           <p className="max-w-[30ch] text-xs text-muted-foreground">{needs.length ? `Tienes ${needs.length} ${needs.length === 1 ? "pendiente" : "pendientes"}. Empieza por una:` : "Todo al día."}</p>
           {needs.length > 0 && <Group className="mt-3 w-full max-w-xs text-left">{needs.slice(0, 3).map(n => <GroupButton key={n.id} className="gap-2.5 px-3 py-2.5 text-xs" onClick={n.go}>
-            <span className="min-w-0 flex-1"><b className="block">{n.cta}</b><span className="block truncate text-muted-foreground">{n.title.split(" · ")[0]}</span></span><ArrowRight className="reveal size-3.5 shrink-0 text-muted-foreground" /></GroupButton>)}</Group>}</div>}
+            <span className="min-w-0 flex-1"><b className="block">{n.cta}</b><span className="block truncate text-muted-foreground">{n.title}</span></span><ArrowRight className="reveal size-3.5 shrink-0 text-muted-foreground" /></GroupButton>)}</Group>}</div>}
         <div className="flex flex-col gap-4">
           {msgs.map((m, i) => m.who === "me"
             ? <div key={m.id} className="msg-in max-w-[85%] self-end rounded-[18px] rounded-br-md bg-primary px-3.5 py-2 text-sm text-primary-foreground">{m.text}</div>
@@ -387,7 +387,7 @@ export default function App() {
           <div className="flex gap-1.5 overflow-x-auto p-2 pb-0 [scrollbar-width:none]">
             <Button type="button" variant="secondary" size="xs" className="h-7 px-3 text-xs" onClick={() => start("new")}>Crear documentación C4</Button>
             <Button type="button" variant="secondary" size="xs" className="h-7 px-3 text-xs" onClick={() => { const d = systems.find(s => s.st === "drift"); if (d) start("drift", d.id); else { open(); me("¿Qué está desactualizado?"); ax("Todo está al día. Reviso tus repos cada noche.") } }}>¿Qué está desactualizado?</Button>
-            <Button type="button" variant="secondary" size="xs" className="h-7 px-3 text-xs" onClick={() => { open(); me("Resumen de hoy"); ax(needs.length ? `Tienes ${needs.length}: ${needs.map(n => n.title.split(" · ")[0]).join("; ")}.` : "Nada urgente hoy.") }}>Resumen de hoy</Button>
+            <Button type="button" variant="secondary" size="xs" className="h-7 px-3 text-xs" onClick={() => { open(); me("Resumen de hoy"); ax(needs.length ? `Tienes ${needs.length}: ${needs.map(n => n.title).join("; ")}.` : "Nada urgente hoy.") }}>Resumen de hoy</Button>
           </div>
           <input value={draft} onChange={e => setDraft(e.target.value)} placeholder="Pídele algo a Axel" aria-label="Mensaje" className="h-11 w-full bg-transparent px-3.5 text-[15px] outline-none placeholder:text-muted-foreground" />
           <div className="flex items-center gap-1 px-2 pb-2">
@@ -436,60 +436,63 @@ export default function App() {
           <Tooltip><TooltipTrigger asChild><button className="mt-1 rounded-full" aria-label="Cerrar sesión" onClick={() => setLogged(false)}><Avatar><AvatarFallback className="bg-card text-xs font-semibold shadow-[var(--lift)]">LM</AvatarFallback></Avatar></button></TooltipTrigger><TooltipContent side="right">Cerrar sesión</TooltipContent></Tooltip>
         </nav>
 
-        <main className="mx-auto w-full max-w-[920px] px-4 pb-32 pt-8 sm:px-8 sm:pt-14">
-          <div className="flex items-start justify-between gap-4 px-1">
-            <div><p className="mb-1.5 text-sm text-muted-foreground">Lunes 7 de diciembre · Arquitectura de soluciones</p>
-              <h1 className="text-[clamp(30px,3.6vw,40px)] font-semibold leading-[1.05] tracking-[-.035em]">Buenos días, Laura.</h1></div>
-            <Button variant="outline" size="sm" className="mt-1 lg:hidden" onClick={() => go("ui")}><Component />Sistema UI</Button>
-          </div>
-
-          <div className="mesh brand-hairline mt-7 flex gap-4 rounded-[var(--r-card)] p-5 shadow-[var(--lift)] sm:p-6">
-            <Cube size={32} mood={mood} glow className="mt-1 hidden sm:inline-grid" />
-            <div className="min-w-0 flex-1">
-              <p className="text-[15px] leading-relaxed">{needs.length
-                ? <>{mig && !mig.sent && <>El <b>comité es el jueves</b> y a la migración le faltan {mig.obs!.filter(o => !o.done).length} observaciones. </>}{sec?.stage === 0 && <>Seguridad pidió un C2 nuevo. </>}{systems.some(s => s.st === "drift") && <><b>Pagos Core cambió</b> desde su último C4. </>}{onbn && !onbn.ready ? <>Mientras tanto, dibujo el C2 de Notificaciones.</> : onbn?.ready ? <>Terminé Notificaciones.</> : null}</>
-                : <>Todo al día. Reviso tus repos cada noche y te aviso si algo cambia.</>}</p>
-              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">{([[jobs.length, "en curso"], [dueSoon, "vencen esta semana"], [systems.filter(s => s.st === "drift").length, "desactualizados"], [past.length, "entregados"]] as const).map(([n, t]) => <div key={t} className="glass rounded-[var(--r-inner)] px-3 py-2 shadow-[var(--lift)]"><p className="text-xl font-semibold tabular-nums tracking-tight">{n}</p><p className="text-xs text-muted-foreground">{t}</p></div>)}</div>
+        <main className="mx-auto w-full max-w-[1120px] px-4 pb-32 pt-6 sm:px-8 sm:pt-10">
+          <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+            <div><h1 className="text-[clamp(24px,2.6vw,30px)] font-semibold leading-tight tracking-[-.03em]">Buenos días, Laura</h1>
+              <p className="text-sm text-muted-foreground">Lunes 7 de diciembre</p></div>
+            <div className="flex items-center gap-2">
+              <Button variant="outline" size="sm" className="lg:hidden" onClick={() => go("ui")} aria-label="Sistema UI"><Component /></Button>
+              <button onClick={open} className="glass flex items-center gap-2 rounded-full py-1.5 pl-2 pr-3.5 text-xs font-medium shadow-[var(--lift)] transition-shadow hover:shadow-[var(--float)]">
+                <Cube size={16} mood={mood} />{onbn && !onbn.ready ? <span className="axel-text">Axel dibujando Notificaciones · {onbn.prog}%</span> : busy ? <span className="axel-text">Axel trabajando…</span> : <span>Axel al día</span>}</button>
             </div>
           </div>
 
-          <Section title="Te necesita hoy" right={needs.length ? `${needs.length} pendientes` : undefined}>
-            <AutoHeight>{needs.length ? <Group>{needs.map((n, i) => <GroupItem key={n.id} className="fade-in-soft">
-              <span className={cn("grid size-9 shrink-0 place-items-center rounded-full [&_svg]:size-4", n.urgent ? "bg-destructive/10 text-destructive" : n.id === "notif" ? "bg-brand-soft text-brand-ink" : "bg-secondary text-foreground/70")}>{n.icon}</span>
-              <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{n.title}</p><p className="text-[13px] text-muted-foreground">{n.sub}</p></div>
-              <Button size="sm" variant={i === 0 ? "default" : "outline"} onClick={n.go}>{n.cta}</Button></GroupItem>)}</Group>
-              : <p className="fade-in-soft rounded-[var(--r-card)] bg-secondary p-6 text-center text-sm text-muted-foreground">Nada pendiente. Axel sigue vigilando tus sistemas.</p>}</AutoHeight>
-          </Section>
+          {/* indicadores */}
+          <div className="mt-6 grid grid-cols-2 gap-2 lg:grid-cols-4">
+            {(() => { const ok = systems.filter(s => s.st === "ok").length, pct = Math.round(ok / systems.length * 100), urgent = needs.filter(n => n.urgent).length
+              const order: Sys["st"][] = ["ok", "review", "drift", "none"], col: Record<Sys["st"], string> = { ok: "bg-success", review: "bg-brand", drift: "bg-warn", none: "bg-foreground/15" }
+              const tiles: [ReactNode, string, ReactNode, () => void][] = [
+                [needs.length, "Acciones hoy", urgent ? <span className="text-destructive">{urgent} urgente</span> : "sin urgencias", () => document.getElementById("acciones")?.scrollIntoView({ behavior: "smooth" })],
+                [dueSoon, "Vencen esta semana", `de ${jobs.length} en curso`, () => document.getElementById("encurso")?.scrollIntoView({ behavior: "smooth" })],
+                [<>{pct}<span className="text-lg">%</span></>, "Sistemas al día", <span className="mt-1 flex h-1.5 overflow-hidden rounded-full">{order.map(st => { const n = systems.filter(s => s.st === st).length; return n ? <span key={st} className={cn(col[st], "transition-[width] duration-700")} style={{ width: n / systems.length * 100 + "%" }} title={`${STATUS[st][0]}: ${n}`} /> : null })}</span>, () => document.getElementById("sistemas")?.scrollIntoView({ behavior: "smooth" })],
+                [past.length, "Entregados", past[0]?.when === "hoy" ? <span className="text-success">+{past.filter(p => p.when === "hoy").length} hoy</span> : `último ${past[0]?.when}`, () => setDetail({ t: "past", id: "" })]]
+              return tiles.map(([n, l, sub, f]) => <button key={l} onClick={f} className="group/item rounded-[var(--r-card)] bg-card p-4 text-left shadow-[var(--lift)] outline-none transition-[box-shadow,scale] duration-300 hover:shadow-[var(--float)] focus-visible:ring-2 focus-visible:ring-brand/40 active:scale-[.99]">
+                <p className="flex items-center justify-between text-[13px] text-muted-foreground">{l}<ArrowRight className="reveal size-3.5" /></p>
+                <p className="mt-1 text-[32px] font-semibold leading-none tabular-nums tracking-[-.03em]">{n}</p>
+                <div className="mt-2 text-xs text-muted-foreground">{sub}</div></button>) })()}
+          </div>
 
-          <Section title="En curso" right="toca uno para ver su recorrido">
-            <AutoHeight><Group>{jobs.map(j => { const s = sysOf(j.sys); return (
-              <GroupButton key={j.id} onClick={() => setDetail({ t: "job", id: j.id })} className="fade-in-soft grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-2 sm:grid-cols-[minmax(0,1fr)_auto_auto]">
-                <span className="min-w-0"><span className="block truncate text-sm font-semibold">{j.title}</span><span className="block truncate text-[13px] text-muted-foreground">{j.by} · {j.role} · {s.name}</span></span>
-                <span className="col-span-2 row-start-2 flex items-center gap-2.5 sm:col-span-1 sm:col-start-2 sm:row-start-1"><Track stage={j.stage} />
-                  <span className="whitespace-nowrap text-xs font-medium">{j.id === "onbn" && !j.ready ? <span className="inline-flex items-center gap-1.5"><Cube size={12} mood="busy" /><span className="axel-text">Axel dibujando · {j.prog}%</span></span> : j.ready ? "Por revisar" : j.sent && j.stage === 5 ? "En comité" : STAGES[j.stage]}</span></span>
-                <span className="col-start-2 row-start-1 flex items-center gap-1 whitespace-nowrap text-xs text-muted-foreground sm:col-start-3"><Clock className="size-3" />{j.due}<ChevronRight className="reveal size-4" /></span>
-              </GroupButton>) })}</Group></AutoHeight>
-          </Section>
+          <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-x-6 gap-y-8 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+            <section id="acciones" className="scroll-mt-6">
+              <h2 className="mb-3 px-1 text-[15px] font-semibold">Acciones</h2>
+              <AutoHeight>{needs.length ? <Group>{needs.map((n, i) => <GroupItem key={n.id} className="fade-in-soft gap-3 py-3">
+                <span className={cn("grid size-8 shrink-0 place-items-center rounded-full [&_svg]:size-4", n.urgent ? "bg-destructive/10 text-destructive" : n.id === "notif" ? "bg-brand-soft text-brand-ink" : "bg-secondary text-foreground/70")}>{n.icon}</span>
+                <p className="min-w-0 flex-1 text-sm font-medium leading-snug sm:truncate">{n.title}<span className="block text-xs font-normal text-muted-foreground sm:hidden">{n.sub}</span></p>
+                <span className="hidden whitespace-nowrap text-xs text-muted-foreground sm:block">{n.sub}</span>
+                <Button size="sm" variant={i === 0 ? "default" : "outline"} onClick={n.go}>{n.cta}</Button></GroupItem>)}</Group>
+                : <p className="fade-in-soft rounded-[var(--r-card)] bg-secondary p-6 text-center text-sm text-muted-foreground">Nada pendiente.</p>}</AutoHeight>
+            </section>
 
-          <Section title="Tus sistemas" right={`${systems.length} en tu portafolio`}>
-            <Group>
-              <div className="hidden grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_120px_32px] gap-4 px-4 pb-0.5 pt-1.5 text-xs font-medium text-muted-foreground sm:grid"><span>Sistema</span><span>Documentación</span><span>Actualizada</span><span>Estado</span><span /></div>
-              {systems.map(s => <GroupItem key={s.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 py-3 hover:shadow-[var(--lift)] sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1.2fr)_110px_120px_32px]">
-                <button onClick={() => setDetail({ t: "sys", id: s.id })} className="min-w-0 text-left outline-none before:absolute before:inset-0 before:rounded-[inherit] focus-visible:before:ring-2 focus-visible:before:ring-brand/40"><span className="block truncate text-sm font-semibold">{s.name}</span><span className="block truncate text-xs text-muted-foreground">{s.owner}</span></button>
-                <span className="col-span-2 row-start-2 flex flex-wrap items-center gap-1 sm:col-span-1 sm:row-start-auto">{s.docs.length ? s.docs.map(x => <Badge key={x} variant="code">{x}</Badge>) : <span className="text-xs text-muted-foreground">—</span>}{s.v > 0 && <span className="text-xs text-muted-foreground">v{s.v}</span>}</span>
-                <span className="hidden whitespace-nowrap text-xs text-muted-foreground sm:block">{s.ago}</span>
-                <span className="col-start-2 row-start-1 sm:col-start-auto sm:row-start-auto"><Badge variant={STATUS[s.st][1]} className="transition-colors duration-500">{STATUS[s.st][0]}</Badge></span>
-                <Tooltip><TooltipTrigger asChild><Button variant="ghost" size="icon-sm" className="reveal relative z-10 hidden sm:inline-flex" aria-label={`Descargar documentación de ${s.name}`} disabled={!s.docs.length} onClick={() => toast(`${s.name} · descarga simulada`)}><Download /></Button></TooltipTrigger><TooltipContent>Descargar</TooltipContent></Tooltip>
-              </GroupItem>)}
-            </Group>
-          </Section>
+            <section id="sistemas" className="scroll-mt-6 lg:row-span-2">
+              <h2 className="mb-3 flex items-baseline justify-between px-1 text-[15px] font-semibold">Sistemas<span className="text-xs font-normal text-muted-foreground">{systems.length}</span></h2>
+              <Group>{[...systems].sort((a, b) => ["drift", "none", "review", "ok"].indexOf(a.st) - ["drift", "none", "review", "ok"].indexOf(b.st)).map(s =>
+                <GroupButton key={s.id} onClick={() => setDetail({ t: "sys", id: s.id })} className="gap-3 py-3">
+                  <span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium">{s.name}</span><span className="block text-xs text-muted-foreground">{s.v ? `v${s.v} · ${s.ago}` : "sin C4"}</span></span>
+                  <Badge variant={STATUS[s.st][1]} className="transition-colors duration-500">{STATUS[s.st][0]}</Badge></GroupButton>)}</Group>
+            </section>
 
-          <Section title="Historial" right={`${past.length} entregados`}>
-            <AutoHeight><Group>{(showPast ? past : past.slice(0, 3)).map(p => <GroupItem key={p.title} className="fade-in-soft gap-3 py-3 text-sm">
-              <span className="grid size-6 shrink-0 place-items-center rounded-full bg-success/12 text-success"><Check className="size-3.5" strokeWidth={2.5} /></span><div className="min-w-0 flex-1"><p className="truncate font-medium">{p.title}</p><p className="truncate text-xs text-muted-foreground">{p.out} · {p.by}</p></div><span className="whitespace-nowrap text-xs text-muted-foreground">{p.when}</span></GroupItem>)}
-              {past.length > 3 && <Button variant="ghost" size="sm" className="self-center" onClick={() => setShowPast(v => !v)}>{showPast ? "Ver menos" : `Ver los ${past.length}`}</Button>}</Group></AutoHeight>
-          </Section>
-          <p className="mt-8 px-1 text-xs text-muted-foreground">Simulación con datos de ejemplo · <Button variant="link" size="sm" className="h-auto px-0 text-xs" onClick={() => location.reload()}>Reiniciar</Button></p>
+            <section id="encurso" className="scroll-mt-6">
+              <h2 className="mb-3 px-1 text-[15px] font-semibold">En curso</h2>
+              <AutoHeight><Group>{jobs.map(j => (
+                <GroupButton key={j.id} onClick={() => setDetail({ t: "job", id: j.id })} className="fade-in-soft grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[minmax(0,1fr)_auto_76px]">
+                  <span className="min-w-0"><span className="block truncate text-sm font-medium">{j.title}</span><span className="block truncate text-xs text-muted-foreground">{j.role}</span></span>
+                  <span className="col-span-2 row-start-2 flex items-center gap-2.5 sm:col-span-1 sm:col-start-2 sm:row-start-1"><Track stage={j.stage} />
+                    <span className="w-[74px] whitespace-nowrap text-xs font-medium">{j.id === "onbn" && !j.ready ? <span className="axel-text">Axel · {j.prog}%</span> : j.ready ? "Por revisar" : j.sent && j.stage === 5 ? "En comité" : STAGES[j.stage]}</span></span>
+                  <span className="col-start-2 row-start-1 whitespace-nowrap text-right text-xs text-muted-foreground sm:col-start-3">{j.due.replace(/^(vence|comité) /, "")}</span>
+                </GroupButton>))}</Group></AutoHeight>
+            </section>
+          </div>
+          <p className="mt-10 px-1 text-xs text-muted-foreground">Simulación con datos de ejemplo · <Button variant="link" size="sm" className="h-auto px-0 text-xs" onClick={() => location.reload()}>Reiniciar</Button></p>
         </main>
       </div>
 
@@ -510,6 +513,8 @@ export default function App() {
               <div><p className="mb-2 text-xs font-semibold text-muted-foreground">Actividad</p><ul className="grid gap-2 text-[13px]">{j.log.map((l, i) => <li key={i} className="flex gap-2"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-muted-foreground/50" />{l}</li>)}</ul></div>
               {need ? <Button variant="brand" onClick={need.go}><Sparkles />{need.cta} con Axel</Button> : <p className="rounded-[var(--r-inner)] bg-secondary p-3.5 text-xs text-muted-foreground">{j.id === "onbn" && !j.ready ? "Axel está dibujando. Te avisa al terminar." : j.stage === 1 ? "Continúa en el chat de Axel." : "Esperando a otras personas. Axel te avisa si algo cambia."}</p>}
             </div></> })()}
+          {detail?.t === "past" && <><div className="p-6 pb-2 pr-14"><SheetTitle className="text-xl tracking-tight">Entregados</SheetTitle><SheetDescription>{past.length} trabajos cerrados</SheetDescription></div>
+            <div className="p-6"><Group>{past.map(p => <GroupItem key={p.title} className="gap-3 py-3 text-sm"><span className="grid size-6 shrink-0 place-items-center rounded-full bg-success/12 text-success"><Check className="size-3.5" strokeWidth={2.5} /></span><div className="min-w-0 flex-1"><p className="truncate font-medium">{p.title}</p><p className="truncate text-xs text-muted-foreground">{p.out} · {p.by}</p></div><span className="whitespace-nowrap text-xs text-muted-foreground">{p.when}</span></GroupItem>)}</Group></div></>}
           {ds && (() => { const s = ds, need = needFor(undefined, s.id), pend = jobs.find(j => j.sys === s.id); return <>
             <div className="p-6 pb-2 pr-14"><SheetTitle className="text-xl tracking-tight">{s.name}</SheetTitle><SheetDescription>{s.owner} · fuente: {s.src}</SheetDescription></div>
              <div className="grid gap-6 p-6">
