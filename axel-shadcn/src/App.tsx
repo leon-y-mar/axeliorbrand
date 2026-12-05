@@ -223,17 +223,16 @@ export default function App() {
         </label>
         <div className="mt-2 flex flex-wrap gap-1"><Button variant="link" size="sm" onClick={() => { setFiles(["pagos-core.zip"]); me("Usar pagos-core.zip"); afterUpload(false) }}>Usar un repo de ejemplo</Button><Button variant="link" size="sm" onClick={() => setVendor(true)}>Es una app de proveedor</Button></div>
       </div>)
-    if (k === "need") return (
-      <div className={box}><p className="mb-1 text-sm font-semibold">¿Qué necesitas ver?</p>
-        <p className="mb-2.5 rounded-md bg-muted px-2.5 py-2 text-xs text-muted-foreground">Para empezar, te sugiero C1 y C2: dan la foto completa del sistema.</p>
-        <div className="grid gap-1.5">{NEEDS.map(([l, d]) => { const on = dels.includes(d); return (
-          <Label key={d} className={cn("flex min-h-11 cursor-pointer items-center gap-2.5 rounded-lg border px-2.5 py-2 text-[13px] font-normal transition-colors", on && "border-primary bg-accent", vendor && "pointer-events-none opacity-70")}>
-            <Checkbox checked={on} disabled={vendor} onCheckedChange={() => setDels(s => on ? s.filter(x => x !== d) : [...s, d])} />
-            <span className="flex-1">{l}</span><span className={cn("text-[11px] font-bold text-muted-foreground", on && "text-accent-foreground")}>{d}</span>
-          </Label>) })}</div>
-        <p className="mt-2 text-xs text-muted-foreground">Recibirás: <b className="text-foreground">{dels.join(", ") || "nada aún"}</b></p>
-        <Button className="mt-3" disabled={!dels.length} onClick={analyze}>Analizar</Button>
-      </div>)
+    if (k === "need") { const chip = (d: string, l: string) => (
+        <Tooltip key={d}><TooltipTrigger asChild><ToggleGroupItem value={d} aria-label={`${d}: ${l}`} className="!rounded-full border !border-l px-3.5 text-[13px] font-semibold aria-pressed:border-primary aria-pressed:bg-accent aria-pressed:text-accent-foreground">{d}</ToggleGroupItem></TooltipTrigger><TooltipContent>{l}</TooltipContent></Tooltip>)
+      const group = (t: string, ds: [string, string][]) => <div className="grid gap-1.5"><p className="text-xs text-muted-foreground">{t}</p>
+        <ToggleGroup type="multiple" variant="outline" size="sm" disabled={vendor} className="flex flex-wrap justify-start gap-1.5 shadow-none" value={dels.filter(d => ds.some(x => x[1] === d))} onValueChange={v => setDels(s => [...s.filter(d => !ds.some(x => x[1] === d)), ...v])}>{ds.map(([l, d]) => chip(d, l))}</ToggleGroup></div>
+      return (
+      <div className={box}><p className="mb-2.5 text-sm font-semibold">¿Qué generamos?</p>
+        <div className="grid gap-3">{group("Diagramas", NEEDS.filter(n => !isDoc(n[1])))}{group("Documentos", NEEDS.filter(n => isDoc(n[1])))}</div>
+        <p className="mt-2.5 text-xs text-muted-foreground">C1 + C2 vienen marcados: es la foto completa del sistema.</p>
+        <Button className="mt-3" disabled={!dels.length} onClick={analyze}>Analizar{dels.length > 0 && ` · ${dels.length}`}</Button>
+      </div>) }
     if (k === "run" || k === "gen") return (
       <div className={box}><Steps items={k === "run" ? (vendor ? ["Leyendo tus respuestas", "Infiriendo actores y sistemas externos"] : ["Abriendo " + files[0], "Buscando contenedores: apps, APIs y datos", "Siguiendo flujos de punta a punta"]) : ["Aplicando la plantilla C4 de la empresa", ...dels.map(d => "Generando " + d)]} />
         {k === "run" && <p className="mt-2.5 text-xs text-muted-foreground">Tarda un minuto. Puedes seguir navegando.</p>}
