@@ -71,6 +71,13 @@ button{font:inherit;color:inherit}
 .mo{border-left:1px dashed var(--line);padding:8px 4px 0;min-height:118px;font-size:13px;color:var(--mut)}
 .ev{display:block;margin-top:10px;background:var(--route);color:#fff;border-radius:8px;padding:5px 6px;font-size:13px;font-weight:600;line-height:1.2}
 .ev.u{background:var(--brown)}
+/* decision */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:20px;counter-reset:f}
+.flow li{list-style:none;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;position:relative}
+.flow li:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:50%;translate:0 -50%;color:var(--route);font-weight:800;z-index:1}
+.flow b{display:block;font-size:17px;margin-bottom:4px}.flow .k{font-size:13px;font-weight:700;color:var(--brown)}
+.case{margin-top:18px;border-left:4px solid var(--route);padding:6px 0 6px 16px;max-width:75ch}
+@media(max-width:900px){.flow{grid-template-columns:1fr}.flow li:not(:last-child)::after{content:"↓";right:auto;left:22px;top:auto;bottom:-20px;translate:none}}
 /* table */
 table{width:100%;border-collapse:collapse;margin-top:16px;background:var(--card);border-radius:14px;overflow:hidden}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -102,7 +109,7 @@ th{font-size:13px;color:var(--brown)}
     <div><b>¿Quién lo pide?</b>El comité de arquitectura, el CTO, Seguridad, Auditoría o el equipo de producto, como entregable de un hito.</div>
     <div><b>¿Lo hace todos los días?</b>No. Es por episodios. Crear uno desde cero es poco frecuente; lo habitual es actualizar uno que ya existe (cuando existe).</div>
   </div>
-  <nav class="nav" aria-label="Secciones"><a href="#ruta">La ruta</a><a href="#zoom">Qué es C4</a><a href="#ano">Un año típico</a><a href="#roles">Quién participa</a><a href="#validar">Validar en entrevista</a></nav>
+  <nav class="nav" aria-label="Secciones"><a href="#ruta">La ruta</a><a href="#decision">Del dibujo a la decisión</a><a href="#zoom">Qué es C4</a><a href="#ano">Un año típico</a><a href="#roles">Quién participa</a><a href="#validar">Validar en entrevista</a></nav>
 </div></header>
 
 <section class="band sea" id="ruta"><div class="wrap">
@@ -122,7 +129,20 @@ th{font-size:13px;color:var(--brown)}
   </div>
 </div></section>
 
-<section class="band" id="zoom"><div class="wrap">
+<section class="band" id="decision"><div class="wrap">
+  <h2>Del dibujo a la decisión</h2>
+  <p class="mut" style="max-width:66ch">Los diagramas no son la decisión: son la evidencia para que otros decidan. El exportable viaja así.</p>
+  <ol class="flow" style="padding:0">
+    <li><span class="k">1 · Exportable</span><b>Diagramas + documento</b>Los .drawio o imágenes se pegan en un documento de arquitectura. El diagrama muestra <em>qué</em> hay.</li>
+    <li><span class="k">2 · Por qué</span><b>Registro de decisión (ADR)</b>Una página corta: contexto, opciones, opción elegida y consecuencias. Explica <em>por qué</em>.</li>
+    <li><span class="k">3 · Quién decide</span><b>Comité y Seguridad</b>Miran el nivel 1 y 2 y preguntan: ¿cumple los principios? ¿qué riesgos? ¿cuánto cuesta? ¿de qué depende?</li>
+    <li><span class="k">4 · Resultado</span><b>Decisión registrada</b>Aprobado, con condiciones o rechazado. Queda en el acta y en el ADR, y el diagrama se publica en la ficha del sistema.</li>
+  </ol>
+  <p class="case"><b>Ejemplo.</b> «Migrar Pagos a la nube». El nivel 2 muestra que la base de datos guarda datos de tarjetas. Seguridad exige cifrado y cumplir PCI. El comité aprueba con esa condición, el ADR lo registra y el presupuesto se ajusta. Sin el dibujo, nadie habría visto dónde viajaban esos datos.</p>
+  <p class="note">Decisiones típicas que salen de aquí: construir o comprar, qué nube o servicio usar, qué integraciones se permiten, qué sistema se retira y cuánto presupuesto se asigna.</p>
+</div></section>
+
+<section class="band sea" id="zoom"><div class="wrap">
   <h2>Qué es C4, sin tecnicismos</h2>
   <p class="mut" style="max-width:62ch">C4 es una forma estándar de dibujar un sistema de software, creada por Simon Brown. Funciona como el zoom de un mapa: cada nivel acerca la vista y sirve a un público distinto.</p>
   <div class="lens">
@@ -136,19 +156,19 @@ th{font-size:13px;color:var(--brown)}
   </div>
 </div></section>
 
-<section class="band sea" id="ano"><div class="wrap">
+<section class="band" id="ano"><div class="wrap">
   <h2>¿Todos los días? Un año típico</h2>
   <p class="mut" style="max-width:62ch">Un arquitecto de soluciones lleva varios sistemas a la vez. La documentación aparece en picos, empujada por hitos. Este calendario es un ejemplo ilustrativo, no un dato medido.</p>
   <div class="year" id="year"></div>
   <p class="note"><span style="color:var(--route);font-weight:700">■ Crear desde cero</span> &nbsp; <span style="color:var(--brown);font-weight:700">■ Actualizar uno existente</span></p>
 </div></section>
 
-<section class="band" id="roles"><div class="wrap">
+<section class="band sea" id="roles"><div class="wrap">
   <h2>Quién participa y qué pone en juego</h2>
   <table class="stack"><thead><tr><th>Rol</th><th>Qué pide o aporta</th><th>Dónde aparece</th></tr></thead><tbody id="rt"></tbody></table>
 </div></section>
 
-<section class="band sea" id="validar"><div class="wrap grid2">
+<section class="band" id="validar"><div class="wrap grid2">
   <div>
     <h2>Valídalo en tu entrevista</h2>
     <p class="mut">Esta ruta es el patrón común de la industria. Cada empresa lo vive distinto: confírmalo con estas preguntas.</p>
@@ -165,6 +185,7 @@ th{font-size:13px;color:var(--brown)}
     <ul class="ref" style="margin-top:14px;padding-left:20px">
       <li><a href="https://c4model.com">c4model.com</a>, el modelo oficial de Simon Brown y sus cuatro niveles.</li>
       <li><a href="https://structurizr.com">Structurizr</a>, la herramienta del mismo autor para escribir diagramas como código.</li>
+      <li><a href="https://adr.github.io">adr.github.io</a>, la referencia sobre registros de decisiones de arquitectura (ADR).</li>
       <li><a href="https://arc42.org">arc42</a>, una plantilla de documentación de arquitectura que suele convivir con C4.</li>
       <li><a href="https://www.opengroup.org/togaf">TOGAF (The Open Group)</a>, origen del concepto de comité de arquitectura (Architecture Board).</li>
       <li><a href="https://www.thoughtworks.com/radar">Thoughtworks Technology Radar</a>, que sigue la tendencia de los diagramas como código.</li>
