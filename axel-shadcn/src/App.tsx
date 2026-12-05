@@ -81,7 +81,7 @@ export default function App() {
   const [files, setFiles] = useState<string[]>([])
   const [vq, setVq] = useState<Record<string, string>>({})
   const [dels, setDels] = useState<string[]>(["C1", "C2"])
-  const [cont, setCont] = useState<number[]>([0, 1, 2, 3, 4])
+  const [cont, setCont] = useState<number[]>([])
   const [fl, setFl] = useState<number[]>([0, 1, 2, 3, 4, 5])
   const [tab, setTab] = useState("C1")
   const [auto, setAuto] = useState(false)
@@ -141,7 +141,7 @@ export default function App() {
     const t = window.setInterval(() => setCountdown(c => (c === null ? null : c - 1)), 1000)
     return () => clearInterval(t)
   }, [step, auto])
-  useEffect(() => { if (countdown === 0 && step === 3) generate(true) }, [countdown]) // eslint-disable-line
+  useEffect(() => { if (countdown === 0 && step === 3) { if (!cont.length) setCont(CONT.map((_, i) => i)); generate(true) } }, [countdown]) // eslint-disable-line
   const hold = () => setCountdown(null)
   const focusChat = () => {
     if (!started) start()
@@ -222,7 +222,7 @@ export default function App() {
         <Button variant="secondary" size="sm" className="mt-3" onClick={cancel}>Cancelar</Button></div>)
     if (k === "pick") { const b = dels.includes("BPMN"); return (
       <div className={box}><p className="mb-1 text-sm font-semibold">Encontré {CONT.length} contenedores{b && ` y ${FLOWS.length} flujos`}</p>
-        <p className="mb-2.5 rounded-md bg-muted px-2.5 py-2 text-xs text-muted-foreground">Un contenedor es algo que se despliega por separado: una app, una API o una base de datos. Quita los que no sean de este sistema.</p>
+        <p className="mb-2.5 rounded-md bg-muted px-2.5 py-2 text-xs text-muted-foreground">Selecciona los que necesitas. Un contenedor es una app, API o base de datos que se despliega por separado.</p>
         <ToggleGroup type="multiple" variant="outline" size="sm" className="mb-3 flex flex-wrap justify-start gap-1.5 shadow-none" value={cont.map(String)} onValueChange={v => { hold(); setCont(v.map(Number)) }}>
           {CONT.map((c, i) => <ToggleGroupItem key={i} value={String(i)} className="!rounded-full border !border-l px-3 text-xs data-[state=on]:border-primary data-[state=on]:bg-accent data-[state=on]:text-accent-foreground">{c[0]}</ToggleGroupItem>)}
         </ToggleGroup>
