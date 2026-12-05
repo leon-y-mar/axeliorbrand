@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Toaster, toast } from "sonner"
 import {
-  ArrowUp, Check, Code2, FileText, LayoutGrid, Paperclip, Plus, Settings2, ShieldCheck, Upload, Download, Sparkles,
+  ArrowUp, Check, Code2, FileText, LayoutGrid, Paperclip, Plus, Settings2, ShieldCheck, Upload, Download, Sparkles, Minus,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardAction } from "@/components/ui/card"
@@ -16,7 +16,6 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
 import { Separator } from "@/components/ui/separator"
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
-import { Sheet, SheetContent, SheetTitle, SheetDescription } from "@/components/ui/sheet"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 
@@ -67,6 +66,12 @@ function Glyph({ k }: { k: string }) {
   return <svg viewBox="0 0 40 40" aria-hidden className="size-11 shrink-0 rounded-lg bg-accent p-1">{g}</svg>
 }
 
+const Cube = ({ size = 28, mood = "idle", className }: { size?: number; mood?: string; className?: string }) => (
+  <span aria-hidden data-mood={mood} className={cn("cube-scene inline-block shrink-0", className)} style={{ ["--s" as string]: size + "px" }}>
+    <span className="cube"><i className="f"><b /><b /></i><i className="b" /><i className="r" /><i className="l" /><i className="t" /><i className="u" /></span>
+  </span>
+)
+
 const Mark = ({ className }: { className?: string }) => (
   <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-lg bg-primary", className)}>
     <span className="size-[38%] -rotate-45 rounded-full border-[2.5px] border-white border-r-transparent" />
@@ -103,6 +108,7 @@ export default function App() {
 
   useEffect(() => { endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }) }, [msgs, prog, step])
 
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && setSheet(false); addEventListener("keydown", k); return () => removeEventListener("keydown", k) }, [])
   const enter = () => setLogged(true)
   const start = () => { if (started) return; setStarted(true); ax("Empecemos. Sube el .zip del repositorio que quieres documentar.", "up") }
 
@@ -145,10 +151,7 @@ export default function App() {
   const hold = () => setCountdown(null)
   const focusChat = () => {
     if (!started) start()
-    if (!window.matchMedia("(min-width: 1024px)").matches) { setSheet(true); return }
-    const el = endRef.current?.previousElementSibling as HTMLElement | null
-    el?.scrollIntoView({ block: "center", behavior: "smooth" })
-    el?.animate([{ backgroundColor: "var(--accent)" }, { backgroundColor: "transparent" }], { duration: 1200 })
+    setSheet(true)
   }
 
   const cancel = () => {
@@ -171,6 +174,7 @@ export default function App() {
   }
 
   const doneN = step >= 5 ? 4 : step >= 4 ? 3 : step >= 2 ? 2 : files.length || (vendor && step >= 1) ? 1 : 0
+  const mood = !started ? "idle" : step === 2 || step === 4 ? "busy" : step === 5 ? "done" : "wait"
   const status = !started ? "Disponible" : step === 2 || step === 4 ? "Trabajando…" : countdown ? `Continúo en ${countdown}s` : step === 5 ? "Listo" : "Esperando tu respuesta"
   const curKind: CardKind = (["up", "need", "run", "pick", "gen", "result"] as CardKind[])[step]
   const lastIdx = (k: CardKind) => msgs.map(m => m.card).lastIndexOf(k)
@@ -258,18 +262,19 @@ export default function App() {
 
   const chat = (
     <div className="flex h-full min-h-0 flex-col">
-      <div className="flex items-center gap-2.5 border-b py-3 pl-4 pr-12 lg:pr-4">
-        <Mark /><div className="flex-1"><p className="text-sm font-semibold leading-tight">Axel</p><p className="text-xs text-muted-foreground">{status}</p></div>
+      <div className="flex items-center gap-2.5 border-b py-3 pl-4 pr-2">
+        <Cube size={22} mood={mood} className="mx-1" /><div className="flex-1"><p className="text-sm font-semibold leading-tight">Axel</p><p className="text-xs text-muted-foreground">{status}</p></div>
         <Label htmlFor={undefined} className={cn("gap-2 text-xs", auto ? "text-primary" : "text-muted-foreground")}>Piloto
           <Switch checked={auto} onCheckedChange={v => { setAuto(v); toast(v ? "Piloto activado" : "Piloto desactivado") }} aria-label="Piloto automático" /></Label>
+        <Button variant="ghost" size="icon" aria-label="Minimizar Axel" onClick={() => setSheet(false)}><Minus /></Button>
       </div>
       {auto && <div className="border-b bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground">Piloto: avanza solo en pasos reversibles.</div>}
       <div className="flex-1 overflow-y-auto px-4 py-4" aria-live="polite">
-        {!started && msgs.length === 0 && <div className="grid h-full place-items-center text-center"><div className="grid justify-items-center gap-2"><Mark className="size-10 rounded-xl" /><p className="text-sm font-semibold">¿En qué te ayudo?</p><p className="max-w-[26ch] text-xs text-muted-foreground">Pulsa «Empezar» en la guía, usa un atajo o adjunta un .zip.</p></div></div>}
+        {!started && msgs.length === 0 && <div className="grid h-full place-items-center text-center"><div className="grid justify-items-center gap-2"><Cube size={44} className="mb-3" /><p className="text-sm font-semibold">¿En qué te ayudo?</p><p className="max-w-[26ch] text-xs text-muted-foreground">Pulsa «Empezar» en la guía, usa un atajo o adjunta un .zip.</p></div></div>}
         <div className="flex flex-col gap-3.5">
           {msgs.map((m, i) => m.who === "me"
             ? <div key={m.id} className="max-w-[85%] self-end rounded-2xl rounded-br-sm bg-secondary px-3.5 py-2 text-sm">{m.text}</div>
-            : <div key={m.id} className="flex gap-2.5 text-sm"><Mark className="mt-0.5 size-5 rounded-md" /><div className="min-w-0 flex-1">
+            : <div key={m.id} className="flex gap-2.5 text-sm"><Cube size={16} mood="still" className="mx-0.5 mt-1" /><div className="min-w-0 flex-1">
                 {m.text && <p className="mb-1.5">{m.text}</p>}
                 {m.card && renderCard(m.card, m.card === "pilot" || (m.card === curKind && lastIdx(m.card) === i))}</div></div>)}
           <div ref={endRef} />
@@ -310,16 +315,16 @@ export default function App() {
   const fin = step >= 5
   return (
     <TooltipProvider delayDuration={200}>
-      <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[64px_minmax(0,1fr)_400px]">
+      <div className="grid min-h-svh grid-cols-1 lg:grid-cols-[64px_minmax(0,1fr)]">
         <nav aria-label="Dominios" className="sticky top-0 hidden h-svh flex-col items-center gap-1.5 border-r py-4 lg:flex">
-          <Mark className="mb-4" />
+          <Cube size={24} mood="still" className="mb-5 mt-1" />
           {[["Arquitectura", LayoutGrid, true], ["Ingeniería · pronto", Code2, false], ["DevSecOps · pronto", ShieldCheck, false]].map(([l, I, on]) => { const Icon = I as typeof Code2; return (
             <Tooltip key={l as string}><TooltipTrigger asChild><Button variant="ghost" size="icon" aria-label={l as string} className={cn("size-11 rounded-xl", on ? "bg-accent text-accent-foreground hover:bg-accent" : "text-muted-foreground")} onClick={() => !on && toast("Ingeniería y DevSecOps llegan pronto")}><Icon /></Button></TooltipTrigger><TooltipContent side="right">{l as string}</TooltipContent></Tooltip>) })}
           <Tooltip><TooltipTrigger asChild><button className="mt-auto rounded-full" aria-label="Cerrar sesión" onClick={() => setLogged(false)}><Avatar><AvatarFallback className="text-xs font-semibold">LM</AvatarFallback></Avatar></button></TooltipTrigger><TooltipContent side="right">Cerrar sesión</TooltipContent></Tooltip>
         </nav>
 
-        <main className="w-full max-w-[880px] px-5 pb-24 pt-9 sm:px-10">
-          <p className="mb-2 flex items-center gap-2 text-sm text-muted-foreground"><Mark className="size-[18px] rounded-md" />Tu primer día con Axel</p>
+        <main className="mx-auto w-full max-w-[720px] px-5 pb-32 pt-12 sm:px-8 sm:pt-16">
+          <p className="mb-2 text-sm text-muted-foreground">Tu primer día con Axel</p>
           <h1 className="max-w-[26ch] text-balance text-[clamp(26px,3vw,34px)] font-bold leading-[1.1] tracking-tight">
             {fin ? <>Tu primera documentación C4 <span className="text-primary">está lista</span>.</> : <>Hola, Laura.</>}
           </h1>
@@ -367,18 +372,19 @@ export default function App() {
           <p className="mt-7 text-xs text-muted-foreground">Datos de ejemplo · <Button variant="link" size="sm" className="h-auto px-0 text-xs" onClick={() => location.reload()}>Reiniciar primera vez</Button></p>
         </main>
 
-        <aside aria-label="Axel" className="sticky top-0 hidden h-svh border-l lg:block">{chat}</aside>
       </div>
 
-      <Button onClick={() => setSheet(true)} className="fixed bottom-4 right-4 z-20 h-13 rounded-full pl-2 pr-5 shadow-lg lg:hidden" variant="default">
-        <Mark className="bg-white/20" />Axel{started && step < 5 && <Badge variant="secondary" className="ml-1 rounded-full">1</Badge>}
-      </Button>
-      <Sheet open={sheet} onOpenChange={setSheet}>
-        <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-md lg:hidden">
-          <SheetTitle className="sr-only">Axel</SheetTitle><SheetDescription className="sr-only">Chat con Axel</SheetDescription>
-          {chat}
-        </SheetContent>
-      </Sheet>
+      <section role="dialog" aria-label="Axel" aria-hidden={!sheet} inert={!sheet}
+        className={cn("fixed bottom-24 right-4 z-30 flex h-[min(640px,calc(100svh-8rem))] w-[min(400px,calc(100vw-2rem))] origin-bottom-right flex-col overflow-hidden rounded-2xl border bg-background shadow-2xl transition-all duration-200",
+          sheet ? "scale-100 opacity-100" : "pointer-events-none translate-y-2 scale-95 opacity-0")}>{chat}</section>
+      <div className="fixed bottom-4 right-4 z-30 flex items-center gap-2">
+        {!sheet && !started && <button onClick={focusChat} className="animate-in fade-in slide-in-from-right-2 rounded-full rounded-br-sm border bg-background px-3 py-1.5 text-xs font-semibold shadow-md">¿Empezamos?</button>}
+        <button onClick={() => setSheet(o => !o)} aria-label={sheet ? "Minimizar Axel" : "Abrir Axel"} aria-expanded={sheet}
+          className="relative grid size-16 place-items-center rounded-2xl bg-background shadow-lg ring-1 ring-border transition hover:-translate-y-0.5 hover:shadow-xl">
+          <Cube size={30} mood={mood} />
+          {started && step < 5 && !sheet && <span className="absolute -right-1 -top-1 size-3.5 rounded-full border-2 border-background bg-primary" aria-label="Te espera" />}
+        </button>
+      </div>
       <Toaster position="bottom-center" />
     </TooltipProvider>)
 }

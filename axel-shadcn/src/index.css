@@ -80,3 +80,26 @@
   body { @apply bg-background text-foreground antialiased; font-feature-settings: "cv11"; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- Axel cube ---------- */
+.cube-scene { --s: 28px; width: var(--s); height: var(--s); perspective: 240px; }
+.cube { display: block; position: relative; width: 100%; height: 100%; transform-style: preserve-3d; animation: cube-idle 6s ease-in-out infinite; }
+.cube > i { display: block; position: absolute; inset: 0; border-radius: 22%; }
+.cube .f { background: var(--primary); transform: translateZ(calc(var(--s) / 2)); display: flex; align-items: center; justify-content: center; gap: 22%; }
+.cube .b { background: #6E2A80; transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.cube .r { background: #7d3392; transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.cube .l { background: #b468c9; transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.cube .t { background: #c98bdb; transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+.cube .u { background: #5a2169; transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+.cube .f b { display: block; width: 14%; aspect-ratio: 1; border-radius: 50%; background: #fff; animation: cube-blink 4.2s infinite, cube-look 9s ease-in-out infinite; }
+.cube-scene[data-mood="busy"] .cube { animation: cube-busy 1.6s linear infinite; }
+.cube-scene[data-mood="wait"] .cube { animation: cube-hop 1.4s ease-in-out infinite; }
+.cube-scene[data-mood="done"] .cube .f b { height: 7%; border-radius: 0 0 99px 99px; animation: none; }
+@keyframes cube-idle { 0%,100% { transform: rotateX(-16deg) rotateY(-28deg) translateY(0) } 50% { transform: rotateX(-10deg) rotateY(-14deg) translateY(-6%) } }
+@keyframes cube-busy { from { transform: rotateX(-16deg) rotateY(0) } to { transform: rotateX(-16deg) rotateY(360deg) } }
+@keyframes cube-hop { 0%,100% { transform: rotateX(-16deg) rotateY(-24deg) translateY(0) } 40% { transform: rotateX(-4deg) rotateY(-24deg) translateY(-16%) } }
+@keyframes cube-blink { 0%,44%,48%,100% { transform: scaleY(1) } 46% { transform: scaleY(.1) } }
+@keyframes cube-look { 0%,30%,100% { translate: 0 0 } 40%,55% { translate: 60% -20% } 65%,80% { translate: -60% 0 } }
+@media (prefers-reduced-motion: reduce) { .cube, .cube .f b { animation: none !important; transform: rotateX(-16deg) rotateY(-28deg); } .cube .f b { transform: none; } }
+.cube-scene[data-mood="still"] .cube { animation: none; transform: rotateX(-16deg) rotateY(-28deg); }
+.cube-scene[data-mood="still"] .cube .f b { animation: none; }
