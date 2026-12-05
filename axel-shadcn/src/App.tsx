@@ -75,6 +75,12 @@ const Cube = ({ size = 28, mood = "idle", className }: { size?: number; mood?: s
   </span>
 )
 
+function AutoHeight({ children }: { children: ReactNode }) {
+  const inner = useRef<HTMLDivElement>(null), [h, setH] = useState<number | "auto">("auto")
+  useEffect(() => { const el = inner.current; if (!el) return; const ro = new ResizeObserver(() => setH(el.offsetHeight)); ro.observe(el); return () => ro.disconnect() }, [])
+  return <div className="-m-[3px] overflow-hidden p-[3px] transition-[height] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none" style={{ height: h === "auto" ? h : h + 6 }}><div ref={inner} className="flow-root">{children}</div></div>
+}
+
 const Mark = ({ className }: { className?: string }) => (
   <span aria-hidden className={cn("grid size-7 shrink-0 place-items-center rounded-lg bg-primary", className)}>
     <span className="size-[38%] -rotate-45 rounded-full border-[2.5px] border-white border-r-transparent" />
@@ -107,11 +113,12 @@ export default function App() {
   const [zoom, setZoom] = useState(false)
   const timer = useRef<number | undefined>(undefined)
   const endRef = useRef<HTMLDivElement>(null)
+  const scRef = useRef<HTMLDivElement>(null)
 
   const ax = (text: string, card?: CardKind) => {
     const id = ++mid
     setMsgs(m => [...m, { id, who: "ax", text, card, typing: true }])
-    setTimeout(() => setMsgs(m => m.map(x => x.id === id ? { ...x, typing: false } : x)), 520)
+    setTimeout(() => setMsgs(m => m.map(x => x.id === id ? { ...x, typing: false } : x)), 850)
   }
   const morph = (f: () => void) => {
     const d = document as Document & { startViewTransition?: (cb: () => void) => unknown }
@@ -120,7 +127,19 @@ export default function App() {
   }
   const me = (text: string) => setMsgs(m => [...m, { id: ++mid, who: "me", text }])
 
-  useEffect(() => { endRef.current?.scrollIntoView({ block: "end", behavior: "smooth" }) }, [msgs, prog, step])
+  const pinned = useRef(true), raf = useRef(0)
+  const glide = () => {
+    const el = scRef.current; if (!el || !pinned.current || raf.current) return
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) { el.scrollTop = el.scrollHeight; return }
+    let pos = el.scrollTop
+    const tick = () => { const to = el.scrollHeight - el.clientHeight, d = to - pos
+      if (Math.abs(d) < .5) { el.scrollTop = to; raf.current = 0; return }
+      pos += d * .085; el.scrollTop = pos; raf.current = requestAnimationFrame(tick) }
+    raf.current = requestAnimationFrame(tick)
+  }
+  useEffect(() => { pinned.current = true; glide() }, [msgs.length]) // eslint-disable-line
+  useEffect(() => { const el = scRef.current?.lastElementChild; if (!el) return
+    const ro = new ResizeObserver(() => glide()); ro.observe(el); return () => ro.disconnect() }, [logged]) // eslint-disable-line
 
   useEffect(() => { const k = (e: KeyboardEvent) => { if (e.key !== "Escape" || document.querySelector("[data-slot=dialog-content]")) return; if (big) morph(() => setBig(false)); else setSheet(false) }; addEventListener("keydown", k); return () => removeEventListener("keydown", k) }, [big])
   const enter = () => setLogged(true)
@@ -289,15 +308,15 @@ export default function App() {
         <Button variant="ghost" size="icon" aria-label="Minimizar Axel" onClick={() => big ? morph(() => { setSheet(false); setBig(false) }) : setSheet(false)}><Minus /></Button>
       </div>
       {auto && <div className="border-b bg-accent px-4 py-2 text-xs font-semibold text-accent-foreground">Piloto: avanza solo en pasos reversibles.</div>}
-      <div className={cn("flex-1 overflow-y-auto px-4 py-4", big && "[&>*]:mx-auto [&>*]:max-w-3xl")} aria-live="polite">
+      <div ref={scRef} onWheel={() => { const el = scRef.current!; cancelAnimationFrame(raf.current); raf.current = 0; requestAnimationFrame(() => { pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60 }) }} onTouchMove={() => { cancelAnimationFrame(raf.current); raf.current = 0; const el = scRef.current!; pinned.current = el.scrollHeight - el.scrollTop - el.clientHeight < 60 }} className={cn("min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 [scrollbar-gutter:stable]", big && "[&>*]:mx-auto [&>*]:w-full [&>*]:max-w-3xl")} aria-live="polite">
         {!started && msgs.length === 0 && <div className="grid h-full place-items-center text-center"><div className="grid justify-items-center gap-2"><Cube size={44} className="mb-3" /><p className="text-sm font-semibold">¿En qué te ayudo?</p><p className="max-w-[26ch] text-xs text-muted-foreground">Pulsa «Empezar» en la guía, usa un atajo o adjunta un .zip.</p></div></div>}
         <div className="flex flex-col gap-3.5">
           {msgs.map((m, i) => m.who === "me"
             ? <div key={m.id} className="msg-in max-w-[85%] self-end rounded-2xl rounded-br-sm bg-secondary px-3.5 py-2 text-sm">{m.text}</div>
             : <div key={m.id} className="msg-in flex gap-2.5 text-sm"><Cube size={16} mood="still" className="mx-0.5 mt-1" /><div className="min-w-0 flex-1">
-                {m.typing ? <span className="typing" aria-label="Axel está escribiendo"><i /><i /><i /></span> : <div key="body" className="fade-in-soft">
+                <AutoHeight>{m.typing ? <span className="typing" aria-label="Axel está escribiendo"><i /><i /><i /></span> : <div key="body" className="fade-in-soft">
                 {m.text && <p className="mb-1.5">{m.text}</p>}
-                {m.card && <div key={m.card + (m.card === "pilot" || (m.card === curKind && lastIdx(m.card) === i))} className="fade-in-soft">{renderCard(m.card, m.card === "pilot" || (m.card === curKind && lastIdx(m.card) === i))}</div>}</div>}</div></div>)}
+                {m.card && <div key={m.card + (m.card === "pilot" || (m.card === curKind && lastIdx(m.card) === i))} className="fade-in-soft">{renderCard(m.card, m.card === "pilot" || (m.card === curKind && lastIdx(m.card) === i))}</div>}</div>}</AutoHeight></div></div>)}
           <div ref={endRef} />
         </div>
       </div>
@@ -394,9 +413,9 @@ export default function App() {
 
       <section role="dialog" aria-label="Axel" aria-hidden={!sheet} inert={!sheet}
         style={{ viewTransitionName: "axel-panel" }}
-        className={cn("fixed z-30 flex origin-bottom-right flex-col overflow-hidden bg-background transition-[opacity,transform,translate,scale] duration-300 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
+        className={cn("fixed z-30 flex origin-bottom-right flex-col overflow-hidden bg-background transition-[opacity,transform,translate,scale] duration-500 ease-[cubic-bezier(.22,1,.36,1)] motion-reduce:transition-none",
           big ? "inset-0 lg:left-16 lg:border-l" : "bottom-24 right-4 h-[min(640px,calc(100svh-8rem))] w-[min(400px,calc(100vw-2rem))] rounded-2xl border shadow-2xl",
-          sheet ? "scale-100 opacity-100" : "pointer-events-none translate-y-3 scale-[.96] opacity-0 duration-200")}>{chat}</section>
+          sheet ? "scale-100 opacity-100" : "pointer-events-none translate-y-4 scale-[.97] opacity-0 duration-300")}>{chat}</section>
       <div className={cn("fixed bottom-4 right-4 z-30 flex items-center gap-2", big && sheet && "hidden")}>
         {!sheet && !started && <button onClick={focusChat} className="animate-in fade-in slide-in-from-right-3 duration-500 ease-[cubic-bezier(.22,1,.36,1)] rounded-full rounded-br-sm border bg-background px-3 py-1.5 text-xs font-semibold shadow-md">¿Empezamos?</button>}
         <button onClick={() => setSheet(o => !o)} aria-label={sheet ? "Minimizar Axel" : "Abrir Axel"} aria-expanded={sheet}
