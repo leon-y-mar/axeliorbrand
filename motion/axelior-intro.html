@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axelior intro y outro</title>
+<meta name="claude:search" content="Animated logo intro and outro for the Axelior brand. Seven white ovals grow from a single point of light into the butterfly-like mark over a misty teal-to-black gradient, with keywords Núcleo, Explorar, Fluido, Pioneros, Tecnología and Dominio. The outro folds the mark back into its nucleus. Motion design, logo reveal, brand sting.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calmo, preciso, tecnológico; poco texto, mucho aire.
+   IDEA: un núcleo de luz del que brota la marca; el final regresa al núcleo (lo que sigue).
+   PICTURE: el logotipo vivo, a pantalla completa en 4:5, sobre la niebla teal del original.
+   COLOUR and TYPE: niebla #b9c7cc, teal #0e3c46, negro; blanco puro para la marca. Sora 300/600.
+   LAYOUT: escenario 4:5 centrado, controles mínimos debajo. */
+:root{color-scheme:dark;--ink:#f4f8f9;--mute:#8fa6ad;--bg:#030708}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Sora,system-ui,sans-serif;display:grid;place-items:center;gap:16px;padding:16px;min-height:100%}
+.stage{position:relative;height:min(calc(100vh - 110px),1200px);aspect-ratio:4/5;max-width:100%;overflow:hidden;background:#000;border-radius:6px;container-type:size}
+@supports not (height:1cqh){.stage{width:min(100%,600px);height:auto}}
+.stage>*{position:absolute;inset:0}
+.bg{background:linear-gradient(152deg,#c3cfd3 0%,#9fb3b9 18%,#6f939c 36%,#2f5f6a 52%,#0d3c46 64%,#03181d 80%,#000 92%);transform-origin:30% 20%}
+.mist{background:radial-gradient(45% 35% at 22% 58%,rgba(160,195,205,.55),transparent 70%),radial-gradient(40% 30% at 70% 30%,rgba(10,60,70,.5),transparent 70%);mix-blend-mode:soft-light}
+.grain{opacity:.08;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");mix-blend-mode:overlay;pointer-events:none}
+svg{width:100%;height:100%;overflow:visible}
+.kw{display:grid;place-items:end center;padding-bottom:13cqh;pointer-events:none}
+.kw span{grid-area:1/1;font-weight:300;font-size:clamp(18px,5.2cqw,44px);letter-spacing:-.01em;opacity:0;white-space:nowrap}
+.kw small{display:block;text-align:center;font-size:.32em;color:var(--mute);letter-spacing:.02em;margin-top:.3em}
+.brand{display:flex;flex-direction:column;align-items:center;justify-content:end;padding-bottom:11cqh;pointer-events:none}
+.brand b{font-weight:600;font-size:clamp(22px,6.4cqw,56px);letter-spacing:-.03em;line-height:1.05;opacity:0}
+.brand i{font-style:normal;font-weight:300;font-size:clamp(12px,2.6cqw,22px);color:#cfdde1;margin-top:.5em;opacity:0}
+.end{display:grid;place-items:center;text-align:center;pointer-events:none}
+.end p{margin:0;font-weight:300;font-size:clamp(16px,4.2cqw,36px);opacity:0;transform:translateY(14cqh)}
+.ui{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;align-items:center}
+.ui button{font:inherit;font-size:14px;color:var(--ink);background:#0f1d21;border:1px solid #23383e;border-radius:999px;min-height:44px;padding:0 20px;cursor:pointer}
+.ui button[aria-pressed=true]{background:var(--ink);color:#031014;border-color:var(--ink)}
+.ui button:focus-visible{outline:2px solid #9fd3df;outline-offset:2px}
+.ui span{font-size:13px;color:var(--mute);margin-inline-start:6px}
+</style>
+</head>
+<body>
+<div class="stage" id="stage" aria-label="Animación del logotipo de Axelior">
+  <div class="bg" id="bg"></div>
+  <div class="mist" id="mist"></div>
+  <svg viewBox="0 0 960 1200" aria-hidden="true">
+    <defs>
+      <radialGradient id="coreG"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="#e9fbff" stop-opacity=".9"/><stop offset="1" stop-color="#8fd8e8" stop-opacity="0"/></radialGradient>
+      <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    </defs>
+    <g id="halo" filter="url(#soft)" opacity="0"></g>
+    <g id="mark" fill="#fff"></g>
+    <g id="reg" opacity="0" fill="none" stroke="#fff" stroke-width="2">
+      <circle cx="655" cy="557" r="15.5"/>
+      <path d="M650 548.5h4.6c5.2 0 8.4 3.4 8.4 8.5s-3.2 8.5-8.4 8.5H650z"/>
+    </g>
+    <circle id="core" cx="586" cy="723.6" r="70" fill="url(#coreG)" opacity="0"/>
+  </svg>
+  <div class="kw" id="kw"></div>
+  <div class="brand"><b id="name">Axelior</b><i id="tag">Donde empieza lo que sigue</i></div>
+  <div class="end"><p id="endline">Donde empieza lo que sigue</p></div>
+  <div class="grain"></div>
+</div>
+<div class="ui" role="group" aria-label="Reproducción">
+  <button data-play="intro" aria-pressed="false">Intro</button>
+  <button data-play="outro" aria-pressed="false">Outro</button>
+  <button data-play="full" aria-pressed="true">Completo</button>
+  <span id="state">Espacio para pausar</span>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+{
+// Elipses calcadas del original (lienzo 960×1200), de menor a mayor: el orden de crecimiento.
+const E = [
+  {x:586,  y:723.6,rx:33.9,ry:18.8,a:120.3},
+  {x:618.6,y:632.5,rx:41,  ry:23.2,a:103.7},
+  {x:507.3,y:768.5,rx:43.7,ry:30.1,a:138},
+  {x:537.4,y:659,  rx:48.7,ry:38.7,a:103.9},
+  {x:577.1,y:509.6,rx:84,  ry:44.8,a:86.8},
+  {x:387.2,y:703.7,rx:90,  ry:68.1,a:-175.8},
+  {x:397.9,y:478.1,rx:155.4,ry:86,a:54.7},
+];
+const KW = [
+  ["Núcleo","todo empieza en un punto"],["Explorar","ir más allá del borde"],["Fluido","crecer sin fricción"],
+  ["Pioneros","los primeros en llegar"],["Tecnología","herramienta, no fin"],["Dominio","precisión en lo que hacemos"],
+];
+const NS = "http://www.w3.org/2000/svg";
+const mk = (parent) => E.map(e => {
+  const el = document.createElementNS(NS, "ellipse");
+  el.setAttribute("rx", e.rx); el.setAttribute("ry", e.ry);
+  parent.appendChild(el); return el;
+});
+const shapes = mk(document.getElementById("mark"));
+const halos = mk(document.getElementById("halo"));
+halos.forEach(h => h.setAttribute("fill", "#dff6fb"));
+const kwBox = document.getElementById("kw");
+const kws = KW.map(([w, s]) => {
+  const el = document.createElement("span");
+  el.textContent = w;
+  const sm = document.createElement("small"); sm.textContent = s; el.appendChild(sm);
+  kwBox.appendChild(el); return el;
+});
+const $ = (id) => document.getElementById(id);
+const [bg, mist, core, reg, name, tag, endline, halo] = ["bg","mist","core","reg","name","tag","endline","halo"].map($);
+const all = [...shapes, ...halos];
+const N = E[0];
+
+function reset() {
+  gsap.set([...shapes, ...halos], {transformOrigin: "50% 50%"});
+  E.forEach((e, i) => gsap.set([shapes[i], halos[i]], {x: N.x, y: N.y, rotation: e.a, scale: 0}));
+  gsap.set(bg, {opacity: 0, scale: 1.25}); gsap.set(mist, {opacity: 0});
+  gsap.set(core, {opacity: 0, scale: .2, transformOrigin: "50% 50%"});
+  gsap.set([reg, name, tag, halo, ...kws], {opacity: 0});
+  gsap.set(kws, {y: 18}); gsap.set([name, tag], {y: 16});
+  gsap.set(endline, {opacity: 0});
+}
+function showWord(tl, i, at, hold = .9) {
+  tl.to(kws[i], {opacity: 1, y: 0, duration: .5, ease: "power3.out"}, at)
+    .to(kws[i], {opacity: 0, y: -14, duration: .4, ease: "power2.in"}, at + hold);
+}
+
+function intro() {
+  const tl = gsap.timeline();
+  tl.call(reset)
+    .to(core, {opacity: 1, scale: 1, duration: 1, ease: "expo.out"}, .2)
+    .to(core, {scale: .7, duration: .6, yoyo: true, repeat: 1, ease: "sine.inOut"}, 1.1);
+  showWord(tl, 0, .5, 1.3);
+  tl.to(bg, {opacity: 1, scale: 1, duration: 3.6, ease: "power2.out"}, 1.6)
+    .to(mist, {opacity: 1, duration: 3}, 2.2);
+  // Cada elipse nace donde estaba la anterior y fluye a su lugar.
+  E.forEach((e, i) => {
+    const from = E[Math.max(0, i - 1)], at = 2.2 + i * .32;
+    tl.fromTo([shapes[i], halos[i]], {x: from.x, y: from.y, scale: 0},
+      {x: e.x, y: e.y, scale: 1, duration: 1.1, ease: "back.out(1.6)"}, at);
+  });
+  tl.to(core, {opacity: 0, scale: 1.8, duration: 1.2, ease: "power2.out"}, 2.6)
+    .to(halo, {opacity: .45, duration: .8}, 2.8)
+    .to(halo, {opacity: .18, duration: 1.4, ease: "sine.inOut"}, 3.8);
+  showWord(tl, 1, 2.4, .85);
+  showWord(tl, 2, 3.5, .85);
+  tl.to(reg, {opacity: 1, duration: .6}, 4.7)
+    .to(name, {opacity: 1, y: 0, duration: .8, ease: "power3.out"}, 4.9)
+    .to(tag, {opacity: 1, y: 0, duration: .8, ease: "power3.out"}, 5.15)
+    .to({}, {duration: 1.6});
+  return tl;
+}
+
+function outro() {
+  const tl = gsap.timeline();
+  tl.to([name, tag, reg], {opacity: 0, y: -10, duration: .5, ease: "power2.in"}, 0);
+  showWord(tl, 3, .4, .7);
+  showWord(tl, 4, 1.5, .7);
+  showWord(tl, 5, 2.6, .7);
+  // Se pliega al revés: de mayor a menor, cada una hacia la que le sigue, hasta el núcleo.
+  for (let i = E.length - 1; i >= 0; i--) {
+    const to = E[Math.max(0, i - 1)], at = .7 + (E.length - 1 - i) * .3;
+    tl.to([shapes[i], halos[i]], {x: to.x, y: to.y, scale: 0, duration: .8, ease: "power3.in"}, at);
+  }
+  tl.fromTo(core, {opacity: 0, scale: .3}, {opacity: 1, scale: 1.1, duration: .5, ease: "power2.out"}, 2.9)
+    .to(halo, {opacity: 0, duration: .6}, 2.4)
+    .to(core, {scale: .12, duration: 1.1, ease: "expo.in"}, 3.2)
+    .to([bg, mist], {opacity: 0, duration: 1.6, ease: "power2.inOut"}, 2.8)
+    .to(endline, {opacity: 1, duration: .9, ease: "power2.out"}, 3.9)
+    .to(core, {opacity: 0, duration: .8}, 4.4)
+    .to(endline, {opacity: 0, duration: .9}, 5.8)
+    .to({}, {duration: .4});
+  return tl;
+}
+
+let tl, mode = "full";
+function play(m) {
+  mode = m;
+  document.querySelectorAll("[data-play]").forEach(b => b.setAttribute("aria-pressed", b.dataset.play === m));
+  tl && tl.kill();
+  if (m === "intro") { tl = intro(); tl.eventCallback("onComplete", () => play("intro")); }
+  else if (m === "outro") { intro().progress(1).kill(); tl = outro(); tl.eventCallback("onComplete", () => play("outro")); }
+  else { tl = gsap.timeline({onComplete: () => play("full")}); tl.add(intro()).add(outro(), "+=0.4"); }
+  $("state").textContent = "Espacio para pausar";
+}
+document.querySelectorAll("[data-play]").forEach(b => b.addEventListener("click", () => play(b.dataset.play)));
+addEventListener("keydown", e => {
+  if (e.code !== "Space" || !tl) return;
+  e.preventDefault(); tl.paused(!tl.paused());
+  $("state").textContent = tl.paused() ? "En pausa" : "Espacio para pausar";
+});
+
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  reset(); intro().progress(1).pause();
+  $("state").textContent = "Movimiento reducido: marca estática";
+} else play("full");
+}
+</script>
+</body>
+</html>
