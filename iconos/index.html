@@ -73,8 +73,15 @@ const ICONS=[
   return{d:P,n:[[0,1,.55*(1-sm(cl(a,.7,1)))],[2,3,.55*(1-sm(cl(a,.7,1)))],[0,3,.55*(1-sm(cl(b,.7,1)))],[1,2,.55*(1-sm(cl(b,.7,1)))]]}}},
  {id:'producto',n:'Producto',d:'La pieza crece y emite: lanzamiento.',dur:2.4,f:t=>{const p=spring(t*2.4,.45,.45),R=[];
   for(let k=0;k<2;k++){const u=(t+k*.5)%1;R.push(ring(50,50,14+u*32,3*(1-u),(1-u)*.8))}return{d:[D(50,50,14*Math.min(1.15,p))],rings:R}}},
- {id:'ingenieria',n:'Ingeniería',d:'Los pares giran como engranaje, a pasos.',dur:2.4,f:t=>{const st=Math.floor(t*4),m=spring((t*4%1)*2.4,.35,.55);
-  return fromS({d:pairs({r:26,ov:0,rot:45+45*(st+m)}),n:[],h:[]},.3,-10,-10)}},
+ {id:'ingenieria',n:'Ingeniería',d:'Los pares giran como engranaje: aceleran, se estiran y vuelven a frenar.',dur:3,f:t=>{
+  const th=u=>{u=((u%1)+1)%1;return 90*(u-.85*Math.sin(4*Math.PI*u)/(4*Math.PI))},spd=u=>(1-.85*Math.cos(4*Math.PI*u))/1.85;
+  const sp=spd(t),Rc=28.6+3*sp,r=7.8*(1-.08*sp),sep=2*r*(1+.14*sp);
+  const pairAt=(u,k,j,o={})=>{const a=(45+th(u)+90*k)*Math.PI/180,cx=50+Math.cos(a)*Rc,cy=50+Math.sin(a)*Rc,ph=a+Math.PI/2-2*th(u)*Math.PI/180,
+    dx=Math.cos(ph)*sep*(j?1:-1)*.5,dy=Math.sin(ph)*sep*(j?1:-1)*.5;return D(cx+dx,cy+dy,o.r||r,o)};
+  const d=[],n=[];
+  for(let q=4;q>=1;q--){const u=t-q*.018;for(let k=0;k<4;k++)for(let j=0;j<2;j++)d.push(pairAt(u,k,j,{r:r*(1-q*.12),tone:(.5-q*.09)*(.3+.7*sp)}))}
+  const b=d.length;for(let k=0;k<4;k++){d.push(pairAt(t,k,0),pairAt(t,k,1));n.push([b+2*k,b+2*k+1,.25+.4*sp])}
+  return{d,n,rings:[ring(50,50,Rc,.6,.18+.2*sp)]}}},
  {id:'devsecops',n:'DevSecOps',d:'El ciclo infinito: dos células recorren el ∞.',dur:3,f:t=>{const s=t*TAU,[x1,y1]=lem(s,30),[x2,y2]=lem(s+Math.PI,30);
   const tr=[];for(let k=1;k<=6;k++){const[x,y]=lem(s-k*.22,30);tr.push(D(x,y,4.2-k*.45,{tone:.55-k*.06}))}
   return{d:[...tr,D(x1,y1,9),D(x2,y2,9)],n:[[6,7,.5]]}}},
