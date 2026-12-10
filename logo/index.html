@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Axelior · isotipo</title>
-<meta name="claude:search" content="Exploración del isotipo de Axelior: cuatro pares de círculos sobre un anillo. Tiene pestañas de motion (nueve animaciones en bucle), exploración estática por familias y un playground con sliders para ajustar la geometría. Fondo azul petróleo con círculos blancos, al estilo de un brand book o un design playground.">
+<meta name="claude:search" content="Exploración del isotipo de Axelior: cuatro pares de círculos sobre un anillo. Tiene pestañas del motion lab de Mitosis, motion v1 (nueve animaciones), exploración estática por familias y un playground con sliders para ajustar la geometría. Fondo azul petróleo con círculos blancos, al estilo de un brand book o un design playground.">
 <style>
 /* VOICE: brand lab, sobrio · IDEA: hoja de exploración de un estudio · PICTURE: el isotipo animado · COLOUR+TYPE: azul petróleo + blanco, Inter · LAYOUT: barra de pestañas + lienzo completo */
 :root{color-scheme:dark}*{box-sizing:border-box}
@@ -11,11 +11,11 @@ nav a{color:#9fb0bf;text-decoration:none;padding:10px 14px;border-radius:8px;min
 nav a[aria-current]{background:#3E5A72;color:#fff}nav a:focus-visible{outline:2px solid #fff}
 iframe{flex:1;border:0;width:100%;background:#0F1A24}
 </style></head><body>
-<nav><strong>Axelior · isotipo</strong><a href="#motion">Motion</a><a href="#exploracion">Exploración</a><a href="#playground">Playground</a></nav>
+<nav><strong>Axelior · isotipo</strong><a href="#mitosis">Mitosis</a><a href="#exploracion">Exploración</a><a href="#playground">Playground</a><a href="#motion">Motion v1</a></nav>
 <iframe id="f" title="Contenido" allow="clipboard-write"></iframe>
 <script>{
-const V=['motion','exploracion','playground'];
-const go=()=>{const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'motion';
+const V=['mitosis','exploracion','playground','motion'];
+const go=()=>{const v=V.includes(location.hash.slice(1))?location.hash.slice(1):'mitosis';
  document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',a.hash==='#'+v));
  if(!f.src.endsWith(v+'.html'))f.src=v+'.html'};
 addEventListener('hashchange',go);go();
