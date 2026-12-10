@@ -1,0 +1,99 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Axelior · motion</title>
+<style>
+:root{--bg:#0F1A24;--card:#3E5A72;--mute:#9fb0bf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#dfe7ee;font:14px/1.45 ui-sans-serif,system-ui}
+header{padding:48px 48px 8px}h1{margin:0;font-size:28px;letter-spacing:-.02em}header p{color:var(--mute);max-width:70ch}
+.bar{display:flex;gap:16px;align-items:center;padding:0 48px 24px;color:var(--mute)}
+button{background:#fff;color:var(--bg);border:0;border-radius:6px;padding:8px 12px;font-weight:600;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:0 48px 64px}
+.card svg{display:block;width:100%;height:auto;background:var(--card);border-radius:12px;cursor:pointer}
+.card b{display:block;margin-top:10px}.card span{color:var(--mute);font-size:13px}.tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#7fa3c2}
+</style></head><body>
+<header><h1>Axelior · motion</h1>
+<p>Animaciones construidas con la misma geometría que el isotipo: los pares van sobre el arco y se unen con puentes metaball. Todo es SVG vectorial y se calcula en cada frame. Haz clic en una tarjeta para pausarla; "SVG" descarga el frame actual.</p></header>
+<div class="bar"><label>Velocidad <input type="range" id="spd" min=".25" max="2" step=".05" value="1"></label><span id="sv">1×</span>
+<label><input type="checkbox" id="dk"> Positivo (fondo claro)</label></div>
+<div class="grid" id="g"></div>
+<script src="mark.js"></script>
+<script>
+const FIN=pairs({r:32});                       // logo final (G diagonal)
+const ANG=[0,1,2,3].map(p=>(45+p*90-90)*Math.PI/180);
+const S=[];const scene=(id,tag,name,desc,dur,fn)=>S.push({id,tag,name,desc,dur,fn});
+
+// 1 · Génesis: un punto se vuelve 2, 4, 8
+scene('genesis','Un punto → muchos','Génesis','La pieza nace y se divide: 1 → 2 → 4 dominios → 4 pares.',7,T=>{
+ const g=easeOut(cl(T,0,.1)),a=ease(cl(T,.12,.3)),b=ease(cl(T,.34,.52)),c=ease(cl(T,.56,.74)),z=ease(cl(T,.9,1));
+ const ds=FIN.map((f,i)=>{const p=f.pair,sx=Math.sign(Math.cos(ANG[p]));
+  const s0={x:C,y:C,r:56*g},s1={x:C+sx*38,y:C,r:42},s2={x:C+80*Math.cos(ANG[p]),y:C+80*Math.sin(ANG[p]),r:40};
+  let d=mixD(s0,s1,a);d=mixD(d,s2,b);d=mixD(d,f,c);return mixD(d,{x:C,y:C,r:0},z)});
+ let br='';
+ if(a>0&&a<1)br+=meta(ds[0],ds[6],.6);           // derecha ↔ izquierda
+ if(b>0&&b<1){br+=meta(ds[0],ds[2],.6)+meta(ds[4],ds[6],.6)}
+ if(c>0&&c<1)br+=within(ds,.6);
+ return dots(ds)+br});
+
+// 2 · Loading por pasos
+scene('loading','Loading','Paso a paso','Gira 90° por pulso. Durante el giro cada par se funde y al detenerse se vuelve a separar.',2.8,T=>{
+ const st=Math.floor(T*4),m=ease(cl((T*4)%1,0,.7)),ov=.55*bump(m);
+ const ds=pairs({r:32,ov,rot:45+90*(st+m)}),v=.6*bump(m);return dots(ds)+(v>.03?within(ds,v):'')});
+
+// 3 · Spinner de persecución
+scene('chase','Loading','Persecución','Los 8 puntos se encienden en secuencia. Es un loader clásico, hecho con el ritmo de los pares.',1.6,T=>{
+ return FIN.map((f,i)=>{const s=((T-i/8)%1+1)%1,e=Math.pow(1-s,2);return circ({...f,r:32*(.72+.28*e)},`opacity="${(.3+.7*e).toFixed(3)}"`)}).join('')});
+
+// 4 · Señal conectada
+scene('signal','Conectado','Señal','Un pulso recorre los 4 dominios y los conecta uno tras otro: el Axel concertando.',3.2,T=>{
+ const ds=FIN.map(f=>{const p=f.pair,h=bump((T*4-p+.0+4)%4/1.2);return{...f,r:32+4*h}});
+ let br='';for(let L=0;L<4;L++){const s=bump(((T*4-L-.6)%4+4)%4/1.1);if(s>.03)br+=meta(ds[L*2+1],ds[((L+1)%4)*2],.08+.5*s,2.4,3)}
+ return dots(ds)+br});
+
+// 5 · Respiración: abre y cierra el círculo
+scene('breath','El círculo','Respiración','Pasa por F → H → F. Al cerrar, los dominios se funden en un solo anillo sólido.',4,T=>{
+ const k=.5-.5*Math.cos(TAU*T),r=28+9*k,ds=pairs({r,ov:0,rot:45+20*Math.sin(TAU*T)});
+ const v=cl(k,.55,1);return dots(ds)+(v>0?between(ds,.1+.5*v,3):'')});
+
+// 6 · Abstracto: deriva y ensamble
+const seeds=FIN.map((_,i)=>[1.3+i*.37,2.1+i*.29,i*1.7,i*2.3,60+i*9]);
+scene('abstract','Abstracto','Deriva','8 partículas flotan libres, se atraen y forman el sistema; después se sueltan otra vez.',7,T=>{
+ const k=ease(cl(T,.25,.45))*(1-ease(cl(T,.82,1))),t=T*TAU;
+ const ds=FIN.map((f,i)=>{const[a,b,c,d,R]=seeds[i];const w={x:C+R*Math.cos(a*t+c)+30*Math.sin(b*t),y:C+R*Math.sin(b*t+d)+30*Math.cos(a*t),r:18+10*Math.sin(t*a+c)**2};return mixD(w,f,k)});
+ let br='';const v=.5*(1-k);if(v>.02)for(let i=0;i<8;i++)for(let j=i+1;j<8;j++)br+=meta(ds[i],ds[j],v,2.4,1.6);
+ return dots(ds)+br+(k>.6?within(ds,0):'')});
+
+// 7 · Núcleo emisor
+scene('core','Conectado','Núcleo','El núcleo (Axelior / Axel) emite energía hacia cada dominio y el par la absorbe.',3,T=>{
+ const core={x:C,y:C,r:22+2*bump(cl(T,0,.15))};const u=easeOut(cl(T,.05,.65)),hit=bump(cl(T,.55,.9));
+ const ds=FIN.map(f=>({...f,r:32+3*hit}));let body=dots(ds)+circ(core);
+ ANG.forEach((a,p)=>{const R=lerp(0,96,u),e={x:C+R*Math.cos(a),y:C+R*Math.sin(a),r:lerp(12,0,cl(u,.75,1))};
+  if(e.r>0){body+=circ(e)+(u<.4?meta(core,e,.55,2.4,2):'')+(u>.6?meta(e,ds[p*2],.5,2.4,1.4)+meta(e,ds[p*2+1],.5,2.4,1.4):'')}});
+ return body});
+
+// 8 · Eco: expansión escalable
+scene('echo','Expansión','Eco','El sistema se replica hacia afuera, como ondas. Habla de escalar sin perder la forma.',3,T=>{
+ let body='';for(let g=0;g<2;g++){const u=(T+g/2)%1;const ds=pairs({R:100+120*u,r:32*(1-.4*u)});body+=`<g opacity="${(.35*(1-u)**1.5).toFixed(3)}">${dots(ds)}</g>`}
+ return body+dots(FIN)});
+
+// 9 · 4 dominios: ensamble con nombres
+const DOM=['Arquitectura','Producto','Ingeniería','DevSecOps'];
+scene('domains','Narrativa','4 dominios','Cada dominio entra por su lado, se conectan entre sí y queda el sistema.',6,T=>{
+ let body='';const all=FIN.map(f=>{const p=f.pair,t=ease(cl(T,.04+p*.1,.24+p*.1)),o=Math.min(1,1-ease(cl(T,.9,1)));
+  const out={...f,x:f.x+150*Math.cos(ANG[p])*(1-t),y:f.y+150*Math.sin(ANG[p])*(1-t),r:f.r*t*o};return out});
+ const link=bump(cl(T,.6,.82));if(link>.02)body+=between(all,.08+.45*link,3);
+ body+=dots(all);
+ DOM.forEach((n,p)=>{const t=cl(T,.12+p*.1,.24+p*.1)*(1-cl(T,.5,.6));if(t>0){const a=ANG[p],x=C+160*Math.cos(a),y=C+160*Math.sin(a)+4;
+  body+=`<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" font-size="15" font-family="system-ui" text-anchor="middle" opacity="${t.toFixed(2)}">${n}</text>`}});
+ return body});
+
+// render
+const g=document.getElementById('g');
+S.forEach(s=>{g.insertAdjacentHTML('beforeend',`<div class="card"><svg id="sv-${s.id}" viewBox="0 0 400 400"></svg><span class="tag">${s.tag}</span><b>${s.name} <button data-id="${s.id}" style="float:right;padding:3px 8px;font-size:11px">SVG</button></b><span>${s.desc}</span></div>`);s.el=document.getElementById('sv-'+s.id);s.t=0;s.paused=false;s.el.onclick=()=>s.paused=!s.paused});
+g.onclick=e=>{const id=e.target.dataset?.id;if(!id)return;const s=S.find(x=>x.id===id);
+ const blob=new Blob([svg(s.fn(s.t))],{type:'image/svg+xml'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`axelior-${id}-${s.t.toFixed(2)}.svg`;a.click()};
+let speed=1;spd.oninput=()=>{speed=+spd.value;sv.textContent=speed+'×'};
+dk.onchange=()=>{document.documentElement.style.setProperty('--card',dk.checked?'#E8EEF3':'#3E5A72');document.querySelectorAll('.card svg').forEach(e=>e.style.color='')};
+const ink=()=>dk.checked?'#0F1A24':'#fff';
+let last=performance.now();window.SCENES=S;
+function loop(now){const dt=(now-last)/1000*speed;last=now;
+ S.forEach(s=>{if(!s.paused)s.t=(s.t+dt/s.dur)%1;s.el.innerHTML=`<g fill="${ink()}">${s.fn(s.t)}</g>`});requestAnimationFrame(loop)}
+requestAnimationFrame(loop);
+</script></body></html>
