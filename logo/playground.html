@@ -1,0 +1,28 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Isotipo · playground</title>
+<style>
+body{margin:0;font:13px/1.4 ui-sans-serif,system-ui;background:#0F1A24;color:#cfd8e0;display:grid;grid-template-columns:280px 1fr;height:100vh}
+aside{padding:24px;border-right:1px solid #22313f;display:flex;flex-direction:column;gap:14px}
+label{display:flex;justify-content:space-between}input[type=range]{width:100%}
+main{display:grid;place-items:center;background:radial-gradient(#4a6a85,#2b4257)}
+button{padding:10px;border:0;border-radius:6px;background:#fff;color:#0F1A24;font-weight:600;cursor:pointer}
+</style></head><body>
+<aside>
+<h3 style="margin:0">Isotipo · N pares</h3>
+<div id="ctl"></div>
+<button id="dl">Descargar SVG</button>
+</aside>
+<main><svg id="s" viewBox="0 0 400 400" width="420" height="420"></svg></main>
+<script>
+const P={n:[4,2,12,1],R:[120,40,180,1],r:[17,4,50,.5],overlap:[.03,-.6,.6,.01],rot:[0,0,180,1]};
+const v={};const ctl=document.getElementById('ctl');
+for(const[k,[d,a,b,st]]of Object.entries(P)){v[k]=d;
+ ctl.insertAdjacentHTML('beforeend',`<div><label>${k}<span id="o${k}">${d}</span></label><input type=range min=${a} max=${b} step=${st} value=${d} id="i${k}"></div>`);}
+function draw(){let o='';const sep=2*v.r*(1-v.overlap),h=sep/2;
+ for(let i=0;i<v.n;i++){const a=(v.rot+i*360/v.n-90)*Math.PI/180,px=200+v.R*Math.cos(a),py=200+v.R*Math.sin(a),tx=-Math.sin(a),ty=Math.cos(a);
+  for(const s of[-1,1])o+=`<circle cx="${(px+s*h*tx).toFixed(2)}" cy="${(py+s*h*ty).toFixed(2)}" r="${v.r}"/>`;}
+ s.innerHTML=`<g fill="#fff">${o}</g>`;}
+ctl.oninput=e=>{const k=e.target.id.slice(1);v[k]=+e.target.value;document.getElementById('o'+k).textContent=v[k];draw()};
+dl.onclick=()=>{const b=new Blob([s.outerHTML.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')],{type:'image/svg+xml'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`isotipo-${v.n}pares.svg`;a.click()};
+draw();
+</script></body></html>
