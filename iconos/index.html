@@ -211,5 +211,5 @@ function drawAll(){const show=cur!=null?[]:vis;cvs.forEach((cv,i)=>{if(still||vi
  if(cur!=null){const ic=ICONS[cur];paint(big,bits(ic,still?KEY:(T/ic.dur)%1),st.G)}}
 function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;T+=dt;acc+=dt;if(acc>=1/25){acc=0;drawAll()}requestAnimationFrame(loop)}
 ICONS.forEach((ic,i)=>paint(cvs[i],bits(ic,KEY),st.G));if(!still)requestAnimationFrame(loop);
-window.__I={ICONS,bits,gif,svgOf,st,paint};
+window.__I={ICONS,bits,gif,svgOf,st,paint,shade,dither,D};
 }</script></body></html>
