@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Axelior Mitosis · Color</title>
-<meta name="claude:search" content="Galería en color del sistema Axelior Mitosis: el isotipo de cuatro pares de puntos y sus aplicaciones animadas dentro de campos de círculos translúcidos con degradados radiales, en espacios magenta, azul, ámbar y verde con textura de grano. Parecido a un case study de identidad con fondos de tipo halftone.">
+<meta name="claude:search" content="Galería en color del sistema Axelior Mitosis: el isotipo de cuatro pares de puntos y sus aplicaciones animadas dentro de campos de círculos translúcidos con degradados radiales, con un solo color de marca (azul gris por defecto; magenta, ámbar o verde como alternativas) con textura de grano. Parecido a un case study de identidad con fondos de tipo halftone.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -33,9 +33,9 @@ const PAL={
  azul:['#F0F3F6','#C6D5E2','#86A2BB','#3E5A72','#22364A','#0D151E'],
  ambar:['#F8F3EA','#FFDCA6','#FF9F55','#E5492A','#9C1F1F','#33100F'],
  verde:['#EEF6F1','#BFE9D1','#5FC99C','#1C9770','#0D5A4B','#07211D']};
-const NAMES={mixto:'Mixto',magenta:'Magenta',azul:'Azul',ambar:'Ámbar',verde:'Verde'};
+const NAMES={azul:'Azul gris',magenta:'Magenta',ambar:'Ámbar',verde:'Verde'};
 const RGB={};for(const k in PAL)RGB[k]=PAL[k].map(h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)));
-let OVR=null;const pk=p=>OVR||p;
+let OVR='azul';try{const s=localStorage.getItem('axc');if(s&&PAL[s])OVR=s}catch(e){}const pk=()=>OVR;   // un solo color de marca
 const rampA=(p,v)=>{const s=RGB[pk(p)];v=Math.min(1,Math.max(0,v));const f=v*(s.length-1),i=Math.min(s.length-2,Math.floor(f)),u=f-i;return s[i].map((c,j)=>c+(s[i+1][j]-c)*u)};
 const css=a=>`rgb(${a.map(Math.round).join(',')})`;
 const ramp=(p,v)=>css(rampA(p,v));
@@ -122,12 +122,12 @@ const T=[
    P_.push([{x:x-Math.cos(an)*r,y:y-Math.sin(an)*r,r},{x:x+Math.cos(an)*r,y:y+Math.sin(an)*r,r}])}
   const col=ramp(p,.3);for(let i=0;i<9;i++)for(let j=i+1;j<9;j++)for(const a of P_[i])for(const b of P_[j]){const pp=pathOf(meta(a,b,.45,2.4,1.5));if(pp){c.fillStyle=col;c.fill(pp)}}
   P_.flat().forEach(d=>glass(c,d.x,d.y,d.r,col))}},
- {cap:'Mosaico',cls:'c2',w:800,h:400,p:null,dur:9,fn:(c,t)=>{for(let r=0;r<2;r++)for(let q=0;q<4;q++){const i=r*4+q,pp=DP[(i+r)%4],tt=mod(t-i*.45,9),x=q*200,y=r*200;
-  c.save();c.beginPath();c.rect(x,y,200,200);c.clip();c.translate(x,y);field(c,200,200,v=>ramp(pp,v),100,100,60+120*expand(tt),30);mark(c,genesis(tt),100,100,160);c.restore()}}},
+ {cap:'Mosaico',cls:'c2',w:800,h:400,p:null,dur:9,fn:(c,t)=>{for(let r=0;r<2;r++)for(let q=0;q<4;q++){const i=r*4+q,pp='',tt=mod(t-i*.45,9),x=q*200,y=r*200,b0=[.0,.25,.5,.1][(i+r)%4];
+  c.save();c.beginPath();c.rect(x,y,200,200);c.clip();c.translate(x,y);field(c,200,200,v=>ramp(pp,b0+v*(1-b0)),100,100,60+120*expand(tt),30);mark(c,genesis(tt),100,100,160);c.restore()}}},
  {cap:'Íconos de app',cls:'c2',w:800,h:300,p:null,dur:6,fn:(c,t)=>{c.fillStyle='#E8E4E7';c.fillRect(0,0,800,300);const S=sc('idle').fn(t,{});
-  DP.forEach((pp,i)=>{const x=130+i*180;c.save();rr(c,x-72,78,144,144,34);c.clip();c.translate(x-72,78);field(c,144,144,v=>ramp(pp,.3+v*.7),72,72,110,24);c.restore();mark(c,S,x,150,118)})}},
+  [.62,.38,.14,0].forEach((b0,i)=>{const x=130+i*180;c.save();rr(c,x-72,78,144,144,34);c.clip();c.translate(x-72,78);field(c,144,144,v=>ramp('',b0+v*(1-b0)*(i===3?.35:1)),72,72,110,24);c.restore();mark(c,S,x,150,118,i===3?{col:ramp('',.95),sa:.5}:{})})}},
  {cap:'Avatares',w:400,h:400,p:null,dur:8,fn:(c,t)=>{c.fillStyle='#F4F1F3';c.fillRect(0,0,400,400);
-  DOM.forEach((n,i)=>{const cx=i%2?290:110,cy=i<2?95:235,pp=DP[i],S=sc('idle').fn(t+i,{});c.save();c.beginPath();c.arc(cx,cy,54,0,TAU);c.clip();c.translate(cx-54,cy-54);field(c,108,108,v=>ramp(pp,.3+v*.7),54,54,80,20);c.restore();
+  DOM.forEach((n,i)=>{const cx=i%2?290:110,cy=i<2?95:235,pp=DP[i],S=sc('idle').fn(t+i,{});c.save();c.beginPath();c.arc(cx,cy,54,0,TAU);c.clip();c.translate(cx-54,cy-54);field(c,108,108,v=>ramp(pp,.3+v*.7),54+Math.cos(ANG[i])*26,54+Math.sin(ANG[i])*26,80,20);c.restore();
    mark(c,{d:S.d.filter(d=>d.pair!==i),n:[],h:[]},cx,cy,96,{alpha:.4});mark(c,{d:S.d.filter(d=>d.pair===i),n:[],h:[]},cx,cy,96);text(c,n,cx,cy+76,12,ramp(pp,.9),{a:'center'})});
   const k=.5-.5*Math.cos(TAU*t/4);glass(c,200,345,34,'#2a1a26');drawCell(c,cellD(200,345,Math.min(1,k*1.2),0,10),'#fff');if(k>.85){c.fillStyle='#2a1a26';c.beginPath();c.arc(210,345,5*sm(cl(k,.85,1)),0,TAU);c.fill()}}},
  {cap:'Portada de presentación',cls:'c2',w:800,h:450,p:'magenta',dur:10,fn:(c,t,p)=>{field(c,800,450,v=>ramp(p,v),620,225,360+30*Math.sin(TAU*t/10),56);
@@ -143,9 +143,10 @@ const T=[
 ];
 
 // ---------- espacio de color ----------
-sp.innerHTML=Object.keys(NAMES).map(k=>`<button data-k="${k}" aria-pressed="${k==='mixto'}"><i style="background:${k==='mixto'?'conic-gradient(#E2276F,#3E5A72,#1C9770,#E5492A,#E2276F)':`radial-gradient(${PAL[k][4]},${PAL[k][2]} 60%,${PAL[k][1]})`}"></i>${NAMES[k]}</button>`).join('');
-sp.onclick=e=>{const b=e.target.closest('button');if(!b)return;OVR=b.dataset.k==='mixto'?null:b.dataset.k;sp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));T.forEach(draw)};
+sp.innerHTML='<span style="font-size:13px;color:#7d6f78;align-self:center;margin-right:4px">Color de marca</span>'+Object.keys(NAMES).map(k=>`<button data-k="${k}" aria-pressed="${k===OVR}"><i style="background:radial-gradient(${PAL[k][4]},${PAL[k][2]} 60%,${PAL[k][1]})"></i>${NAMES[k]}</button>`).join('');
+sp.onclick=e=>{const b=e.target.closest('button');if(!b)return;OVR=b.dataset.k;try{localStorage.setItem('axc',OVR)}catch(e){}document.body.style.background=ramp('',.03);sp.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));T.forEach(draw)};
 
+document.body.style.background=ramp('',.03);
 // ---------- render ----------
 const g=document.getElementById('g');
 g.innerHTML=T.map((s,i)=>`<figure class="${s.cls||''}"><canvas id="t${i}" width="${s.w}" height="${s.h}" role="img" aria-label="${s.cap}"></canvas><figcaption>${s.cap}</figcaption></figure>`).join('');
