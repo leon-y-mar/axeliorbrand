@@ -1,0 +1,81 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><title>Axelior · exploración del isotipo</title>
+<style>
+:root{--bg:#0F1A24;--card:#3E5A72;--ink:#fff;--mute:#9fb0bf}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#dfe7ee;font:14px/1.45 ui-sans-serif,system-ui}
+header{display:grid;grid-template-columns:320px 1fr;gap:40px;align-items:center;padding:48px 48px 24px}
+header p{color:var(--mute);max-width:60ch;margin:.4em 0}
+h1{margin:0;font-size:28px;letter-spacing:-.02em}h2{margin:40px 48px 12px;font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mute)}
+.anim{background:var(--card);border-radius:12px;aspect-ratio:1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:0 48px}
+.card svg{display:block;width:100%;height:auto;background:var(--card);border-radius:10px}
+.card b{display:block;margin-top:10px}.card span{color:var(--mute);font-size:13px}
+.story{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;padding:0 48px 64px}
+</style></head><body>
+<header><svg class="anim" id="anim" viewBox="0 0 400 400"></svg>
+<div><h1>Axelior · exploración del isotipo</h1>
+<p>Concepto: una pieza que empieza a expandirse y forma sistemas conectados, sólidos y escalables. Los 4 pares son los 4 dominios que los Axels ponen de acuerdo: Arquitectura, Producto, Ingeniería y DevSecOps.</p>
+<p>Base: los pares van sobre el arco, con F/G/H = radio del punto 28/32/36 sobre un anillo de 100. Versiones animadas → <a href="motion.html" style="color:#fff">motion.html</a>.</p></div></header>
+<div id="out"></div>
+<script>// Axelior mark · geometría compartida (exploración estática + motion)
+const C=200,TAU=Math.PI*2;
+const P=(x,y)=>({x,y}),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),ang=(a,b)=>Math.atan2(a.y-b.y,a.x-b.x),vec=(c,a,r)=>P(c.x+r*Math.cos(a),c.y+r*Math.sin(a));
+const lerp=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,easeOut=t=>1-Math.pow(1-t,3),bump=t=>Math.sin(Math.PI*Math.min(1,Math.max(0,t)));
+// Puente metaball entre dos círculos (algoritmo de Varun Vachhar, "Metaballs", 2016)
+function meta(a,b,v=.5,hs=2.4,reach=2.5){const r1=a.r,r2=b.r,d=dist(a,b);
+ if(r1<=0||r2<=0||d>r1+r2*reach||d<=Math.abs(r1-r2))return'';let u1=0,u2=0;
+ if(d<r1+r2){u1=Math.acos((r1*r1+d*d-r2*r2)/(2*r1*d));u2=Math.acos((r2*r2+d*d-r1*r1)/(2*r2*d));}
+ const ab=ang(b,a),ms=Math.acos((r1-r2)/d);
+ const a1=ab+u1+(ms-u1)*v,a2=ab-u1-(ms-u1)*v,a3=ab+Math.PI-u2-(Math.PI-u2-ms)*v,a4=ab-Math.PI+u2+(Math.PI-u2-ms)*v;
+ const p1=vec(a,a1,r1),p2=vec(a,a2,r1),p3=vec(b,a3,r2),p4=vec(b,a4,r2);
+ const d2=Math.min(v*hs,dist(p1,p3)/(r1+r2))*Math.min(1,d*2/(r1+r2)),h1=vec(p1,a1-Math.PI/2,r1*d2),h2=vec(p2,a2+Math.PI/2,r1*d2),h3=vec(p3,a3+Math.PI/2,r2*d2),h4=vec(p4,a4-Math.PI/2,r2*d2);
+ const f=p=>`${p.x.toFixed(2)},${p.y.toFixed(2)}`;
+ return `<path d="M${f(p1)}C${f(h1)} ${f(h3)} ${f(p3)}A${r2} ${r2} 0 ${d>r1?1:0} 0 ${f(p4)}C${f(h4)} ${f(h2)} ${f(p2)}Z"/>`;}
+// 4 pares sobre el arco. dR: desfase radial (órbita), k: asimetría de tamaño
+function pairs({n=4,R=100,r=32,ov=0,rot=45,dR=0,k=1}={}){const out=[];const sep=2*r*(1-ov),d=2*Math.asin(Math.min(1,sep/2/R));
+ for(let i=0;i<n;i++){const b=(rot+i*360/n-90)*Math.PI/180;
+  [-.5,.5].forEach((s,j)=>{const rr=R+(j?dR:-dR),a=b+s*d;out.push({x:C+rr*Math.cos(a),y:C+rr*Math.sin(a),r:j?r*(2-k):r*k,pair:i,j});});}
+ return out;}
+const circ=(d,extra='')=>d.r>0?`<circle cx="${d.x.toFixed(2)}" cy="${d.y.toFixed(2)}" r="${d.r.toFixed(2)}" ${extra}/>`:'';
+const svg=body=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="400" height="400"><g fill="#fff">${body}</g></svg>`;
+const dots=ds=>ds.map(d=>circ(d)).join('');
+const within=(ds,v)=>ds.filter(d=>!d.j).map(d=>meta(d,ds.find(e=>e.pair===d.pair&&e.j),v)).join('');
+const between=(ds,v,reach)=>{const n=ds.length/2;return ds.filter(d=>d.j).map(d=>meta(d,ds.find(e=>e.pair===(d.pair+1)%n&&!e.j),v,2.4,reach)).join('')};
+const mixD=(a,b,t)=>({...a,...b,x:lerp(a.x,b.x,t),y:lerp(a.y,b.y,t),r:lerp(a.r,b.r,t)});
+</script>
+<script>
+const SZ={F:28,G:32,H:36};
+const fam=[
+ ['01 · Base afinada','Pares que se tocan (sin solape). Es el punto de partida.',
+  Object.entries(SZ).map(([k,r])=>[k,`Base ${k}`,dots(pairs({r,ov:0}))])],
+ ['02 · Mitosis: la pieza que se expande','Cada par está a medio dividirse. El cuello metaball dice "crecimiento", y es literal a la imagen de células de referencia.',
+  Object.entries(SZ).map(([k,r])=>{const d=pairs({r,ov:-.12});return[k,`Mitosis ${k}`,dots(d)+within(d,.55)]})],
+ ['03 · Sistema conectado','Los dominios se unen entre ellos; dentro de cada par los puntos solo se tocan. Lo que se conecta es la colaboración.',
+  [['F',28],['G',32]].map(([k,r])=>{const d=pairs({r,ov:0});return[k,`Red ${k}`,dots(d)+between(d,.5,3.2)]}).concat([['H','Monolito H · sólido',(()=>{const d=pairs({r:36,ov:.03});return dots(d)+between(d,.6,3)})()]])],
+ ['04 · Núcleo: la pieza origen','El punto central es Axelior (o el Axel). Los 4 dominios orbitan a su alrededor.',
+  [['F',28,30],['G',32,24],['H',36,18]].map(([k,r,c])=>[k,`Núcleo ${k}`,dots(pairs({r,ov:0}))+circ({x:C,y:C,r:c})])],
+ ['05 · Escalable: 1 → 4 → 8','Niveles concéntricos: el sistema crece por duplicación y se mantiene circular.',
+  [['G','Escala 4→8',(()=>{const o=pairs({r:28,R:112,ov:0}),i=pairs({n:4,r:12,R:56,ov:1,rot:45}).filter(d=>!d.j);return dots(o)+dots(i)})()],
+   ['G','Escala 1→4→8',(()=>{const o=pairs({r:26,R:118,ov:0}),i=pairs({r:13,R:66,ov:1}).filter(d=>!d.j);return dots(o)+dots(i)+circ({x:C,y:C,r:22})})()],
+   ['G','Escala conectada',(()=>{const o=pairs({r:28,R:112,ov:0}),i=pairs({r:14,R:58,ov:1}).filter(d=>!d.j);const core={x:C,y:C,r:20};
+     return dots(o)+dots(i)+circ(core)+i.map(d=>meta(core,d,.45,2.4,3)).join('')+i.map(d=>meta(d,o.find(e=>e.pair===d.pair&&!e.j),.4,2.4,4)+meta(d,o.find(e=>e.pair===d.pair&&e.j),.4,2.4,4)).join('')})()]]],
+ ['06 · Movimiento','La rotación se sugiere sin romper el círculo. Expansión en curso.',
+  [['G','Órbita',dots(pairs({r:30,ov:0,dR:9}))],['G','Crecimiento',dots(pairs({r:32,ov:0,k:1.16}))],['G','Espiral',dots(pairs({r:30,ov:0,dR:9,k:1.14}))]]],
+ ['07 · Humano + Axel','Cada dominio es una persona (punto sólido) con su Axel (contorno). Es colaboración, no reemplazo.',
+  [['F',28],['G',32],['H',36]].map(([k,r])=>{const d=pairs({r,ov:0});const sw=r*.26;
+   return[k,`Dúo ${k}`,d.map(e=>e.j?circ({...e,r:e.r-sw/2},`fill="none" stroke="#fff" stroke-width="${sw}"`):circ(e)).join('')]})],
+];
+let html='';const files=[];
+fam.forEach(([t,desc,items],fi)=>{html+=`<h2>${t}</h2><p style="margin:-4px 48px 16px;color:#9fb0bf">${desc}</p><div class="grid">`;
+ items.forEach(([k,name,body],ii)=>{const s=svg(body);files.push([`${String(fi+1).padStart(2,'0')}-${name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'-').replace(/-+$/,'')}`,s]);
+  html+=`<div class="card">${s}<b>${name}</b></div>`});html+='</div>';});
+// storyboard
+const story=[[ 'Origen',circ({x:C,y:C,r:56})],
+ ['Se divide',(()=>{const a={x:C-38,y:C,r:42},b={x:C+38,y:C,r:42};return circ(a)+circ(b)+meta(a,b,.6)})()],
+ ['4 dominios',dots(pairs({r:40,R:80,ov:1}).filter(d=>!d.j))],
+ ['Cada dominio, un par',(()=>{const d=pairs({r:32,R:100,ov:-.2});return dots(d)+within(d,.6)})()],
+ ['Sistema',dots(pairs({r:32,ov:0}))]];
+html+=`<h2>Narrativa · motion</h2><div class="story">${story.map(([t,b])=>`<div class="card">${svg(b)}<b>${t}</b></div>`).join('')}</div>`;
+out.innerHTML=html;window.FILES=files;
+const fin=pairs({r:32});anim.innerHTML=`<g fill="#fff">${dots(fin)}</g>`;
+</script></body></html>
