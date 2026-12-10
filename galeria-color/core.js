@@ -81,3 +81,35 @@ const SC=[
 ];
 
 const SQ2_=Math.SQRT2;
+
+// ---------- Splash en bucle: origen → 4 pares → humano + Axel → desarme → origen ----------
+// Desarme ≠ armado al revés: anticipación hacia afuera, atracción acelerada (eIn), impacto con vibración y giro creciente.
+const SPLASH_DUR=7;
+function splashLoop(t){
+ const S={d:[],n:[],h:[]};
+ const dis=(u)=>u<=0?0:-.08*bump(cl(u,0,.14))+eIn(cl(u,.12,.42));      // progreso de fusión 0→1
+ const tA1=.45,tA2=p=>p<2?1.05:1.11,tA3=p=>1.65+p*.05;                 // armado
+ const tD3=p=>4.35+p*.05,tD2=p=>p<2?4.95:5.01,tD1=5.55;               // desarme
+ const birth=t<.45?spring(t,.4,.55):1;
+ for(let i=0;i<8;i++){const F=FINAL[i],p=F.pair;
+  const s1=spring(t-tA1,.5,.62)-dis(t-tD1),s2=spring(t-tA2(p),.45,.6)-dis(t-tD2(p)),s3=spring(t-tA3(p),.4,.58)-dis(t-tD3(p));
+  let x=C+(L1[i].x-C)*s1+(L2[i].x-L1[i].x)*s2+(F.x-L2[i].x)*s3,y=C+(L1[i].y-C)*s1+(L2[i].y-L1[i].y)*s2+(F.y-L2[i].y)*s3;
+  let r=R0+(R1-R0)*sm(s1)+(R2-R1)*sm(s2)+(RF-R2)*sm(s3);
+  r*=1+wob(t-(tA1+.55))+wob(t-(tA2(p)+.5))+wob(t-(tA3(p)+.5),.05)+wob(t-(tD3(p)+.42),.07)+wob(t-(tD2(p)+.42),.07)+wob(t-(tD1+.42),.07);
+  if(F.j)r*=1-.04*bump(cl(t,2.62+p*.07,2.8+p*.07));                      // anticipación del Axel
+  if(t<tA1)r=R0*birth;
+  if(t>6.05)r=R0*(1+.05*bump(cl(t,6.05,6.2)))*(1-eIn(cl(t,6.15,6.6)));  // vuelve al punto
+  const rot=-28*(1-spring(t-tA1,1.6,.78))+38*eIn(cl(t,4.35,6.1));
+  [x,y]=rotP(x,y,rot);S.d.push({x,y,r,pair:p,j:F.j})}
+ const D=S.d,win=(a,b,v)=>{if(v>.04)S.n.push([a,b,v])};
+ // cuellos del armado (se estrangulan) y del desarme (se forman al acercarse)
+ if(t>tA1&&t<tA1+.6)win(0,4,.6*(1-sm(cl(t,tA1+.3,tA1+.55))));
+ [[0,2],[4,6]].forEach(([a,b])=>{const t0=tA2(D[a].pair);if(t>t0&&t<t0+.55)win(a,b,.6*(1-sm(cl(t,t0+.25,t0+.5))))});
+ for(let p=0;p<4;p++){const t0=tA3(p);if(t>t0&&t<t0+.55)win(2*p,2*p+1,.6*(1-sm(cl(t,t0+.25,t0+.5))));
+  const d0=tD3(p);if(t>d0)win(2*p,2*p+1,.55*sm(cl(t,d0+.14,d0+.36)))}
+ [[0,2],[4,6]].forEach(([a,b])=>{const d0=tD2(D[a].pair);if(t>d0)win(a,b,.55*sm(cl(t,d0+.14,d0+.36)))});
+ if(t>tD1)win(0,4,.55*sm(cl(t,tD1+.14,tD1+.36)));
+ // humano + Axel: la hija nueva se ahueca, se sostiene y se vuelve a llenar
+ D.forEach(d=>{if(!d.j)return;const p=d.pair,o=sm(cl(t,2.7+p*.07,3.05+p*.07))*(1-sm(cl(t,3.9+p*.05,4.2+p*.05)));
+  const h=d.r*.56*o*(1+wob(t-(3.05+p*.07),.08));if(h>.5)S.h.push({x:d.x,y:d.y,r:h})});
+ return S}

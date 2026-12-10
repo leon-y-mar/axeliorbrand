@@ -81,9 +81,8 @@ const T=[
  {cap:'Latido',w:400,h:400,p:'ambar',dur:1.8,fn:(c,t,p)=>{field(c,400,400,v=>ramp(p,v),200,200,250,40);mark(c,sc('loading').fn(t,{}),200,200,270)}},
  {cap:'Transferencia',w:400,h:400,p:'verde',dur:5.2,fn:(c,t,p)=>{const S=sc('transfer').fn(t,{}),dr=S.d[8],x=T2X(200,270,dr.x),y=T2X(200,270,dr.y);
   field(c,400,400,v=>ramp(p,v),lerp(200,x,.75),lerp(200,y,.75),240,40);mark(c,S,200,200,270)}},
- {cap:'Splash de app',cls:'r2',w:360,h:720,p:'magenta',dur:5,fn:(c,t,p)=>{const G=t<2?t*2.3:4.6+(t-2)*.6,f=1-eIn(cl(t,4.55,5)),wm=easeOut(cl(t,2,2.6));
-  field(c,360,720,v=>ramp(p,v),180,360,(90+380*sm(cl(t,0,2.3)))*f+1,44);mark(c,genesis(G),180,360,250,{alpha:f});
-  }},
+ {cap:'Splash de app',cls:'r2',w:360,h:720,p:'magenta',dur:SPLASH_DUR,fn:(c,t,p)=>{const S=splashLoop(t),m=S.d.length?Math.max(...S.d.map(d=>Math.hypot(d.x-200,d.y-200)))/130:0;
+  const cf=v=>ramp(p,v);field(c,360,720,cf,180,360,120+300*Math.min(1,m),44);mark(c,S,180,360,250,{holeFn:(x,y)=>cf(.04+vAt(180,360,120+300*Math.min(1,m),x,y)*.94)})}},
  {cap:'Axel · escribiendo',cls:'c2',w:800,h:400,p:'azul',dur:7,fn:(c,t,p)=>{const f=1-eIn(cl(t,6.4,7)),u1=spring(t-.2,.45,.7),typ=t>1&&t<2.9,u2=spring(t-2.9,.45,.7);
   const fx=t<1?620:t<2.9?150:320;field(c,800,400,v=>ramp(p,v*.62),fx,200,420,50);c.globalAlpha=f;
   c.save();c.globalAlpha=f*Math.min(1,u1);c.translate(0,(1-u1)*16);rr(c,470,60,290,56,28);c.fillStyle=ramp(p,.82);c.fill();text(c,'¿Podemos desplegar hoy?',615,95,18,'#fff',{a:'center',op:f*Math.min(1,u1)});c.restore();

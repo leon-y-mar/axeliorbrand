@@ -44,8 +44,7 @@ const T=[
  {cap:'Patrón · campo de mitosis',cls:'c2',vb:[800,400],bg:B,dur:3.2,fn:t=>campo(t,800,400,W)},
  {cap:'Latido · loader',vb:[400,400],bg:W,dur:1.8,fn:t=>logo(sc('loading').fn(t,{}),K,W,200,200,300)},
  {cap:'Transferencia · sincronizando',vb:[400,400],bg:B,dur:5.2,fn:t=>logo(sc('transfer').fn(t,{}),W,B,200,200,300)},
- {cap:'Splash de app',cls:'r2',vb:[360,720],bg:K,dur:5,fn:t=>{const G=t<2?t*2.3:4.6+(t-2)*.6,f=1-eIn(cl(t,4.55,5));
-  return`<g opacity="${f}">${logo(genesis(G),W,K,180,360,260)}</g>`}},
+ {cap:'Splash de app',cls:'r2',vb:[360,720],bg:K,dur:SPLASH_DUR,fn:t=>logo(splashLoop(t),W,K,180,360,260)},
  {cap:'Axel · escribiendo',cls:'c2',vb:[800,400],bg:W,dur:7,fn:t=>{
   const f=1-eIn(cl(t,6.4,7)),u1=spring(t-.2,.45,.7),typ=t>1&&t<2.9,u2=spring(t-2.9,.45,.7);
   const av=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="${K}"/><circle cx="${x-7}" cy="${y}" r="7" fill="${W}"/><circle cx="${x+7}" cy="${y}" r="5" fill="none" stroke="${W}" stroke-width="3.2"/>`;
