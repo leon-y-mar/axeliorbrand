@@ -1,0 +1,116 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axelior Mitosis</title>
+<meta name="claude:search" content="Galería del sistema de marca Axelior Mitosis: animaciones del isotipo de cuatro pares de puntos, patrones de fondo animados y aplicaciones como splash de app, indicador de escritura de un asistente, botón con loader, progreso, post para redes, tarjetas e íconos. Negro, blanco y azul gris, como un case study de identidad visual.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: case study de identidad, silencioso · IDEA: muro de un estudio con piezas vivas · PICTURE: cada tile es la pieza · COLOUR+TYPE: negro, blanco, azul gris #3E5A72; Inter Tight · LAYOUT: grilla densa de spans variados */
+:root{--k:#0B0B0C;--w:#F4F4F2;--b:#3E5A72;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#151617;color:var(--w);font:15px/1.4 "Inter Tight",Inter,system-ui,sans-serif;overflow-x:clip}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:28px max(3vw,16px) 18px;gap:16px;flex-wrap:wrap}
+h1{margin:0;font-weight:600;font-size:clamp(26px,3vw,36px);letter-spacing:-.02em}
+header span{color:#8a8f94;font-size:14px}
+.g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(0,auto);grid-auto-flow:dense;gap:10px;padding:0 max(3vw,16px) 48px}
+figure{margin:0;position:relative}
+figure svg{display:block;width:100%;height:auto;border-radius:6px}
+figcaption{font-size:12px;color:#8a8f94;padding:7px 2px 4px}
+.c2{grid-column:span 2}.r2{grid-row:span 2}
+@media(max-width:900px){.g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.g{grid-template-columns:minmax(0,1fr)}.c2{grid-column:auto}}
+</style></head><body>
+<header><h1>Axelior Mitosis</h1><span>Uno · dualidad · 4 dominios · 4 pares</span></header>
+<main class="g" id="g"></main>
+<script src="mark.js"></script><script src="core.js"></script>
+<script>{
+const K='#0B0B0C',W='#F4F4F2',B='#3E5A72',BL='#8FA6B8',FONT='Inter Tight,Inter,system-ui,sans-serif';
+const place=(inner,cx,cy,size)=>`<g transform="translate(${(cx-size/2).toFixed(1)},${(cy-size/2).toFixed(1)}) scale(${(size/400).toFixed(4)})">${inner}</g>`;
+const logo=(S,ink,bg,cx,cy,size,op=1)=>place(render(S,ink,bg,op),cx,cy,size);
+const rect=(w,h,f)=>`<rect width="${w}" height="${h}" fill="${f}"/>`;
+const txt=(x,y,s,f,str,o={})=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" font-family="${FONT}" font-weight="${o.w||500}" text-anchor="${o.a||'start'}" opacity="${o.op??1}" letter-spacing="${o.ls||0}">${str}</text>`;
+const mod=(a,n)=>((a%n)+n)%n;
+// un par libre: k=0 fundido (masa √2), k=1 separado tocándose
+function cell(cx,cy,k,ang,r){const sep=2*r*k,rr=lerp(r*SQ2,r,sm(k)),c=Math.cos(ang),s=Math.sin(ang);
+ const a={x:cx-c*sep/2,y:cy-s*sep/2,r:rr},b={x:cx+c*sep/2,y:cy+s*sep/2,r:rr};return circ(a)+circ(b)+neck(a,b,.6*(1-sm(cl(k,.7,1))))}
+const cycle=u=>u<.15?0:u<.85?Math.min(1.08,spring((u-.15)*3.2,.5,.55)):1-eIO(cl(u,.85,1));
+const sc=id=>SC.find(s=>s.id===id);
+const FIX=genesis(5.5);
+
+// ---------- patrones ----------
+function campo(t,w,h,ink,sp=80,r=11,ox=0,oy=0){let o='';for(let y=sp/2;y<h;y+=sp)for(let x=sp/2;x<w;x+=sp){const d=Math.hypot(x+ox-w/2,y+oy-h/2);
+ const k=cycle(mod(t/3.2-d/700,1));o+=cell(x,y,k,Math.atan2(y+oy-h/2,x+ox-w/2)+Math.PI/2,r)}return`<g fill="${ink}">${o}</g>`}
+const T=[
+ {cap:'Génesis',cls:'c2 r2',vb:[800,800],bg:K,dur:9,fn:t=>logo(genesis(t),W,K,400,400,720)},
+ {cap:'Patrón · campo de mitosis',cls:'c2',vb:[800,400],bg:B,dur:3.2,fn:t=>campo(t,800,400,W)},
+ {cap:'Latido · loader',vb:[400,400],bg:W,dur:1.8,fn:t=>logo(sc('loading').fn(t,{}),K,W,200,200,300)},
+ {cap:'Transferencia · sincronizando',vb:[400,400],bg:B,dur:5.2,fn:t=>logo(sc('transfer').fn(t,{}),W,B,200,200,300)},
+ {cap:'Splash de app',cls:'r2',vb:[360,720],bg:K,dur:5,fn:t=>{const G=t<2?t*2.3:4.6+(t-2)*.6,f=1-eIn(cl(t,4.55,5)),wm=easeOut(cl(t,2,2.6));
+  return`<g opacity="${f}">${logo(genesis(G),W,K,180,320,260)}${txt(180,500+10*(1-wm),30,W,'Axelior',{a:'middle',w:600,op:wm,ls:-.5})}${txt(180,676,11,'#6b7075','v 1.0',{a:'middle',op:wm})}</g>`}},
+ {cap:'Axel · escribiendo',cls:'c2',vb:[800,400],bg:W,dur:7,fn:t=>{
+  const f=1-eIn(cl(t,6.4,7)),u1=spring(t-.2,.45,.7),typ=t>1&&t<2.9,u2=spring(t-2.9,.45,.7);
+  const av=(x,y)=>`<circle cx="${x}" cy="${y}" r="22" fill="${K}"/><circle cx="${x-7}" cy="${y}" r="7" fill="${W}"/><circle cx="${x+7}" cy="${y}" r="5" fill="none" stroke="${W}" stroke-width="3.2"/>`;
+  let o=`<g opacity="${f}">`;
+  o+=`<g transform="translate(0,${(1-u1)*16})" opacity="${cl(u1,0,1)}"><rect x="470" y="60" width="290" height="56" rx="28" fill="${B}"/>${txt(615,95,18,W,'¿Podemos desplegar hoy?',{a:'middle'})}</g>`;
+  if(t>1)o+=av(70,t<2.9?200:205);
+  if(typ){const ty=t-1,a=cl(ty,0,.2);o+=`<g opacity="${a}"><rect x="108" y="172" width="92" height="56" rx="28" fill="#E3E5E6"/><g fill="${K}">${cell(154,200,.5-.5*Math.cos(TAU*ty/1.1),0,8)}</g></g>`}
+  if(t>=2.9)o+=`<g transform="translate(0,${(1-u2)*16})" opacity="${cl(u2,0,1)}"><rect x="108" y="160" width="430" height="92" rx="28" fill="#E3E5E6"/>${txt(136,198,18,K,'Sí. Revisé los 4 dominios:')}${txt(136,228,18,K,'arquitectura, producto, ingeniería y DevSecOps.',{op:.7})}</g>`;
+  return o+'</g>'}},
+ {cap:'Patrón · orientación',vb:[400,400],bg:K,dur:12,fn:t=>{let o='';const sp=36;for(let y=sp/2;y<400;y+=sp)for(let x=sp/2;x<400;x+=sp){
+  const a=(Math.sin(x*.012+t*TAU/12)+Math.cos(y*.014-t*TAU/12*2))*Math.PI*.75;o+=cell(x,y,1,a,6.5)}return`<g fill="${W}">${o}</g>`}},
+ {cap:'Patrón · escala concéntrica',vb:[400,400],bg:W,dur:24,fn:t=>{let o='';
+  [[4,44,11],[8,84,9],[16,124,7],[32,164,5],[64,202,3.6]].forEach(([n,R,r],i)=>{o+=dots(pairs({n,R,r,rot:(i%2?-1:1)*t*360/24*(4-i*.5)+45}))});return place(`<g fill="${K}">${o}</g>`,200,200,400)}},
+ {cap:'Humano + Axel',vb:[400,400],bg:K,dur:3.6,fn:t=>logo(sc('axel').fn(t,{}),W,K,200,200,300)},
+ {cap:'Patrón · lente de unidad',cls:'c2',vb:[800,400],bg:W,dur:8,fn:t=>{let o='';[[60,12,1],[140,9,-1.4],[210,14,.8],[290,10,-1.1],[355,8,1.6]].forEach(([y,r,v])=>{const sp=r*6;
+  const n=Math.ceil((800+2*sp)/sp),per=n*sp;for(let i=0;i<n;i++){const x=mod(i*sp+v*t*800/8,per)-sp,k=sm(cl(Math.abs(x-400)/160,0,1));o+=cell(x,y,k,0,r)}});return`<g fill="${K}">${o}</g>`}},
+ {cap:'Botón · estado de carga',vb:[400,400],bg:'#E6E6E3',dur:5,fn:t=>{const pr=bump(cl(t,1.15,1.4)),done=t>3.6,ld=t>1.3&&!done,col=done?B:K,s=1-.04*pr;
+  let o=`<g transform="translate(200,200) scale(${s}) translate(-200,-200)"><rect x="80" y="168" width="240" height="64" rx="32" fill="${col}"/>`;
+  if(ld)o+=logo(sc('loading').fn((t-1.3)%1.8,{}),W,col,130,200,46)+txt(218,206,18,W,'Desplegando',{a:'middle'});
+  else if(done)o+=logo(FIX,W,col,130,200,46)+txt(218,206,18,W,'Desplegado',{a:'middle',op:cl(t,3.6,3.9)});
+  else o+=txt(200,206,18,W,'Desplegar',{a:'middle'});return o+'</g>'}},
+ {cap:'Post · 4 dominios',vb:[400,400],bg:K,dur:8,fn:t=>{const D=['Arquitectura','Producto','Ingeniería','DevSecOps'],p=Math.floor(t/2)%4,u=t%2;
+  const S=sc('idle').fn(t,{});const k=u<.15?1-eIn(cl(u,0,.15)):Math.min(1.08,spring(u-.15,.45,.5));
+  const hl=pairDots(p,SEP0*k,lerp(RF*SQ2,RF,sm(Math.min(1,k))));const dim=S.d.filter(d=>d.pair!==p);
+  const hlS={d:hl,n:[[0,1,.6*(1-sm(cl(k,.7,1)))]],h:[]};
+  return place(`<g fill="${W}" opacity=".26">${dots(dim)}</g>`,200,170,270)+logo(hlS,W,K,200,170,270)+
+   txt(200,338,26,W,D[p],{a:'middle',w:600,op:bump(cl(u,0,2))**.35,ls:-.4})+txt(200,366,12,'#6b7075',`${p+1} / 4`,{a:'middle'})}},
+ {cap:'Progreso · por división',cls:'c2',vb:[800,400],bg:B,dur:7,fn:t=>{const p=Math.min(1,t/6),g=p*3;let nk='';
+  const pos=(gen,idx)=>120+(560/2**gen)*(idx+.5),rad=gen=>36/SQ2**gen;let ds=[];
+  for(let i=0;i<8;i++){let x=pos(0,0),r=rad(0);for(let k=1;k<=3;k++){const s=Math.min(1.06,spring((g-(k-1)-.15)*1.5,.5,.55));x+=(pos(k,i>>(3-k))-pos(k-1,i>>(4-k)))*s;r+=(rad(k)-rad(k-1))*sm(Math.min(1,s))}
+   ds.push({x,y:220,r})}
+  for(let k=1;k<=3;k++){const s=spring((g-(k-1)-.15)*1.5,.5,.55),v=.6*(1-sm(cl(s,.75,1)));if(s>0&&v>.04)for(let a=0;a<8;a+=2**(4-k))nk+=neck(ds[a],ds[a+2**(3-k)],v)}
+  return`<g fill="${W}">${dots(ds)}${nk}</g>`+txt(120,110,15,W,'Desplegando a producción',{op:.75})+txt(680,110,15,W,`${Math.round(p*100)}%`,{a:'end',w:600})+`<rect x="120" y="310" width="560" height="2" fill="${W}" opacity=".2"/><rect x="120" y="310" width="${560*p}" height="2" fill="${W}"/>`}},
+ {cap:'Patrón · red viva',vb:[400,400],bg:B,dur:20,fn:t=>{const ds=[],P_=[];for(let i=0;i<9;i++){const a=t*TAU/20,x=200+150*Math.sin(a*(1+i%3)+i*1.7),y=200+150*Math.cos(a*(1+(i+1)%2)*.7+i*2.3),an=a*(i%2?2:-2)+i;
+  const r=10+(i%3)*4;P_.push([{x:x-Math.cos(an)*r,y:y-Math.sin(an)*r,r},{x:x+Math.cos(an)*r,y:y+Math.sin(an)*r,r}])}
+  let nk='';for(let i=0;i<9;i++)for(let j=i+1;j<9;j++)for(const a of P_[i])for(const b of P_[j])nk+=meta(a,b,.45,2.4,1.5);
+  return`<g fill="${W}">${dots(P_.flat())}${nk}</g>`}},
+ {cap:'Mosaico',cls:'c2',vb:[800,400],bg:K,dur:9,fn:t=>{let o='';for(let r=0;r<2;r++)for(let c=0;c<4;c++)o+=logo(genesis(mod(t-(r*4+c)*.45,9)),W,K,100+c*200,100+r*200,170);return o}},
+ {cap:'Íconos de app',cls:'c2',vb:[800,300],bg:'#E6E6E3',dur:6,fn:t=>{const S=sc('idle').fn(t,{});let o='';
+  [[K,W],[B,W],[W,K]].forEach(([bg,ink],i)=>{const x=160+i*240;o+=`<rect x="${x-80}" y="70" width="160" height="160" rx="38" fill="${bg}"${bg===W?' stroke="#cfd0cc"':''}/>`+logo(S,ink,bg,x,150,130)});return o}},
+ {cap:'Tamaños mínimos',vb:[400,400],bg:W,dur:1,fn:()=>{let o=`<rect y="200" width="400" height="200" fill="${K}"/>`;const sz=[96,64,40,24,16];let x=40;
+  sz.forEach(s=>{o+=logo(FIX,K,W,x+s/2,100,s*1.24)+logo(FIX,W,K,x+s/2,300,s*1.24);x+=s+22});return o}},
+ {cap:'Portada de presentación',cls:'c2',vb:[800,450],bg:B,dur:3.2,fn:t=>`<g opacity=".9">${campo(t,1200,900,W,70,9,0,0).replace('<g ','<g transform="translate(150,-225)" ')}</g><rect width="380" height="450" fill="${B}"/><rect x="379" width="260" height="450" fill="url(#fade)"/>`+
+  `<defs><linearGradient id="fade"><stop offset="0" stop-color="${B}"/><stop offset="1" stop-color="${B}" stop-opacity="0"/></linearGradient></defs>`+logo(FIX,W,B,78,74,64)+txt(48,300,52,W,'Axelior',{w:600,ls:-1.2})+txt(50,336,17,W,'Plataforma · revisión trimestral',{op:.75})},
+ {cap:'Tarjetas',cls:'c2',vb:[800,400],bg:'#D9D9D5',dur:6,fn:t=>{const S=sc('idle').fn(t,{});return`<g transform="rotate(-4 250 200)"><rect x="90" y="105" width="320" height="190" rx="10" fill="${B}"/>${logo(S,W,B,250,200,150)}</g>`+
+  `<g transform="rotate(3 560 210)"><rect x="400" y="115" width="320" height="190" rx="10" fill="${W}"/>${logo(FIX,K,W,686,148,40)}${txt(428,240,20,K,'Lucía Rivas',{w:600})}${txt(428,264,13,K,'Arquitectura',{op:.6})}${txt(428,284,13,K,'axelior.com',{op:.6})}</g>`}},
+ {cap:'Avatares · dominios y Axel',vb:[400,400],bg:W,dur:8,fn:t=>{const D=['Arquitectura','Producto','Ingeniería','DevSecOps'];let o='';
+  D.forEach((n,p)=>{const cx=p%2?290:110,cy=p<2?95:235,S=sc('idle').fn(t+p,{});
+   o+=`<circle cx="${cx}" cy="${cy}" r="52" fill="${K}"/>`+place(`<g fill="${W}" opacity=".22">${dots(S.d.filter(d=>d.pair!==p))}</g><g fill="${W}">${dots(S.d.filter(d=>d.pair===p))}</g>`,cx,cy,96)+txt(cx,cy+76,12,K,n,{a:'middle',op:.7})});
+  const k=.5-.5*Math.cos(TAU*t/4);o+=`<circle cx="200" cy="345" r="34" fill="${B}"/><g fill="${W}">${cell(200,345,Math.min(1,k*1.2),0,10)}</g>`;
+  if(k>.85)o+=`<circle cx="210" cy="345" r="${(5*sm(cl(k,.85,1))).toFixed(2)}" fill="${B}"/>`;
+  return o}},
+];
+
+// ---------- render ----------
+const g=document.getElementById('g');
+g.innerHTML=T.map((s,i)=>`<figure class="${s.cls||''}"><svg id="t${i}" viewBox="0 0 ${s.vb[0]} ${s.vb[1]}" role="img" aria-label="${s.cap}"></svg><figcaption>${s.cap}</figcaption></figure>`).join('');
+const vis=new Set();const io=new IntersectionObserver(es=>es.forEach(e=>{const i=+e.target.id.slice(1);e.isIntersecting?vis.add(i):vis.delete(i)}),{rootMargin:'100px'});
+T.forEach((s,i)=>{s.el=document.getElementById('t'+i);io.observe(s.el);s.t=0;draw(s)});
+function draw(s){try{s.el.innerHTML=rect(s.vb[0],s.vb[1],s.bg)+s.fn(s.t)}catch(e){console.error(s.cap,e)}}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(still)T.forEach(s=>{s.t=s.dur*.62;draw(s)});
+let last=performance.now();
+function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+ vis.forEach(i=>{const s=T[i];if(s.dur>1){s.t=(s.t+dt)%s.dur;draw(s)}});requestAnimationFrame(loop)}
+if(!still)requestAnimationFrame(loop);
+window.__T=T;
+}</script></body></html>
