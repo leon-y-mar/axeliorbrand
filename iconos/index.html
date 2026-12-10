@@ -15,6 +15,9 @@ h1{margin:0;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-.02em
 .grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.grp>span{font-size:12px;color:var(--mute);margin-right:2px}
 .chip{background:transparent;border:1px solid #34383c;color:#F4F4F2;border-radius:999px;min-height:34px;padding:0 11px;font:500 13px "Inter Tight",system-ui;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed=true]{background:#F4F4F2;color:#0B0B0C;border-color:#F4F4F2}
+body.nodl .all{display:none}
+.cc{display:inline-flex;align-items:center;gap:6px;font:500 13px "Inter Tight",system-ui;color:#9a9ea2;border:1px solid #34383c;border-radius:999px;min-height:34px;padding:0 4px 0 11px;cursor:pointer}
+.cc input{width:26px;height:26px;border:0;padding:0;background:none;border-radius:50%;cursor:pointer}.cc input::-webkit-color-swatch-wrapper{padding:0}.cc input::-webkit-color-swatch{border:1px solid #555;border-radius:50%}
 .chip i{width:13px;height:13px;border-radius:3px;border:1px solid #555}
 button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
@@ -40,6 +43,8 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
   <div class="grp" data-g="algo"><span>Trama</span></div>
   <div class="grp" data-g="G"><span>Grilla</span></div>
   <div class="grp" data-g="pal"><span>Color</span></div>
+  <div class="grp cust"><label class="cc">Fondo <input type="color" id="cBg"></label><label class="cc">Vector <input type="color" id="cFg"></label><button class="chip" id="cSw" title="Invertir">⇄</button></div>
+  <div class="grp"><button class="chip all" id="allG">Descargar todos · GIF</button><button class="chip all" id="allS">Todos · SVG</button><span class="msg" id="allM"></span></div>
  </div></header>
 <main class="g" id="g"></main>
 </div>
@@ -127,7 +132,8 @@ function dither(lum,N,algo){const out=new Uint8Array(N*N);
 // ---------- estado y paletas ----------
 const ALGO={atkinson:'Atkinson',fs:'Floyd–Steinberg',bayer4:'Bayer 4',bayer8:'Bayer 8'},GR={32:'32',40:'40',56:'56',72:'72'};
 const PAL={bn:['Negro','#0B0B0C','#F4F4F2'],nb:['Papel','#F4F4F2','#0B0B0C'],az:['Azul','#3E5A72','#F4F4F2'],azi:['Azul tinta','#E6ECF1','#3E5A72']};
-const st={algo:'atkinson',G:40,pal:'bn'};try{Object.assign(st,JSON.parse(localStorage.getItem('axi')||'{}'))}catch(e){}
+const st={algo:'atkinson',G:40,pal:'bn',bg:'#F4F4F2',fg:'#0B0B0C'};try{Object.assign(st,JSON.parse(localStorage.getItem('axi')||'{}'))}catch(e){}
+PAL.cu=['Propio',st.bg,st.fg];if(!PAL[st.pal])st.pal='bn';
 const bits=(ic,t)=>dither(shade(ic.f(t),st.G),st.G,st.algo);
 function paint(cv,b,N){const c=cv.getContext('2d'),W=cv.width,p=W/N,[,paper,ink]=PAL[st.pal];c.fillStyle=paper;c.fillRect(0,0,W,W);c.fillStyle=ink;
  for(let y=0;y<N;y++){let x=0;while(x<N){if(b[y*N+x]){let x2=x;while(x2<N&&b[y*N+x2])x2++;c.fillRect(Math.floor(x*p),Math.floor(y*p),Math.ceil((x2-x)*p),Math.ceil(p));x=x2}else x++}}}
@@ -153,12 +159,29 @@ function png(ic){const c=document.createElement('canvas');c.width=c.height=st.G*
 
 // ---------- descargas ----------
 let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}document.body.classList.toggle('nodl',!DL);renderBtns()})();
-async function save(ic,kind,msgEl){const name=`axelior-icono-${ic.id}-${st.pal}-${st.G}`;let data,fn;
+async function save(ic,kind,msgEl){const name=`axelior-icono-${ic.id}-${st.pal==='cu'?(st.bg+'-'+st.fg).replace(/#/g,''):st.pal}-${st.G}`;let data,fn;
  if(kind==='gif'){msgEl&&(msgEl.textContent='Generando GIF…');await new Promise(r=>setTimeout(r,20));data=new Blob([gif(ic)]);fn=name+'.gif'}
  else if(kind==='svg'){data=svgOf(bits(ic,KEY),st.G);fn=name+'.svg'}else{data=await png(ic);fn=name+'.png'}
  if(!DL){if(kind==='svg'){try{await navigator.clipboard.writeText(data);msgEl&&(msgEl.textContent='SVG copiado al portapapeles.')}catch(e){msgEl&&(msgEl.textContent='No se pudo copiar.')}}else msgEl&&(msgEl.textContent='Las descargas no están disponibles en esta vista.');return}
  try{await DL.save({filename:fn,data});msgEl&&(msgEl.textContent='Guardado: '+fn)}catch(e){msgEl&&(msgEl.textContent=e?.code==='declined'?'Descarga cancelada.':'No se pudo guardar ('+(e?.code||'error')+').')}}
 const btns=id=>DL?`<button class="mini p" data-dl="gif" data-id="${id}">GIF</button><button class="mini" data-dl="svg" data-id="${id}">SVG</button><button class="mini" data-dl="png" data-id="${id}">PNG</button>`:`<button class="mini" data-dl="svg" data-id="${id}">Copiar SVG</button>`;
+
+function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=new Uint32Array(256);for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c}}c=~0;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return(~c)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of files){const nm=enc.encode(f.name),d=f.data,cr=crc32(d),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint32(14,cr,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(h.buffer),nm,d);const c=new DataView(new ArrayBuffer(46));
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint32(16,cr,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length}
+ const cs=cen.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/zip'})}
+const tag=()=>(st.pal==='cu'?(st.bg+'-'+st.fg).replace(/#/g,''):st.pal)+'-'+st.G;
+async function saveAll(kind){const m=document.getElementById('allM'),files=[],enc=new TextEncoder();
+ for(let i=0;i<ICONS.length;i++){const ic=ICONS[i];m.textContent=`Generando ${i+1}/${ICONS.length}…`;await new Promise(r=>setTimeout(r,10));
+  files.push({name:`axelior-icono-${ic.id}-${tag()}.${kind}`,data:kind==='gif'?gif(ic):enc.encode(svgOf(bits(ic,KEY),st.G))})}
+ const fn=`axelior-iconos-${kind}-${tag()}.zip`;
+ try{await DL.save({filename:fn,data:zip(files)});m.textContent='Guardado: '+fn}catch(e){m.textContent=e?.code==='declined'?'Descarga cancelada.':'No se pudo guardar ('+(e?.code||'error')+').'}}
+document.getElementById('allG').onclick=()=>saveAll('gif');document.getElementById('allS').onclick=()=>saveAll('svg');
 
 // ---------- UI ----------
 const g=document.getElementById('g');
@@ -169,7 +192,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(b
 const groups={algo:ALGO,G:GR,pal:Object.fromEntries(Object.entries(PAL).map(([k,v])=>[k,v[0]]))};
 function chips(){document.querySelectorAll('[data-g]').forEach(el=>{const g_=el.dataset.g==='algo2'?'algo':el.dataset.g;const lab=el.querySelector('span')?.outerHTML||'';
  el.innerHTML=lab+Object.entries(groups[g_]).map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${String(st[g_])===k}">${g_==='pal'?`<i style="background:linear-gradient(135deg,${PAL[k][2]} 50%,${PAL[k][1]} 50%)"></i>`:''}${n}</button>`).join('');
- el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st[g_]=g_==='G'?+b.dataset.k:b.dataset.k;try{localStorage.setItem('axi',JSON.stringify(st))}catch(_){}chips()}})}
+ el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st[g_]=g_==='G'?+b.dataset.k:b.dataset.k;try{localStorage.setItem('axi',JSON.stringify(st))}catch(_){}chips()}});typeof syncC==='function'&&syncC()}
+function syncC(){const[,b,f]=PAL[st.pal];cBg.value=b.toLowerCase();cFg.value=f.toLowerCase()}
+function setC(b,f){st.bg=b;st.fg=f;PAL.cu=['Propio',b,f];st.pal='cu';try{localStorage.setItem('axi',JSON.stringify(st))}catch(_){}chips()}
+const cBg=document.getElementById('cBg'),cFg=document.getElementById('cFg');
+cBg.oninput=()=>setC(cBg.value,cFg.value);cFg.oninput=()=>setC(cBg.value,cFg.value);
+document.getElementById('cSw').onclick=()=>setC(cFg.value,cBg.value);
 chips();
 let cur=null;const big=document.getElementById('big');
 function open(i){cur=(i+ICONS.length)%ICONS.length;const ic=ICONS[cur];lbN.textContent=ic.n;lbD.textContent=ic.d;big.setAttribute('aria-label',ic.n);lbM.textContent='';renderBtns();if(!lb.open)lb.showModal()}
