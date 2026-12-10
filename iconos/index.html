@@ -1,0 +1,187 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axelior · Iconos</title>
+<meta name="claude:search" content="Sistema de iconos animados de Axelior en 1 bit con efecto dither: dieciocho iconos hechos de puntos, pares y divisiones celulares (Axel, arquitectura, producto, ingeniería, DevSecOps, desplegar, sincronizar y más). Galería con vista grande y descarga de cada icono en GIF animado, SVG y PNG, al estilo de los iconos de Macintosh clásico.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: set de iconos de 1 bit, ordenado · IDEA: hoja de iconos de un sistema operativo de los 80 · PICTURE: cada icono vivo · COLOUR+TYPE: negro, blanco, azul gris; Inter Tight · LAYOUT: barra de ajustes, grilla, visor grande */
+:root{color-scheme:dark;--bg:#0B0B0C;--card:#141516;--line:#26282b;--mute:#8a8f94}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#F4F4F2;font:15px/1.45 "Inter Tight",Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1320px;margin:0 auto;padding:24px max(3vw,16px) 56px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;margin-bottom:20px}
+h1{margin:0;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-.02em}
+.bar{display:flex;gap:14px 20px;flex-wrap:wrap;align-items:center}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.grp>span{font-size:12px;color:var(--mute);margin-right:2px}
+.chip{background:transparent;border:1px solid #34383c;color:#F4F4F2;border-radius:999px;min-height:34px;padding:0 11px;font:500 13px "Inter Tight",system-ui;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip[aria-pressed=true]{background:#F4F4F2;color:#0B0B0C;border-color:#F4F4F2}
+.chip i{width:13px;height:13px;border-radius:3px;border:1px solid #555}
+button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px}
+.card{background:var(--card);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.card canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:6px;cursor:zoom-in}
+.card b{font-weight:600;font-size:14px}.card small{display:block;color:var(--mute);font-size:12px;margin-top:1px}
+.dl{display:flex;gap:6px;flex-wrap:wrap}
+.mini{background:#22262a;border:0;color:#F4F4F2;border-radius:6px;min-height:32px;padding:0 10px;font:500 12px "Inter Tight",system-ui;cursor:pointer}
+.mini:hover{background:#2d3237}.mini.p{background:#F4F4F2;color:#0B0B0C}
+dialog{border:0;padding:0;background:#111213;color:#F4F4F2;border-radius:14px;width:min(860px,94vw);max-height:94vh}
+dialog::backdrop{background:rgba(0,0,0,.78)}
+.lb{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;padding:22px}
+.lb canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:8px}
+.lb h2{margin:0 0 4px;font-size:26px;letter-spacing:-.01em}.lb p{color:var(--mute);margin:0 0 16px}
+.lb .dl{margin-top:12px}.nav{display:flex;gap:8px;margin-top:auto;padding-top:18px}
+.side{display:flex;flex-direction:column}
+.msg{font-size:12px;color:var(--mute);min-height:18px;margin-top:8px}
+@media(max-width:700px){.lb{grid-template-columns:minmax(0,1fr)}}
+</style></head><body>
+<div class="wrap">
+<header><h1>Axelior · Iconos</h1>
+ <div class="bar">
+  <div class="grp" data-g="algo"><span>Trama</span></div>
+  <div class="grp" data-g="G"><span>Grilla</span></div>
+  <div class="grp" data-g="pal"><span>Color</span></div>
+ </div></header>
+<main class="g" id="g"></main>
+</div>
+<dialog id="lb"><div class="lb">
+ <canvas id="big" width="640" height="640" role="img"></canvas>
+ <div class="side"><h2 id="lbN"></h2><p id="lbD"></p>
+  <div class="grp" data-g="algo2"></div>
+  <div class="dl" id="lbDL"></div><div class="msg" id="lbM"></div>
+  <div class="nav"><button class="mini" id="prev">← Anterior</button><button class="mini" id="next">Siguiente →</button><button class="mini" id="close" style="margin-left:auto">Cerrar</button></div>
+ </div></div></dialog>
+<script src="mark.js"></script><script src="core.js"></script>
+<script>{
+// ---------- primitivas (espacio 100×100) ----------
+const D=(x,y,r,o={})=>({x,y,r,tone:1,...o});
+const ring=(x,y,r,w,tone=1)=>({x,y,r,w,tone});
+const pairAt=(cx,cy,r,ang,k=1)=>{const s=r*k,c=Math.cos(ang),si=Math.sin(ang),rr=lerp(r*Math.SQRT2,r,sm(Math.min(1,k)));return[D(cx-c*s,cy-si*s,rr),D(cx+c*s,cy+si*s,rr)]};
+const lem=(s,a)=>{const S=Math.sin(s),Co=Math.cos(s),q=1+S*S;return[50+a*Co/q,50+a*S*Co/q]};
+const fromS=(S,k=.25,ox=0,oy=0)=>({d:S.d.map(d=>D(d.x*k+ox,d.y*k+oy,d.r*k)),n:S.n.map(([a,b,v])=>[a,b,v]),h:S.h.map(h=>({x:h.x*k+ox,y:h.y*k+oy,r:h.r*k}))});
+
+// ---------- los 18 iconos ----------
+const ICONS=[
+ {id:'axel',n:'Axel',d:'La IA del equipo: el humano y su Axel piensan juntos.',dur:2.4,f:t=>{const b=bump(cl(t,.15,.75)),w=lerp(4,12,b);
+  return{d:[D(36,50,12)],rings:[ring(64,50,12-w/2,w)],n:[],halo:b>.4}}},
+ {id:'arquitectura',n:'Arquitectura',d:'Uno se divide en cuatro y forma la estructura.',dur:3,f:t=>{const a=spring(t*3-.2,.5,.6),b=spring(t*3-.95,.5,.6),z=eIO(cl(t,.82,1));
+  const P=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([sx,sy])=>{const x=50+sx*18*a*(1-z),y=50+sy*18*b*(1-z);return D(x,y,lerp(20,10,sm(Math.min(1,(a+b)/2)))*(1-z*.0))});
+  return{d:P,n:[[0,1,.55*(1-sm(cl(a,.7,1)))],[2,3,.55*(1-sm(cl(a,.7,1)))],[0,3,.55*(1-sm(cl(b,.7,1)))],[1,2,.55*(1-sm(cl(b,.7,1)))]]}}},
+ {id:'producto',n:'Producto',d:'La pieza crece y emite: lanzamiento.',dur:2.4,f:t=>{const p=spring(t*2.4,.45,.45),R=[];
+  for(let k=0;k<2;k++){const u=(t+k*.5)%1;R.push(ring(50,50,14+u*32,3*(1-u),(1-u)*.8))}return{d:[D(50,50,14*Math.min(1.15,p))],rings:R}}},
+ {id:'ingenieria',n:'Ingeniería',d:'Los pares giran como engranaje, a pasos.',dur:2.4,f:t=>{const st=Math.floor(t*4),m=spring((t*4%1)*2.4,.35,.55);
+  return fromS({d:pairs({r:26,ov:0,rot:45+45*(st+m)}),n:[],h:[]},.3,-10,-10)}},
+ {id:'devsecops',n:'DevSecOps',d:'El ciclo infinito: dos células recorren el ∞.',dur:3,f:t=>{const s=t*TAU,[x1,y1]=lem(s,30),[x2,y2]=lem(s+Math.PI,30);
+  const tr=[];for(let k=1;k<=6;k++){const[x,y]=lem(s-k*.22,30);tr.push(D(x,y,4.2-k*.45,{tone:.55-k*.06}))}
+  return{d:[...tr,D(x1,y1,9),D(x2,y2,9)],n:[[6,7,.5]]}}},
+ {id:'desplegar',n:'Desplegar',d:'Una célula se desprende y sube.',dur:2.2,f:t=>{const u=spring(t*2.2-.25,.45,.6),y=lerp(66,22,Math.min(1,u)),o=1-eIn(cl(t,.75,1));
+  const tr=[];for(let k=1;k<=4;k++)tr.push(D(50,y+k*7,(7-k*1.3)*o,{tone:.5-k*.08}));
+  return{d:[D(50,74,12),D(50,y,9*(1-.04*bump(cl(t,0,.12)))*o),...tr],n:[[0,1,.6*(1-sm(cl(t,.12,.3)))]]}}},
+ {id:'sincronizar',n:'Sincronizar',d:'Una gota viaja de un lado al otro, en arco.',dur:2.6,f:t=>{const A=D(28,50,10),B=D(72,50,10),half=t<.5,u=eIO(cl((t%.5)/.5,.1,.9));
+  const a=half?lerp(Math.PI,0,u):lerp(0,-Math.PI,u),dp=D(50+22*Math.cos(a),50-22*Math.sin(a)*(half?1:1),5*bump(cl((t%.5)/.5,0,1))**.3);
+  return{d:[A,B,dp],n:[[0,2,.5],[1,2,.5]]}}},
+ {id:'cargando',n:'Cargando',d:'Los ocho puntos se encienden en secuencia.',dur:1.2,f:t=>{const F=pairs({r:9,R:30,ov:0}).map((d,i)=>{const s=((t-i/8)%1+1)%1,e=(1-s)**2;return D(d.x-150,d.y-150,d.r*(.75+.25*e),{tone:.35+.65*e})});return{d:F}}},
+ {id:'exito',n:'Éxito',d:'Los puntos aparecen y forman el check.',dur:2.4,f:t=>{const P=[[24,52],[36,64],[48,76],[62,58],[76,40]];
+  const o=1-eIO(cl(t,.85,1));return{d:P.map(([x,y],i)=>D(x,y,7.5*Math.min(1.12,spring(t*2.4-.1-i*.08,.35,.5))*o)),n:[[0,1,.4],[1,2,.4],[2,3,.4],[3,4,.4]],halo:t>.4&&t<.85}}},
+ {id:'error',n:'Error',d:'El par intenta fundirse y rebota.',dur:2.2,f:t=>{const ap=eIn(cl(t,.05,.3)),bo=spring(t*2.2-.66,.35,.3),gap=lerp(22,11,ap)+(t>.3?(Math.min(1.2,bo))*11:0),sh=t>.3?Math.sin(t*90)*3*Math.exp(-(t-.3)*8):0;
+  return{d:[D(50-gap+sh,50,11),D(50+gap+sh,50,11)],n:[[0,1,.5]]}}},
+ {id:'buscar',n:'Buscar',d:'La lupa recorre los datos y los amplía.',dur:3,f:t=>{const cx=46+10*Math.cos(t*TAU),cy=46+10*Math.sin(t*TAU),dd=[];
+  for(let y=14;y<=86;y+=12)for(let x=14;x<=86;x+=12){const q=Math.hypot(x-cx,y-cy),inL=q<16;dd.push(D(x,y,inL?3.6:1.8,{tone:inL?1:.45}))}
+  return{d:[...dd,D(cx+17,cy+17,4),D(cx+22,cy+22,4.6)],rings:[ring(cx,cy,17,4)]}}},
+ {id:'red',n:'Red',d:'Tres nodos se conectan uno tras otro.',dur:2.6,f:t=>{const N=[D(50,24,9),D(76,70,9),D(24,70,9)],n=[];
+  [[0,1],[1,2],[2,0]].forEach(([a,b],i)=>{const v=bump(cl(t,i*.25,i*.25+.45));if(v>.05)n.push([a,b,.12+.35*v])});N.forEach((d,i)=>d.r*=1+.15*bump(cl(t,i*.25+.2,i*.25+.45)));return{d:N,n}}},
+ {id:'seguridad',n:'Seguridad',d:'Un anillo de puntos se cierra y protege el núcleo.',dur:2.6,f:t=>{const c=spring(t*2.6-.2,.5,.6),o=1-eIO(cl(t,.85,1)),R=lerp(42,28,Math.min(1,c));
+  const ds=[D(50,50,11*(1+.08*bump(cl(t,.55,.75))))];for(let i=0;i<8;i++){const a=i/8*TAU-Math.PI/2+(1-Math.min(1,c))*.8,ap=cl(t*2.6,.1+i*.06,.3+i*.06);ds.push(D(50+R*Math.cos(a),50+R*Math.sin(a),5.2*ap*o))}return{d:ds,halo:c>.95&&t<.85}}},
+ {id:'datos',n:'Datos',d:'Las filas se llenan de abajo hacia arriba.',dur:2.8,f:t=>{const ds=[],n=[];[74,50,26].forEach((y,i)=>{const k=spring(t*2.8-.2-i*.45,.4,.55),o=1-eIO(cl(t,.86,1));
+  const P=pairAt(50,y,10,0,Math.min(1.05,k));P.forEach(p=>{p.r*=o*(k>0?1:0)});n.push([ds.length,ds.length+1,.6*(1-sm(cl(k,.7,1)))]);ds.push(...P)});return{d:ds,n}}},
+ {id:'notificacion',n:'Notificación',d:'Un pulso emite ondas tramadas.',dur:1.8,f:t=>{const R=[];for(let k=0;k<3;k++){const u=(t+k/3)%1;R.push(ring(50,50,10+u*36,2.6*(1-u),(1-u)*.9))}
+  return{d:[D(50,50,11*(1+.12*bump(cl(t,0,.2))))],rings:R}}},
+ {id:'equipo',n:'Equipo',d:'Una persona se divide en dos: el equipo crece.',dur:3,f:t=>{const k=spring(t*3-.3,.5,.6),z=eIO(cl(t,.8,1)),s=Math.min(1.05,k)*(1-z),x=17*s;
+  const hd=[D(50-x,34,lerp(11,8.5,sm(s))),D(50+x,34,lerp(11,8.5,sm(s)))],bd=[D(50-x,72,lerp(19,14.5,sm(s))),D(50+x,72,lerp(19,14.5,sm(s)))];
+  return{d:[...hd,...bd],n:[[0,1,.55*(1-sm(cl(s,.6,1)))],[2,3,.55*(1-sm(cl(s,.6,1)))]],clipB:84}}},
+ {id:'escalar',n:'Escalar',d:'Génesis en miniatura: 1 → 2 → 4 → 8.',dur:4,f:t=>{const G=t<.62?t/.62*4.6:t<.85?4.6:7+(t-.85)/.15*1.75;return fromS(genesis(G),.25)}},
+ {id:'ajustes',n:'Ajustes',d:'Los controles se mueven a ritmos distintos.',dur:3,f:t=>{const ds=[];[30,50,70].forEach((y,i)=>{for(let x=18;x<=82;x+=6)ds.push(D(x,y,1.5,{tone:.5}));
+  const kx=50+26*Math.sin(t*TAU+i*2.1);ds.push(D(kx,y,7.5))});return{d:ds}}},
+];
+
+// ---------- render a grises (luz de esfera) ----------
+const SRC=document.createElement('canvas'),sx=SRC.getContext('2d',{willReadFrequently:true});
+function shade(sc,G){SRC.width=SRC.height=G;const c=sx,k=G/100,L=225*Math.PI/180;c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,G,G);c.setTransform(k,0,0,k,0,0);
+ if(sc.clipB){c.save();c.beginPath();c.rect(0,0,100,sc.clipB);c.clip()}
+ const g=v=>{const q=Math.round(255*Math.min(1,Math.max(0,v)));return`rgb(${q},${q},${q})`};
+ if(sc.halo){c.save();c.shadowColor='rgba(255,255,255,.55)';c.shadowBlur=14*k;c.fillStyle='#444';sc.d.forEach(d=>{if(d.r>.3){c.beginPath();c.arc(d.x,d.y,d.r,0,TAU);c.fill()}});c.restore()}
+ (sc.rings||[]).forEach(r=>{if(r.w<=.1||r.tone<=.02)return;c.strokeStyle=g(.85*r.tone);c.lineWidth=r.w;c.beginPath();c.arc(r.x,r.y,Math.max(.1,r.r),0,TAU);c.stroke()});
+ (sc.n||[]).forEach(([a,b,v])=>{const A=sc.d[a],B=sc.d[b];if(!A||!B||A.r<.5||B.r<.5)return;const m=neck(A,B,v).match(/d="([^"]+)"/);if(m){c.fillStyle=g(.8*Math.min(A.tone,B.tone));c.fill(new Path2D(m[1]))}});
+ sc.d.forEach(d=>{if(d.r<=.3)return;const hx=d.x-Math.cos(L)*d.r*.4,hy=d.y-Math.sin(L)*d.r*.4,gr=c.createRadialGradient(hx,hy,d.r*.05,d.x,d.y,d.r);
+  gr.addColorStop(0,g(d.tone));gr.addColorStop(.45,g(d.tone*.86));gr.addColorStop(1,g(d.tone*.5));c.fillStyle=gr;c.beginPath();c.arc(d.x,d.y,d.r,0,TAU);c.fill()});
+ (sc.h||[]).forEach(h=>{c.fillStyle='#000';c.beginPath();c.arc(h.x,h.y,h.r,0,TAU);c.fill()});
+ if(sc.clipB)c.restore();
+ const im=c.getImageData(0,0,G,G).data,lum=new Float32Array(G*G);for(let i=0;i<G*G;i++)lum[i]=Math.min(1,Math.max(0,(im[i*4]/255-.5)*1.15+.5));return lum}
+// ---------- tramado ----------
+const bayer=n=>{let m=[[0]];while(m.length<n){const s=m.length,o=[];for(let y=0;y<2*s;y++){o.push([]);for(let x=0;x<2*s;x++)o[y].push(m[y%s][x%s]*4+[[0,2],[3,1]][y<s?0:1][x<s?0:1])}m=o}return m.map(r=>r.map(v=>(v+.5)/(n*n)))};
+const BY={bayer4:bayer(4),bayer8:bayer(8)};
+const DIFF={fs:[[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]],atkinson:[[1,0,1/8],[2,0,1/8],[-1,1,1/8],[0,1,1/8],[1,1,1/8],[0,2,1/8]]};
+function dither(lum,N,algo){const out=new Uint8Array(N*N);
+ if(BY[algo]){const M=BY[algo],n=M.length;for(let y=0;y<N;y++)for(let x=0;x<N;x++)out[y*N+x]=lum[y*N+x]>M[y%n][x%n];return out}
+ const e=Float32Array.from(lum),K=DIFF[algo];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,o=e[i]>.5?1:0,err=e[i]-o;out[i]=o;for(const[dx,dy,w]of K){const X=x+dx,Y=y+dy;if(X>=0&&X<N&&Y<N)e[Y*N+X]+=err*w}}return out}
+
+// ---------- estado y paletas ----------
+const ALGO={atkinson:'Atkinson',fs:'Floyd–Steinberg',bayer4:'Bayer 4',bayer8:'Bayer 8'},GR={32:'32',40:'40',56:'56',72:'72'};
+const PAL={bn:['Negro','#0B0B0C','#F4F4F2'],nb:['Papel','#F4F4F2','#0B0B0C'],az:['Azul','#3E5A72','#F4F4F2'],azi:['Azul tinta','#E6ECF1','#3E5A72']};
+const st={algo:'atkinson',G:40,pal:'bn'};try{Object.assign(st,JSON.parse(localStorage.getItem('axi')||'{}'))}catch(e){}
+const bits=(ic,t)=>dither(shade(ic.f(t),st.G),st.G,st.algo);
+function paint(cv,b,N){const c=cv.getContext('2d'),W=cv.width,p=W/N,[,paper,ink]=PAL[st.pal];c.fillStyle=paper;c.fillRect(0,0,W,W);c.fillStyle=ink;
+ for(let y=0;y<N;y++){let x=0;while(x<N){if(b[y*N+x]){let x2=x;while(x2<N&&b[y*N+x2])x2++;c.fillRect(Math.floor(x*p),Math.floor(y*p),Math.ceil((x2-x)*p),Math.ceil(p));x=x2}else x++}}}
+function svgOf(b,N){const[,paper,ink]=PAL[st.pal];let d='';for(let y=0;y<N;y++){let x=0;while(x<N){if(b[y*N+x]){let x2=x;while(x2<N&&b[y*N+x2])x2++;d+=`M${x} ${y}h${x2-x}v1h-${x2-x}z`;x=x2}else x++}}
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" width="${N*8}" height="${N*8}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="${paper}"/><path fill="${ink}" d="${d}"/></svg>`}
+const KEY=.5;
+
+// ---------- GIF89a de 2 colores (LZW propio, sin librerías) ----------
+function gif(ic,scale=8,fps=25){const N=st.G,W=N*scale,nf=Math.round(ic.dur*fps),dl=Math.round(100/fps),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const[,paper,ink]=PAL[st.pal],out=[];const w8=b=>out.push(b&255),w16=v=>{w8(v);w8(v>>8)},ws=s=>{for(const ch of s)w8(ch.charCodeAt(0))};
+ ws('GIF89a');w16(W);w16(W);w8(0x91);w8(0);w8(0);[...hex(paper),...hex(ink),0,0,0,0,0,0].forEach(w8);
+ w8(0x21);w8(0xFF);w8(11);ws('NETSCAPE2.0');w8(3);w8(1);w16(0);w8(0);
+ for(let f=0;f<nf;f++){const b=bits(ic,f/nf),idx=new Uint8Array(W*W);for(let y=0;y<W;y++){const row=((y/scale)|0)*N;for(let x=0;x<W;x++)idx[y*W+x]=b[row+((x/scale)|0)]}
+  w8(0x21);w8(0xF9);w8(4);w8(0);w16(dl);w8(0);w8(0);w8(0x2C);w16(0);w16(0);w16(W);w16(W);w8(0);
+  const mc=2,data=lzw(idx,mc);w8(mc);for(let i=0;i<data.length;i+=255){const n=Math.min(255,data.length-i);w8(n);for(let j=0;j<n;j++)out.push(data[i+j])}w8(0)}
+ w8(0x3B);return new Uint8Array(out)}
+function lzw(ix,mc){const clear=1<<mc,eoi=clear+1,bytes=[];let cs=mc+1,next=eoi+1,dict=new Map(),cur=0,nb=0;
+ const emit=c=>{cur|=c<<nb;nb+=cs;while(nb>=8){bytes.push(cur&255);cur>>>=8;nb-=8}};
+ emit(clear);let pre=ix[0];for(let i=1;i<ix.length;i++){const k=ix[i],key=pre*256+k,hit=dict.get(key);if(hit!==undefined){pre=hit;continue}
+  emit(pre);if(next===4096){emit(clear);dict=new Map();next=eoi+1;cs=mc+1}else{if(next>=(1<<cs))cs++;dict.set(key,next++)}pre=k}
+ emit(pre);emit(eoi);if(nb>0)bytes.push(cur&255);return bytes}
+function png(ic){const c=document.createElement('canvas');c.width=c.height=st.G*16;paint(c,bits(ic,KEY),st.G);return new Promise(r=>c.toBlob(r,'image/png'))}
+
+// ---------- descargas ----------
+let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}document.body.classList.toggle('nodl',!DL);renderBtns()})();
+async function save(ic,kind,msgEl){const name=`axelior-icono-${ic.id}-${st.pal}-${st.G}`;let data,fn;
+ if(kind==='gif'){msgEl&&(msgEl.textContent='Generando GIF…');await new Promise(r=>setTimeout(r,20));data=new Blob([gif(ic)]);fn=name+'.gif'}
+ else if(kind==='svg'){data=svgOf(bits(ic,KEY),st.G);fn=name+'.svg'}else{data=await png(ic);fn=name+'.png'}
+ if(!DL){if(kind==='svg'){try{await navigator.clipboard.writeText(data);msgEl&&(msgEl.textContent='SVG copiado al portapapeles.')}catch(e){msgEl&&(msgEl.textContent='No se pudo copiar.')}}else msgEl&&(msgEl.textContent='Las descargas no están disponibles en esta vista.');return}
+ try{await DL.save({filename:fn,data});msgEl&&(msgEl.textContent='Guardado: '+fn)}catch(e){msgEl&&(msgEl.textContent=e?.code==='declined'?'Descarga cancelada.':'No se pudo guardar ('+(e?.code||'error')+').')}}
+const btns=id=>DL?`<button class="mini p" data-dl="gif" data-id="${id}">GIF</button><button class="mini" data-dl="svg" data-id="${id}">SVG</button><button class="mini" data-dl="png" data-id="${id}">PNG</button>`:`<button class="mini" data-dl="svg" data-id="${id}">Copiar SVG</button>`;
+
+// ---------- UI ----------
+const g=document.getElementById('g');
+g.innerHTML=ICONS.map((ic,i)=>`<div class="card"><canvas width="320" height="320" data-i="${i}" role="img" aria-label="${ic.n}"></canvas><div><b>${ic.n}</b><small>${ic.d}</small></div><div class="dl" data-b="${ic.id}"></div><div class="msg" data-m="${ic.id}"></div></div>`).join('');
+function renderBtns(){document.querySelectorAll('[data-b]').forEach(el=>el.innerHTML=btns(el.dataset.b)+`<button class="mini" data-open="${el.dataset.b}">Ver</button>`);lbDL.innerHTML=cur!=null?btns(ICONS[cur].id):''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(b){const ic=ICONS.find(x=>x.id===b.dataset.id);save(ic,b.dataset.dl,b.closest('dialog')?lbM:document.querySelector(`[data-m="${ic.id}"]`))}
+ const o=e.target.closest('[data-open]');if(o)open(ICONS.findIndex(x=>x.id===o.dataset.open));const cv=e.target.closest('canvas[data-i]');if(cv)open(+cv.dataset.i)});
+const groups={algo:ALGO,G:GR,pal:Object.fromEntries(Object.entries(PAL).map(([k,v])=>[k,v[0]]))};
+function chips(){document.querySelectorAll('[data-g]').forEach(el=>{const g_=el.dataset.g==='algo2'?'algo':el.dataset.g;const lab=el.querySelector('span')?.outerHTML||'';
+ el.innerHTML=lab+Object.entries(groups[g_]).map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${String(st[g_])===k}">${g_==='pal'?`<i style="background:linear-gradient(135deg,${PAL[k][2]} 50%,${PAL[k][1]} 50%)"></i>`:''}${n}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st[g_]=g_==='G'?+b.dataset.k:b.dataset.k;try{localStorage.setItem('axi',JSON.stringify(st))}catch(_){}chips()}})}
+chips();
+let cur=null;const big=document.getElementById('big');
+function open(i){cur=(i+ICONS.length)%ICONS.length;const ic=ICONS[cur];lbN.textContent=ic.n;lbD.textContent=ic.d;big.setAttribute('aria-label',ic.n);lbM.textContent='';renderBtns();if(!lb.open)lb.showModal()}
+document.getElementById("prev").onclick=()=>open(cur-1);document.getElementById("next").onclick=()=>open(cur+1);document.getElementById("close").onclick=()=>lb.close();lb.addEventListener('close',()=>{cur=null});
+lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight')open(cur+1);if(e.key==='ArrowLeft')open(cur-1)});
+lb.addEventListener('click',e=>{if(e.target===lb)lb.close()});
+// ---------- bucle ----------
+const cvs=[...document.querySelectorAll('canvas[data-i]')],vis=new Set(),io=new IntersectionObserver(es=>es.forEach(e=>{const i=+e.target.dataset.i;e.isIntersecting?vis.add(i):vis.delete(i)}),{rootMargin:'60px'});cvs.forEach(c=>io.observe(c));
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let T=0,last=performance.now(),acc=0;
+function drawAll(){const show=cur!=null?[]:vis;cvs.forEach((cv,i)=>{if(still||vis.has(i)){const ic=ICONS[i];paint(cv,bits(ic,still?KEY:(T/ic.dur)%1),st.G)}});
+ if(cur!=null){const ic=ICONS[cur];paint(big,bits(ic,still?KEY:(T/ic.dur)%1),st.G)}}
+function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;T+=dt;acc+=dt;if(acc>=1/25){acc=0;drawAll()}requestAnimationFrame(loop)}
+ICONS.forEach((ic,i)=>paint(cvs[i],bits(ic,KEY),st.G));if(!still)requestAnimationFrame(loop);
+window.__I={ICONS,bits,gif,svgOf,st,paint};
+}</script></body></html>
