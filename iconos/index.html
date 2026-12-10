@@ -49,7 +49,7 @@ dialog::backdrop{background:rgba(0,0,0,.78)}
 <main class="g" id="g"></main>
 </div>
 <dialog id="lb"><div class="lb">
- <canvas id="big" width="640" height="640" role="img"></canvas>
+ <canvas id="big" width="720" height="720" role="img"></canvas>
  <div class="side"><h2 id="lbN"></h2><p id="lbD"></p>
   <div class="grp" data-g="algo2"></div>
   <div class="dl" id="lbDL"></div><div class="msg" id="lbM"></div>
@@ -110,7 +110,7 @@ const ICONS=[
 
 // ---------- render a grises (luz de esfera) ----------
 const SRC=document.createElement('canvas'),sx=SRC.getContext('2d',{willReadFrequently:true});
-function shade(sc,G){SRC.width=SRC.height=G;const c=sx,k=G/100,L=225*Math.PI/180;c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,G,G);c.setTransform(k,0,0,k,0,0);
+function shade(sc,G){SRC.width=SRC.height=G;const c=sx,k=G/100,L=165.648*Math.PI/180;c.setTransform(1,0,0,1,0,0);c.fillStyle='#000';c.fillRect(0,0,G,G);c.setTransform(k,0,0,k,0,0);
  if(sc.clipB){c.save();c.beginPath();c.rect(0,0,100,sc.clipB);c.clip()}
  const g=v=>{const q=Math.round(255*Math.min(1,Math.max(0,v)));return`rgb(${q},${q},${q})`};
  if(sc.halo){c.save();c.shadowColor='rgba(255,255,255,.55)';c.shadowBlur=14*k;c.fillStyle='#444';sc.d.forEach(d=>{if(d.r>.3){c.beginPath();c.arc(d.x,d.y,d.r,0,TAU);c.fill()}});c.restore()}
@@ -130,19 +130,19 @@ function dither(lum,N,algo){const out=new Uint8Array(N*N);
  const e=Float32Array.from(lum),K=DIFF[algo];for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,o=e[i]>.5?1:0,err=e[i]-o;out[i]=o;for(const[dx,dy,w]of K){const X=x+dx,Y=y+dy;if(X>=0&&X<N&&Y<N)e[Y*N+X]+=err*w}}return out}
 
 // ---------- estado y paletas ----------
-const ALGO={atkinson:'Atkinson',fs:'Floyd–Steinberg',bayer4:'Bayer 4',bayer8:'Bayer 8'},GR={32:'32',40:'40',56:'56',72:'72'};
+const ALGO={atkinson:'Atkinson',fs:'Floyd–Steinberg',bayer4:'Bayer 4',bayer8:'Bayer 8'},GR={40:'40',72:'72',96:'96',120:'120'};
 const PAL={bn:['Negro','#0B0B0C','#F4F4F2'],nb:['Papel','#F4F4F2','#0B0B0C'],az:['Azul','#3E5A72','#F4F4F2'],azi:['Azul tinta','#E6ECF1','#3E5A72']};
-const st={algo:'atkinson',G:40,pal:'bn',bg:'#F4F4F2',fg:'#0B0B0C'};try{Object.assign(st,JSON.parse(localStorage.getItem('axi')||'{}'))}catch(e){}
+const st={algo:'atkinson',G:120,pal:'bn',bg:'#F4F4F2',fg:'#0B0B0C'};try{Object.assign(st,JSON.parse(localStorage.getItem('axi2')||'{}'))}catch(e){}
 PAL.cu=['Propio',st.bg,st.fg];if(!PAL[st.pal])st.pal='bn';
 const bits=(ic,t)=>dither(shade(ic.f(t),st.G),st.G,st.algo);
 function paint(cv,b,N){const c=cv.getContext('2d'),W=cv.width,p=W/N,[,paper,ink]=PAL[st.pal];c.fillStyle=paper;c.fillRect(0,0,W,W);c.fillStyle=ink;
  for(let y=0;y<N;y++){let x=0;while(x<N){if(b[y*N+x]){let x2=x;while(x2<N&&b[y*N+x2])x2++;c.fillRect(Math.floor(x*p),Math.floor(y*p),Math.ceil((x2-x)*p),Math.ceil(p));x=x2}else x++}}}
 function svgOf(b,N){const[,paper,ink]=PAL[st.pal];let d='';for(let y=0;y<N;y++){let x=0;while(x<N){if(b[y*N+x]){let x2=x;while(x2<N&&b[y*N+x2])x2++;d+=`M${x} ${y}h${x2-x}v1h-${x2-x}z`;x=x2}else x++}}
- return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" width="${N*8}" height="${N*8}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="${paper}"/><path fill="${ink}" d="${d}"/></svg>`}
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" width="480" height="480" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="${paper}"/><path fill="${ink}" d="${d}"/></svg>`}
 const KEY=.5;
 
 // ---------- GIF89a de 2 colores (LZW propio, sin librerías) ----------
-function gif(ic,scale=8,fps=25){const N=st.G,W=N*scale,nf=Math.round(ic.dur*fps),dl=Math.round(100/fps),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+function gif(ic,scale=Math.max(2,Math.round(480/st.G)),fps=25){const N=st.G,W=N*scale,nf=Math.round(ic.dur*fps),dl=Math.round(100/fps),hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
  const[,paper,ink]=PAL[st.pal],out=[];const w8=b=>out.push(b&255),w16=v=>{w8(v);w8(v>>8)},ws=s=>{for(const ch of s)w8(ch.charCodeAt(0))};
  ws('GIF89a');w16(W);w16(W);w8(0x91);w8(0);w8(0);[...hex(paper),...hex(ink),0,0,0,0,0,0].forEach(w8);
  w8(0x21);w8(0xFF);w8(11);ws('NETSCAPE2.0');w8(3);w8(1);w16(0);w8(0);
@@ -155,7 +155,7 @@ function lzw(ix,mc){const clear=1<<mc,eoi=clear+1,bytes=[];let cs=mc+1,next=eoi+
  emit(clear);let pre=ix[0];for(let i=1;i<ix.length;i++){const k=ix[i],key=pre*256+k,hit=dict.get(key);if(hit!==undefined){pre=hit;continue}
   emit(pre);if(next===4096){emit(clear);dict=new Map();next=eoi+1;cs=mc+1}else{if(next>=(1<<cs))cs++;dict.set(key,next++)}pre=k}
  emit(pre);emit(eoi);if(nb>0)bytes.push(cur&255);return bytes}
-function png(ic){const c=document.createElement('canvas');c.width=c.height=st.G*16;paint(c,bits(ic,KEY),st.G);return new Promise(r=>c.toBlob(r,'image/png'))}
+function png(ic){const c=document.createElement('canvas');c.width=c.height=st.G*Math.max(8,Math.round(1920/st.G));paint(c,bits(ic,KEY),st.G);return new Promise(r=>c.toBlob(r,'image/png'))}
 
 // ---------- descargas ----------
 let DL=null;(async()=>{try{DL=await window.claude?.use?.('downloads')}catch(e){DL=null}document.body.classList.toggle('nodl',!DL);renderBtns()})();
@@ -185,16 +185,16 @@ document.getElementById('allG').onclick=()=>saveAll('gif');document.getElementBy
 
 // ---------- UI ----------
 const g=document.getElementById('g');
-g.innerHTML=ICONS.map((ic,i)=>`<div class="card"><canvas width="320" height="320" data-i="${i}" role="img" aria-label="${ic.n}"></canvas><div><b>${ic.n}</b><small>${ic.d}</small></div><div class="dl" data-b="${ic.id}"></div><div class="msg" data-m="${ic.id}"></div></div>`).join('');
+g.innerHTML=ICONS.map((ic,i)=>`<div class="card"><canvas width="480" height="480" data-i="${i}" role="img" aria-label="${ic.n}"></canvas><div><b>${ic.n}</b><small>${ic.d}</small></div><div class="dl" data-b="${ic.id}"></div><div class="msg" data-m="${ic.id}"></div></div>`).join('');
 function renderBtns(){document.querySelectorAll('[data-b]').forEach(el=>el.innerHTML=btns(el.dataset.b)+`<button class="mini" data-open="${el.dataset.b}">Ver</button>`);lbDL.innerHTML=cur!=null?btns(ICONS[cur].id):''}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dl]');if(b){const ic=ICONS.find(x=>x.id===b.dataset.id);save(ic,b.dataset.dl,b.closest('dialog')?lbM:document.querySelector(`[data-m="${ic.id}"]`))}
  const o=e.target.closest('[data-open]');if(o)open(ICONS.findIndex(x=>x.id===o.dataset.open));const cv=e.target.closest('canvas[data-i]');if(cv)open(+cv.dataset.i)});
 const groups={algo:ALGO,G:GR,pal:Object.fromEntries(Object.entries(PAL).map(([k,v])=>[k,v[0]]))};
 function chips(){document.querySelectorAll('[data-g]').forEach(el=>{const g_=el.dataset.g==='algo2'?'algo':el.dataset.g;const lab=el.querySelector('span')?.outerHTML||'';
  el.innerHTML=lab+Object.entries(groups[g_]).map(([k,n])=>`<button class="chip" data-k="${k}" aria-pressed="${String(st[g_])===k}">${g_==='pal'?`<i style="background:linear-gradient(135deg,${PAL[k][2]} 50%,${PAL[k][1]} 50%)"></i>`:''}${n}</button>`).join('');
- el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st[g_]=g_==='G'?+b.dataset.k:b.dataset.k;try{localStorage.setItem('axi',JSON.stringify(st))}catch(_){}chips()}});typeof syncC==='function'&&syncC()}
+ el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st[g_]=g_==='G'?+b.dataset.k:b.dataset.k;try{localStorage.setItem('axi2',JSON.stringify(st))}catch(_){}chips()}});typeof syncC==='function'&&syncC()}
 function syncC(){const[,b,f]=PAL[st.pal];cBg.value=b.toLowerCase();cFg.value=f.toLowerCase()}
-function setC(b,f){st.bg=b;st.fg=f;PAL.cu=['Propio',b,f];st.pal='cu';try{localStorage.setItem('axi',JSON.stringify(st))}catch(_){}chips()}
+function setC(b,f){st.bg=b;st.fg=f;PAL.cu=['Propio',b,f];st.pal='cu';try{localStorage.setItem('axi2',JSON.stringify(st))}catch(_){}chips()}
 const cBg=document.getElementById('cBg'),cFg=document.getElementById('cFg');
 cBg.oninput=()=>setC(cBg.value,cFg.value);cFg.oninput=()=>setC(cBg.value,cFg.value);
 document.getElementById('cSw').onclick=()=>setC(cFg.value,cBg.value);
