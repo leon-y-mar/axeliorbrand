@@ -10,7 +10,7 @@ button{padding:10px;border:0;border-radius:6px;background:#fff;color:#0F1A24;fon
 <h3 style="margin:0">Isotipo · N pares</h3>
 <div id="ctl"></div>
 <label><span>guía circular</span><input type=checkbox id=gd checked></label>
-<button id="dl">Descargar SVG</button>
+<button id="dl">Copiar SVG</button>
 </aside>
 <main><svg id="s" viewBox="0 0 400 400" width="420" height="420"></svg></main>
 <script>
@@ -24,7 +24,7 @@ function draw(){let o='';const sep=2*v.r*(1-v.overlap),d=2*Math.asin(Math.min(1,
  const g=document.getElementById('gd')?.checked?`<circle cx="200" cy="200" r="${v.R+v.r}" fill="none" stroke="#fff" stroke-opacity=".3" stroke-dasharray="3 4"/>`:'';
  s.innerHTML=g+`<g fill="#fff">${o}</g>`;}
 gd.onchange=draw;ctl.oninput=e=>{const k=e.target.id.slice(1);v[k]=+e.target.value;document.getElementById('o'+k).textContent=v[k];draw()};
-dl.onclick=()=>{const c=s.cloneNode(true);c.querySelector('circle[fill=none]')?.remove();const b=new Blob([c.outerHTML.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg"')],{type:'image/svg+xml'});
- const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`isotipo-${v.n}pares.svg`;a.click()};
+dl.onclick=()=>{const c=s.cloneNode(true);c.querySelector('circle[fill=none]')?.remove();c.setAttribute('xmlns','http://www.w3.org/2000/svg');
+ navigator.clipboard.writeText(c.outerHTML).then(()=>{dl.textContent='Copiado — pégalo en Figma';setTimeout(()=>dl.textContent='Copiar SVG',1400)}).catch(()=>dl.textContent='No se pudo copiar')};
 draw();
 </script></body></html>
