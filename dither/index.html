@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axelior · Dither</title>
+<meta name="claude:search" content="Versión con efecto dither del isotipo Axelior: los cuatro pares de puntos con luz de esfera, tramados con Atkinson, Floyd–Steinberg o Bayer, en blanco y negro o azul gris. Tiene controles de resolución, luz, contraste y animación, presets y copia del resultado como SVG pixelado, al estilo de gráficos de Macintosh clásico o de pantallas de 1 bit.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: herramienta de 1 bit, precisa · IDEA: una pantalla monocromática de los 80 tramando el isotipo · PICTURE: el logo tramado, grande · COLOUR+TYPE: negro, blanco, azul gris; Inter Tight · LAYOUT: lienzo grande + columna de controles, presets abajo */
+:root{color-scheme:dark;--bg:#0B0B0C;--line:#232527;--mute:#8a8f94}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#F4F4F2;font:15px/1.45 "Inter Tight",Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1280px;margin:0 auto;padding:24px max(3vw,16px) 48px}
+h1{margin:0 0 18px;font-size:clamp(26px,3vw,34px);font-weight:600;letter-spacing:-.02em}
+.main{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;align-items:start}
+#view{display:block;width:100%;max-width:min(100%,calc(100vh - 140px));aspect-ratio:1;image-rendering:pixelated;border-radius:4px}
+.ctl{display:flex;flex-direction:column;gap:18px}
+.ctl h4{margin:0 0 8px;font-size:12px;font-weight:500;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:transparent;border:1px solid #34383c;color:#F4F4F2;border-radius:999px;min-height:36px;padding:0 12px;font:500 13px "Inter Tight",system-ui;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.chip[aria-pressed=true]{background:#F4F4F2;color:#0B0B0C;border-color:#F4F4F2}
+.chip i{width:14px;height:14px;border-radius:3px;display:inline-block;border:1px solid #555}
+.chip:focus-visible,input:focus-visible,.btn:focus-visible,.pre:focus-visible{outline:2px solid #fff;outline-offset:2px}
+label.sl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;font-size:13px;color:#cfd3d6}
+label.sl input{grid-column:1/-1;width:100%;accent-color:#F4F4F2;height:26px}
+label.sl output{font:12px ui-monospace,Menlo,monospace;color:var(--mute)}
+.btn{background:#F4F4F2;color:#0B0B0C;border:0;border-radius:8px;min-height:44px;padding:0 16px;font:600 14px "Inter Tight",system-ui;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.note{font-size:12px;color:var(--mute);margin:0}
+.presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-top:28px}
+.pre{background:none;border:0;padding:0;color:#cfd3d6;font:12px "Inter Tight",system-ui;text-align:left;cursor:pointer}
+.pre canvas{display:block;width:100%;aspect-ratio:1;image-rendering:pixelated;border-radius:4px;margin-bottom:6px;outline:1px solid transparent}
+.pre:hover canvas{outline-color:#555}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.presets{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body>
+<div class="wrap">
+<h1>Axelior · Dither</h1>
+<div class="main">
+ <canvas id="view" width="800" height="800" role="img" aria-label="Isotipo Axelior con efecto dither"></canvas>
+ <div class="ctl">
+  <div><h4>Algoritmo</h4><div class="chips" data-g="algo"></div></div>
+  <div><h4>Fuente</h4><div class="chips" data-g="src"></div></div>
+  <div><h4>Color</h4><div class="chips" data-g="pal"></div></div>
+  <label class="sl">Resolución<output id="oN"></output><input type="range" id="N" min="40" max="220" step="2"></label>
+  <label class="sl">Luz<output id="oL"></output><input type="range" id="L" min="0" max="360" step="1"></label>
+  <label class="sl">Contraste<output id="oK"></output><input type="range" id="K" min="0.5" max="2" step="0.05"></label>
+  <div class="chips"><button class="chip" data-t="halo">Halo</button><button class="chip" data-t="field">Campo</button><button class="chip" data-t="anim">Animar</button></div>
+  <div class="row"><button class="btn" id="copy">Copiar SVG</button><span class="note" id="msg"></span></div>
+  <p class="note">El SVG es 1 bit: un solo trazado con píxeles cuadrados, listo para pegar en Figma.</p>
+ </div>
+</div>
+<div class="presets" id="presets"></div>
+</div>
+<script src="mark.js"></script><script src="core.js"></script>
+<script>{
+// ---------- estado ----------
+const ALGO={atkinson:'Atkinson',fs:'Floyd–Steinberg',bayer8:'Bayer 8×8',bayer4:'Bayer 4×4',thr:'Umbral'};
+const SRC={iso:'Isotipo',axel:'Humano + Axel',splash:'Splash',latido:'Latido'};
+const PAL={bn:['Negro','#0B0B0C','#F4F4F2'],nb:['Papel','#F4F4F2','#0B0B0C'],az:['Azul','#3E5A72','#F4F4F2'],azi:['Azul tinta','#E6ECF1','#3E5A72']};
+const st={algo:'atkinson',src:'iso',pal:'bn',N:120,L:225,K:1.15,halo:true,field:false,anim:true,t:0};
+try{Object.assign(st,JSON.parse(localStorage.getItem('axd')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('axd',JSON.stringify({...st,t:0}))}catch(e){}};
+
+// ---------- fuente en escala de grises (luz de esfera) ----------
+const SPLASH_AXEL={d:FINAL.map(f=>({...f})),n:[],h:FINAL.filter(f=>f.j).map(f=>({x:f.x,y:f.y,r:f.r*.56}))};
+function source(s,t){if(s.src==='iso')return{d:FINAL,n:[],h:[]};if(s.src==='axel')return SPLASH_AXEL;
+ if(s.src==='splash')return splashLoop(t%SPLASH_DUR);return SC.find(x=>x.id==='loading').fn(t%1.8,{})}
+const SRCC=document.createElement('canvas'),sx=SRCC.getContext('2d',{willReadFrequently:true});
+function shade(s,N,t){SRCC.width=SRCC.height=N;const c=sx,k=N/400,L=s.L*Math.PI/180,S=source(s,t);
+ c.setTransform(1,0,0,1,0,0);
+ if(s.field){const g=c.createRadialGradient(N/2,N/2,0,N/2,N/2,N*.62);g.addColorStop(0,'#3a3a3a');g.addColorStop(1,'#000');c.fillStyle=g}else c.fillStyle='#000';
+ c.fillRect(0,0,N,N);c.setTransform(k,0,0,k,0,0);
+ // ligera reducción para dejar aire alrededor
+ c.translate(200,200);c.scale(.82,.82);c.translate(-200,-200);
+ if(s.halo){c.save();c.shadowColor='rgba(255,255,255,.4)';c.shadowBlur=70*k;c.fillStyle='#555';S.d.forEach(d=>{c.beginPath();c.arc(d.x,d.y,d.r,0,TAU);c.fill()});c.restore()}
+ S.n.forEach(([a,b,v])=>{const m=neck(S.d[a],S.d[b],v).match(/d="([^"]+)"/);if(m){c.fillStyle='#b8b8b8';c.fill(new Path2D(m[1]))}});
+ S.d.forEach(d=>{if(d.r<=.2)return;const hx=d.x-Math.cos(L)*d.r*.42,hy=d.y-Math.sin(L)*d.r*.42;
+  const g=c.createRadialGradient(hx,hy,d.r*.05,d.x,d.y,d.r);g.addColorStop(0,'#fff');g.addColorStop(.35,'#d6d6d6');g.addColorStop(.75,'#7a7a7a');g.addColorStop(1,'#3c3c3c');
+  c.fillStyle=g;c.beginPath();c.arc(d.x,d.y,d.r,0,TAU);c.fill()});
+ S.h.forEach(h=>{c.fillStyle='#000';c.beginPath();c.arc(h.x,h.y,h.r,0,TAU);c.fill();
+  const g=c.createRadialGradient(h.x+Math.cos(L)*h.r*.3,h.y+Math.sin(L)*h.r*.3,0,h.x,h.y,h.r);g.addColorStop(0,'rgba(255,255,255,.0)');g.addColorStop(1,'rgba(255,255,255,.18)');c.fillStyle=g;c.fill()});
+ const im=c.getImageData(0,0,N,N).data,lum=new Float32Array(N*N);
+ for(let i=0;i<N*N;i++){let v=im[i*4]/255;v=(v-.5)*s.K+.5;lum[i]=Math.min(1,Math.max(0,v))}return lum}
+
+// ---------- dithering ----------
+const bayer=n=>{let m=[[0]];while(m.length<n){const s=m.length,o=[];for(let y=0;y<2*s;y++){o.push([]);for(let x=0;x<2*s;x++){const q=m[y%s][x%s]*4;o[y].push(q+[[0,2],[3,1]][y<s?0:1][x<s?0:1])}}m=o}return m.map(r=>r.map(v=>(v+.5)/(n*n)))};
+const B8=bayer(8),B4=bayer(4);
+// Atkinson (Bill Atkinson, MacPaint 1984): difunde solo 6/8 del error → negros y blancos más limpios
+const DIFF={fs:[[1,0,7/16],[-1,1,3/16],[0,1,5/16],[1,1,1/16]],atkinson:[[1,0,1/8],[2,0,1/8],[-1,1,1/8],[0,1,1/8],[1,1,1/8],[0,2,1/8]]};
+function dither(lum,N,algo){const out=new Uint8Array(N*N);
+ if(algo==='thr'){for(let i=0;i<N*N;i++)out[i]=lum[i]>.5;return out}
+ if(algo.startsWith('bayer')){const M=algo==='bayer8'?B8:B4,n=M.length;for(let y=0;y<N;y++)for(let x=0;x<N;x++)out[y*N+x]=lum[y*N+x]>M[y%n][x%n];return out}
+ const e=Float32Array.from(lum),K=DIFF[algo];
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x,o=e[i]>.5?1:0,err=e[i]-o;out[i]=o;
+  for(const[dx,dy,w]of K){const X=x+dx,Y=y+dy;if(X>=0&&X<N&&Y<N)e[Y*N+X]+=err*w}}return out}
+
+function frame(s,t){const N=s.N;return{N,bits:dither(shade(s,N,t),N,s.algo)}}
+function paint(cv,{N,bits},pal){const c=cv.getContext('2d'),W=cv.width,p=W/N,[,paper,ink]=PAL[pal];c.fillStyle=paper;c.fillRect(0,0,W,W);c.fillStyle=ink;
+ for(let y=0;y<N;y++){let x=0;while(x<N){if(bits[y*N+x]){let x2=x;while(x2<N&&bits[y*N+x2])x2++;c.fillRect(Math.floor(x*p),Math.floor(y*p),Math.ceil((x2-x)*p),Math.ceil(p));x=x2}else x++}}}
+function toSVG({N,bits},pal){const[,paper,ink]=PAL[pal];let d='';
+ for(let y=0;y<N;y++){let x=0;while(x<N){if(bits[y*N+x]){let x2=x;while(x2<N&&bits[y*N+x2])x2++;d+=`M${x} ${y}h${x2-x}v1h-${x2-x}z`;x=x2}else x++}}
+ return`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${N} ${N}" width="${N*4}" height="${N*4}" shape-rendering="crispEdges"><rect width="${N}" height="${N}" fill="${paper}"/><path fill="${ink}" d="${d}"/></svg>`}
+
+// ---------- UI ----------
+const groups={algo:ALGO,src:SRC,pal:Object.fromEntries(Object.entries(PAL).map(([k,v])=>[k,v[0]]))};
+document.querySelectorAll('[data-g]').forEach(el=>{const g=el.dataset.g;el.innerHTML=Object.entries(groups[g]).map(([k,n])=>`<button class="chip" data-k="${k}">${g==='pal'?`<i style="background:linear-gradient(135deg,${PAL[k][2]} 50%,${PAL[k][1]} 50%)"></i>`:''}${n}</button>`).join('');
+ el.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;st[g]=b.dataset.k;sync()}});
+document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{st[b.dataset.t]=!st[b.dataset.t];sync()});
+[['N','oN',v=>`${v}×${v}`],['L','oL',v=>`${v}°`],['K','oK',v=>(+v).toFixed(2)]].forEach(([id,o,f])=>{const el=document.getElementById(id);el.oninput=()=>{st[id]=+el.value;sync()};el._f=f;el._o=o});
+function sync(){document.querySelectorAll('[data-g]').forEach(el=>el.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',st[el.dataset.g]===b.dataset.k)));
+ document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',!!st[b.dataset.t]));
+ ['N','L','K'].forEach(id=>{const el=document.getElementById(id);el.value=st[id];document.getElementById(el._o).textContent=el._f(st[id])});save();draw()}
+let cur=null;const view=document.getElementById('view');
+function draw(){cur=frame(st,st.t);paint(view,cur,st.pal)}
+copy.onclick=()=>{navigator.clipboard.writeText(toSVG(cur,st.pal)).then(()=>{msg.textContent='Copiado. Pégalo en Figma.';setTimeout(()=>msg.textContent='',1800)}).catch(()=>msg.textContent='No se pudo copiar.')};
+
+// presets
+const PRE=[
+ ['Mac 1984',{algo:'atkinson',src:'iso',pal:'nb',N:96,L:225,K:1.2,halo:false,field:false}],
+ ['Pantalla nocturna',{algo:'atkinson',src:'iso',pal:'bn',N:120,L:225,K:1.15,halo:true,field:false}],
+ ['Trama azul',{algo:'bayer8',src:'iso',pal:'az',N:128,L:200,K:1.1,halo:true,field:true}],
+ ['Humano + Axel',{algo:'fs',src:'axel',pal:'bn',N:140,L:240,K:1.2,halo:true,field:false}],
+ ['Grano fino',{algo:'fs',src:'iso',pal:'azi',N:200,L:215,K:1.05,halo:true,field:true}],
+ ['Bloque',{algo:'bayer4',src:'iso',pal:'bn',N:56,L:225,K:1.3,halo:true,field:false}]];
+presets.innerHTML=PRE.map(([n],i)=>`<button class="pre" data-i="${i}"><canvas width="240" height="240"></canvas>${n}</button>`).join('');
+presets.querySelectorAll('.pre').forEach((b,i)=>{paint(b.querySelector('canvas'),frame({...st,...PRE[i][1]},5.5),PRE[i][1].pal);b.onclick=()=>{Object.assign(st,PRE[i][1]);sync()}});
+
+// animación: la luz orbita; Splash y Latido corren su tiempo
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;let last=performance.now(),acc=0;
+function loop(now){const dt=Math.max(0,Math.min(.05,(now-last)/1000));last=now;
+ if(st.anim&&!still){st.t+=dt;if(st.src==='iso'||st.src==='axel'){st.L=(st.L+dt*40)%360;document.getElementById('L').value=st.L;oL.textContent=Math.round(st.L)+'°'}
+  acc+=dt;if(acc>1/30){acc=0;draw()}}
+ requestAnimationFrame(loop)}
+sync();requestAnimationFrame(loop);
+window.__D={frame,toSVG,paint,PRE,st};
+}</script></body></html>
