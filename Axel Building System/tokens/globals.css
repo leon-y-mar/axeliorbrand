@@ -1,0 +1,139 @@
+/* Axel Building System — tokens para shadcn/ui (Tailwind v4).
+ * Generado desde Figma (colecciones Primitives / Theme / Size). No editar a mano los hex: cambiar primitivos.
+ * Nota a11y: texto sobre --primary usa --primary-foreground (#1E0A3C, 5.8:1). Blanco sobre #B371FF = 3.1:1 (falla AA).
+ */
+
+:root {
+  --font-sans: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius: 0.625rem; /* lg = 10px; sm 6 · md 8 · xl 14 */
+
+  --background: #FFFFFF;
+  --foreground: #09090B;
+  --card: #FFFFFF;
+  --card-foreground: #09090B;
+  --popover: #FFFFFF;
+  --popover-foreground: #09090B;
+  --primary: #B371FF;
+  --primary-foreground: #1E0A3C;
+  --primary-hover: #9A4FF0;
+  --primary-subtle: #F7F0FF;
+  --primary-text: #7A2EDB;
+  --secondary: #F4F4F5;
+  --secondary-foreground: #18181B;
+  --muted: #F4F4F5;
+  --muted-foreground: #71717A;
+  --accent: #F7F0FF;
+  --accent-foreground: #42167A;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --success: #15803D;
+  --success-subtle: #F0FDF4;
+  --warning: #B45309;
+  --warning-subtle: #FFFBEB;
+  --info: #1D4ED8;
+  --info-subtle: #EFF6FF;
+  --border: #E4E4E7;
+  --input: #D4D4D8;
+  --ring: #B371FF;
+  --sidebar: #FAFAFA;
+  --sidebar-foreground: #09090B;
+  --sidebar-accent: #F4F4F5;
+  --sidebar-border: #E4E4E7;
+  --chart-1: #B371FF;
+  --chart-2: #14B8A6;
+  --chart-3: #0EA5E9;
+  --chart-4: #F97316;
+  --chart-5: #EC4899;
+  --overlay: rgb(9 9 11 / 0.5);
+}
+
+.dark {
+  --background: #09090B;
+  --foreground: #FAFAFA;
+  --card: #18181B;
+  --card-foreground: #FAFAFA;
+  --popover: #18181B;
+  --popover-foreground: #FAFAFA;
+  --primary: #B371FF;
+  --primary-foreground: #1E0A3C;
+  --primary-hover: #BD86FF;
+  --primary-subtle: #1E0A3C;
+  --primary-text: #C99BFF;
+  --secondary: #27272A;
+  --secondary-foreground: #FAFAFA;
+  --muted: #27272A;
+  --muted-foreground: #A1A1AA;
+  --accent: #27272A;
+  --accent-foreground: #FAFAFA;
+  --destructive: #DC2626;
+  --destructive-foreground: #FFFFFF;
+  --success: #4ADE80;
+  --success-subtle: #052E16;
+  --warning: #FBBF24;
+  --warning-subtle: #451A03;
+  --info: #60A5FA;
+  --info-subtle: #172554;
+  --border: #27272A;
+  --input: #3F3F46;
+  --ring: #BD86FF;
+  --sidebar: #18181B;
+  --sidebar-foreground: #FAFAFA;
+  --sidebar-accent: #27272A;
+  --sidebar-border: #27272A;
+  --chart-1: #BD86FF;
+  --chart-2: #14B8A6;
+  --chart-3: #0EA5E9;
+  --chart-4: #F97316;
+  --chart-5: #EC4899;
+}
+
+@theme inline {
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 10px;
+  --radius-xl: 14px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-primary-text: var(--primary-text);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+/* Focus ring estándar: borde --ring + anillo 3px --ring al 50% */
+@layer base {
+  :focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--ring) 50%, transparent); }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+}
