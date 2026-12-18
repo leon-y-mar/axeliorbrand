@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Axelior AI · Home — 3 propuestas</title>
+<meta name="claude:search" content="Tres propuestas de página de inicio para Axelior AI, un centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps. Se cambia entre las direcciones Mosaico (clara, editorial), Señal (oscura, técnica) y Bloques (color pleno), en vista escritorio o móvil, y se puntúan lado a lado. Identidad violeta con mosaicos de píxeles e iconos animados en trama de 1 bit.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ---------- chrome del evaluador ---------- */
+:root{color-scheme:light;--evh:60px;--v:#B371FF}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:130px}
+body{margin:0;background:#E9E6EF;color:#17121F;font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit}
+:focus-visible{outline:2px solid #7F35E6;outline-offset:2px}
+.ev{position:sticky;top:0;z-index:60;height:var(--evh);background:#0F0C14;color:#F3F0F7;display:flex;align-items:center;gap:12px;padding:0 16px;overflow-x:auto}
+.ev b{font-weight:600;white-space:nowrap;display:flex;align-items:center;gap:8px;margin-right:8px}
+.ev [data-mark]{width:20px;height:20px;color:var(--v);display:inline-block}
+.seg{display:flex;gap:4px;background:#1C1724;border-radius:999px;padding:4px;flex:none}
+.seg button{border:0;background:none;color:#B9B1C6;border-radius:999px;min-height:36px;padding:0 14px;cursor:pointer;white-space:nowrap;font-size:14px}
+.seg button[aria-pressed=true]{background:#F3F0F7;color:#0F0C14}
+.ev .sp{flex:1}
+.stage{padding:20px 12px 60px}
+.frame{container:site/inline-size;margin:0 auto;max-width:1440px;background:#fff;border-radius:14px;overflow:clip;box-shadow:0 1px 0 rgba(0,0,0,.06),0 20px 60px -30px rgba(30,10,60,.35);transition:max-width .35s ease}
+.frame.m{max-width:390px}
+.site{display:none}.site.on{display:block}
+#comparar{display:none}#comparar.on{display:block}
+[data-mark]{display:inline-block;flex:none}[data-mark] svg{display:block;width:100%;height:100%}
+canvas[data-ax]{image-rendering:pixelated;display:block}
+canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+.wrap{max-width:1240px;margin:0 auto;padding:0 40px}
+@container site (max-width:760px){.wrap{padding:0 20px}}
+.note{font-size:13px;opacity:.75}
+.hide{display:none!important}
+/* botones de la web (base) */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;font-weight:500;font-size:15px;text-decoration:none;border:1px solid transparent;cursor:pointer;white-space:nowrap}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+form label{display:block;font-size:14px;font-weight:500;margin-bottom:6px}
+form input,form textarea{width:100%;font-size:16px;border-radius:10px;padding:12px 14px;min-height:46px}
+form textarea{min-height:110px;resize:vertical}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.fgrid .full{grid-column:1/-1}
+@container site (max-width:560px){.fgrid{grid-template-columns:minmax(0,1fr)}}
+
+/* =========================================================
+   A · MOSAICO — claro, editorial (Cohere · Notion)
+   ========================================================= */
+.pA{--ink:#17121F;--mut:#5B5466;--lav:#F3EBFF;--sky:#DCEEFF;--line:#E7E2EE;background:#fff;color:var(--ink);font-family:Geist,system-ui,sans-serif}
+.pA header{position:sticky;top:var(--evh);z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pA .hd{display:flex;align-items:center;gap:28px;height:68px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:18px;letter-spacing:-.01em;text-decoration:none;color:inherit;white-space:nowrap}
+.logo [data-mark]{width:26px;height:26px}
+.pA .logo [data-mark]{color:var(--v)}
+.nav{display:flex;gap:26px;flex:1}
+.nav a{color:inherit;text-decoration:none;font-size:15px;opacity:.8}.nav a:hover{opacity:1}
+@container site (max-width:900px){.nav{display:none}.hd .sp2{flex:1}}
+@container site (max-width:480px){.hd{gap:12px}.hd .btn{padding:0 14px;font-size:14px;min-height:44px}.hd .btn .lg{display:none}}
+.pA .b1{background:var(--ink);color:#fff}.pA .b1:hover{background:#2E2638}
+.pA .b2{border-color:#D8D0E4;color:var(--ink);background:#fff}.pA .b2:hover{border-color:var(--ink)}
+.pA .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:48px;align-items:center;padding-block:72px 80px}
+.pA h1{font-size:clamp(40px,5.4cqi,68px);line-height:1.02;letter-spacing:-.035em;font-weight:500;margin:0 0 22px}
+.pA .lead{font-size:19px;line-height:1.5;color:var(--mut);max-width:34em;margin:0 0 30px}
+.pA .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.pA .doms{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.pA .doms span{font-size:14px;padding:6px 12px;border-radius:999px;background:var(--lav);color:#4A1F8C}
+.pA .art{position:relative;aspect-ratio:1/1;background:var(--sky);border-radius:22px;overflow:hidden;display:grid;place-items:center}
+.pA .art canvas[data-ax]{width:62%;height:auto;aspect-ratio:1;position:relative}
+.pA .art figcaption{position:absolute;left:18px;bottom:16px;font-size:13px;color:#2B4A6B;background:rgba(255,255,255,.8);padding:6px 10px;border-radius:999px}
+@container site (max-width:860px){.pA .hero{grid-template-columns:minmax(0,1fr);padding-block:44px 56px;gap:32px}}
+.pA section{padding:96px 0}
+.pA h2{font-size:clamp(30px,3.6cqi,46px);line-height:1.06;letter-spacing:-.03em;font-weight:500;margin:0 0 16px;max-width:18em}
+.pA .sub{font-size:18px;color:var(--mut);max-width:38em;margin:0 0 48px}
+.pA .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
+.pA .step{padding:28px 28px 8px 0;position:relative}
+.pA .step+.step{padding-left:28px;border-left:1px solid var(--line)}
+.pA .step canvas{width:84px;height:84px;margin-bottom:18px}
+.pA .step h3{font-size:22px;font-weight:500;letter-spacing:-.02em;margin:0 0 8px}
+.pA .step p{margin:0;color:var(--mut)}
+.pA .step small{display:block;color:#6A3BC0;font-size:14px;margin-bottom:6px;font-weight:500}
+@container site (max-width:760px){.pA .steps{grid-template-columns:minmax(0,1fr)}.pA .step+.step{padding-left:0;border-left:0;border-top:1px solid var(--line)}}
+.pA .band{position:relative;margin-top:72px;background:var(--lav);border-radius:22px;overflow:hidden;padding:56px 48px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}
+.pA .band h3{font-size:clamp(26px,3cqi,38px);line-height:1.08;letter-spacing:-.025em;font-weight:500;margin:0 0 12px;position:relative}
+.pA .band p{position:relative;margin:0 0 22px;color:#463E52;max-width:30em}
+.pA .band .ax{position:relative;justify-self:end;width:min(260px,100%);aspect-ratio:1}
+.pA .band .ax canvas{width:100%;height:100%}
+@container site (max-width:760px){.pA .band{grid-template-columns:minmax(0,1fr);padding:36px 24px}.pA .band .ax{justify-self:start;width:160px}}
+.pA .logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pA .logos div{height:96px;display:grid;place-items:center;color:#A39BAF;font-size:14px;border-right:1px solid var(--line)}
+.pA .logos div:last-child{border-right:0}
+@container site (max-width:760px){.pA .logos{grid-template-columns:repeat(2,minmax(0,1fr))}.pA .logos div{border-bottom:1px solid var(--line)}}
+.pA .quote{margin-top:28px;display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px;align-items:end;padding:36px;border-radius:16px;background:#FAF8FD}
+.pA .quote p{font-size:24px;line-height:1.3;letter-spacing:-.015em;margin:0;color:#8E869B}
+@container site (max-width:760px){.pA .quote{grid-template-columns:minmax(0,1fr)}}
+.pA .svc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pA .card{border:1px solid var(--line);border-radius:20px;padding:28px;display:grid;grid-template-columns:96px minmax(0,1fr);gap:24px;transition:border-color .2s}
+.pA .card:hover{border-color:var(--v)}
+.pA .card .ic{width:96px;height:96px;border-radius:14px;background:var(--lav);display:grid;place-items:center}
+.pA .card .ic canvas{width:80px;height:80px}
+.pA .card h3{font-size:22px;font-weight:500;margin:0 0 6px;letter-spacing:-.02em}
+.pA .card p{margin:0 0 14px;color:var(--mut)}
+.pA .card ul{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:6px}
+.pA .card li{font-size:13px;padding:4px 10px;border:1px solid var(--line);border-radius:999px}
+@container site (max-width:860px){.pA .svc{grid-template-columns:minmax(0,1fr)}.pA .card{grid-template-columns:minmax(0,1fr)}}
+.pA .contact{position:relative;background:var(--v);overflow:hidden;padding:110px 0}
+.pA .contact .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;align-items:center}
+.pA .contact h2{color:#1A0B2E}
+.pA .contact .sub{color:#2A1446;margin:0}
+.pA .contact form{background:#fff;border-radius:20px;padding:28px;box-shadow:0 30px 60px -30px rgba(40,10,80,.45)}
+.pA form input,.pA form textarea{border:1px solid #DDD5E8;background:#fff;color:var(--ink)}
+.pA .contact .b1{width:100%;margin-top:16px}
+@container site (max-width:860px){.pA .contact .wrap{grid-template-columns:minmax(0,1fr)}.pA .contact{padding:72px 0}}
+.pA footer{padding:56px 0 40px;border-top:1px solid var(--line)}
+.ft{display:grid;grid-template-columns:minmax(0,2fr) repeat(3,minmax(0,1fr));gap:24px}
+.ft h4{font-size:14px;margin:0 0 10px;font-weight:600}
+.ft a{display:block;color:inherit;opacity:.72;text-decoration:none;font-size:14px;padding:3px 0}.ft a:hover{opacity:1}
+.fb{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:40px;font-size:13px;opacity:.65}
+@container site (max-width:760px){.ft{grid-template-columns:repeat(2,minmax(0,1fr))}.ft>div:first-child{grid-column:1/-1}}
+.msg{font-size:14px;min-height:20px;margin-top:10px}
+
+/* =========================================================
+   B · SEÑAL — oscuro, técnico (Cohere dark · Linear · slide 5)
+   ========================================================= */
+.pB{--bg:#0C0A10;--sf:#15121B;--line:#2A2433;--tx:#F3F0F7;--mut:#A79FB4;background:var(--bg);color:var(--tx);font-family:Geist,system-ui,sans-serif}
+.pB .mono{font-family:"Geist Mono",ui-monospace,monospace}
+.pB header{position:sticky;top:var(--evh);z-index:20;background:rgba(12,10,16,.85);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.pB .hd{display:flex;align-items:center;gap:28px;height:64px}
+.pB .logo [data-mark]{color:var(--v)}
+.pB .b1{background:var(--v);color:#14081F;font-weight:600}.pB .b1:hover{background:#C795FF}
+.pB .b2{border-color:#3A3345;color:var(--tx)}.pB .b2:hover{border-color:var(--v)}
+.pB .hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.pB .hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:center;padding-top:80px;padding-bottom:150px}
+.pB .status{display:inline-flex;align-items:center;gap:10px;font-size:14px;color:#D7C2FF;background:#1B1424;border:1px solid #33284A;border-radius:999px;padding:6px 14px 6px 8px;margin-bottom:26px}
+.pB .status canvas{width:22px;height:22px}
+.pB h1{font-size:clamp(40px,5.6cqi,72px);line-height:1;letter-spacing:-.04em;font-weight:500;margin:0 0 22px}
+.pB h1 em{font-style:normal;color:var(--mut)}
+.pB .lead{font-size:19px;color:var(--mut);max-width:32em;margin:0 0 30px}
+.pB .ctas{display:flex;gap:12px;flex-wrap:wrap}
+.pB .orb{position:relative;aspect-ratio:1;max-width:520px;justify-self:end;width:100%}
+.pB .orb canvas{width:100%;height:100%}
+.pB .orb span{position:absolute;font-size:13px;color:var(--mut);background:var(--sf);border:1px solid var(--line);padding:5px 10px;border-radius:8px}
+.pB .floor{top:auto!important;height:120px!important}
+@container site (max-width:860px){.pB .hero .wrap{grid-template-columns:minmax(0,1fr);padding-top:48px;padding-bottom:120px}.pB .orb{justify-self:center;max-width:340px}}
+.pB section{padding:100px 0;border-bottom:1px solid var(--line)}
+.pB h2{font-size:clamp(30px,3.8cqi,48px);line-height:1.05;letter-spacing:-.03em;font-weight:500;margin:0 0 16px;max-width:17em}
+.pB .sub{font-size:18px;color:var(--mut);max-width:38em;margin:0 0 48px}
+.pB .loop{display:grid;grid-template-columns:minmax(0,1fr) 280px minmax(0,1fr);gap:24px;align-items:center}
+.pB .loop .mid{display:grid;place-items:center;text-align:center;gap:6px}
+.pB .loop .mid canvas{width:240px;height:240px}
+.pB .loop .mid small{color:var(--mut);font-size:14px}
+.pB .col{display:grid;gap:16px}
+.pB .tile{background:var(--sf);border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.pB .tile h3{margin:0 0 6px;font-size:20px;font-weight:500;letter-spacing:-.015em;display:flex;align-items:center;gap:10px}
+.pB .tile .tg{margin-bottom:10px}.pB .tile .tg i{font-style:normal;font-size:13px;color:#14081F;background:var(--v);border-radius:6px;padding:1px 7px;font-weight:600}
+.pB .tile p{margin:0;color:var(--mut)}
+@container site (max-width:900px){.pB .loop{grid-template-columns:minmax(0,1fr)}.pB .loop .mid{order:-1}}
+.pB .debt{margin-top:56px;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:26px 28px;border:1px dashed #4A3D60;border-radius:16px}
+.pB .debt p{margin:0;font-size:20px;letter-spacing:-.01em}
+.pB .logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.pB .logos div{height:84px;display:grid;place-items:center;color:#6E6679;font-size:14px;border:1px solid var(--line);border-radius:12px;background:var(--sf)}
+@container site (max-width:760px){.pB .logos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pB .svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.pB .svc article{padding:28px 24px 30px;border-right:1px solid var(--line);transition:background .25s}
+.pB .svc article:last-child{border-right:0}
+.pB .svc article:hover{background:#17121F}
+.pB .svc canvas{width:100%;max-width:150px;aspect-ratio:1;margin:0 0 22px}
+.pB .svc h3{margin:0 0 8px;font-size:22px;font-weight:500;letter-spacing:-.02em}
+.pB .svc p{margin:0 0 16px;color:var(--mut);font-size:15px}
+.pB .svc ul{margin:0;padding:0;list-style:none;font-size:14px;color:#CFC6DC}
+.pB .svc li{padding:7px 0;border-top:1px solid var(--line)}
+@container site (max-width:1000px){.pB .svc{grid-template-columns:repeat(2,minmax(0,1fr))}.pB .svc article:nth-child(2){border-right:0}.pB .svc article:nth-child(-n+2){border-bottom:1px solid var(--line)}}
+@container site (max-width:560px){.pB .svc{grid-template-columns:minmax(0,1fr)}.pB .svc article{border-right:0;border-bottom:1px solid var(--line)}}
+.pB .contact{position:relative;overflow:hidden}
+.pB .contact .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px}
+.pB form{background:var(--sf);border:1px solid var(--line);border-radius:18px;padding:28px}
+.pB form input,.pB form textarea{background:#0F0C14;border:1px solid #352E40;color:var(--tx)}
+.pB form input:focus,.pB form textarea:focus{border-color:var(--v);outline:0}
+.pB .contact .b1{width:100%;margin-top:16px}
+
+@container site (max-width:860px){.pB .contact .wrap{grid-template-columns:minmax(0,1fr)}}
+.pB footer{padding:56px 0 40px}
+
+/* =========================================================
+   C · BLOQUES — color pleno, cercano (Notion · slides 3, 8, 9)
+   ========================================================= */
+.pC{--ink:#1B1026;--mut:#53486A;--lil:#F1E6FF;--sky:#7BB8FF;--skyl:#CFE6FF;background:#fff;color:var(--ink);font-family:Figtree,system-ui,sans-serif}
+.pC header{position:sticky;top:var(--evh);z-index:20;background:var(--v);border-bottom:1px solid rgba(27,16,38,.12)}
+.pC .hd{display:flex;align-items:center;gap:28px;height:68px}
+.pC .logo{font-weight:700}
+.pC .nav a{font-weight:500;opacity:.85}
+.pC .btn{font-weight:600}
+.pC .b1{background:var(--ink);color:#fff}.pC .b1:hover{background:#352548}
+.pC .b2{background:#fff;color:var(--ink)}.pC .b2:hover{background:var(--lil)}
+.pC .hero{position:relative;background:var(--v);overflow:hidden;text-align:center;padding:96px 0 120px}
+.pC .hero .wrap{position:relative;display:grid;justify-items:center}
+.pC .hero .mk{width:220px;height:220px;margin-bottom:12px}
+.pC h1{font-size:clamp(40px,5.8cqi,76px);line-height:1;letter-spacing:-.035em;font-weight:800;margin:0 auto 22px;max-width:13em}
+.pC .lead{font-size:20px;color:#2A1A3D;max-width:32em;margin:0 auto 32px}
+.pC .ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.pC section{padding:100px 0}
+.pC h2{font-size:clamp(32px,4cqi,52px);line-height:1.02;letter-spacing:-.03em;font-weight:800;margin:0 0 16px;max-width:15em}
+.pC .sub{font-size:19px;color:var(--mut);max-width:36em;margin:0 0 48px}
+.pC .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pC .step{border-radius:24px;padding:28px;min-height:320px;display:flex;flex-direction:column}
+.pC .step:nth-child(1){background:var(--lil)}.pC .step:nth-child(2){background:var(--skyl)}.pC .step:nth-child(3){background:var(--v)}
+.pC .step canvas{width:110px;height:110px;margin-bottom:auto}
+.pC .step h3{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:24px 0 8px}
+.pC .step p{margin:0;color:#3A2D4D}
+@container site (max-width:860px){.pC .steps{grid-template-columns:minmax(0,1fr)}.pC .step{min-height:0}}
+.pC .axel{margin-top:16px;border-radius:24px;background:var(--ink);color:#fff;padding:40px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:32px;align-items:center}
+.pC .axel canvas{width:120px;height:120px}
+.pC .axel h3{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0 0 6px}
+.pC .axel p{margin:0;color:#CDBFE0}
+.pC .axel .b2{background:var(--v);color:var(--ink)}
+@container site (max-width:860px){.pC .axel{grid-template-columns:minmax(0,1fr);padding:28px}}
+.pC .cli{background:var(--lil)}
+.pC .logos{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.pC .logos div{height:92px;display:grid;place-items:center;color:#8A7BA3;font-weight:600;font-size:14px;background:#fff;border-radius:16px}
+@container site (max-width:760px){.pC .logos{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.pC .srv{position:relative;background:var(--sky);overflow:hidden}
+.pC .srv .wrap{position:relative}
+.pC .srv .sub{color:#1E2F4D}
+.pC .svc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pC .card{background:#fff;border-radius:22px;padding:24px;display:flex;flex-direction:column;transition:transform .2s}
+.pC .card:hover{transform:translateY(-4px)}
+.pC .card .ic{width:76px;height:76px;border-radius:16px;background:var(--v);display:grid;place-items:center;margin-bottom:22px}
+.pC .card .ic canvas{width:64px;height:64px}
+.pC .card h3{font-size:22px;font-weight:800;margin:0 0 6px;letter-spacing:-.015em}
+.pC .card p{margin:0 0 16px;color:var(--mut);font-size:15px}
+.pC .card ul{margin:auto 0 0;padding:14px 0 0;list-style:none;border-top:1px solid #EEE6F7;font-size:14px;display:grid;gap:4px}
+@container site (max-width:1000px){.pC .svc{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@container site (max-width:560px){.pC .svc{grid-template-columns:minmax(0,1fr)}}
+.pC .contact{position:relative;background:var(--v);overflow:hidden;padding:110px 0}
+.pC .contact .wrap{position:relative;max-width:760px;text-align:center}
+.pC .contact h2{margin:0 auto 14px}
+.pC .contact .sub{margin:0 auto 32px;color:#2A1A3D}
+.pC .contact form{text-align:left;background:#fff;border-radius:24px;padding:28px}
+.pC form input,.pC form textarea{border:2px solid #EEE6F7;background:#fff;color:var(--ink)}
+.pC form input:focus,.pC form textarea:focus{border-color:var(--ink);outline:0}
+.pC .contact .b1{width:100%;margin-top:16px}
+.pC footer{background:var(--ink);color:#fff;padding:56px 0 40px}
+.pC footer .logo [data-mark]{color:var(--v)}
+
+/* =========================================================
+   COMPARAR
+   ========================================================= */
+#comparar{padding:56px 0 72px;background:#fff}
+#comparar h2{font-size:clamp(28px,3.4cqi,42px);letter-spacing:-.03em;line-height:1.06;font-weight:500;margin:0 0 10px}
+#comparar>.wrap>p{color:#5B5466;max-width:44em;margin:0 0 36px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@container site (max-width:960px){.cmp{grid-template-columns:minmax(0,1fr)}}
+.pc{border:1px solid #E7E2EE;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.pc .th{height:150px;position:relative;display:grid;place-items:center;cursor:pointer;border:0;width:100%;padding:0}
+.pc .th canvas[data-ax]{width:110px;height:110px;position:relative}
+.pc .bd{padding:22px;display:grid;gap:14px;flex:1}
+.pc h3{margin:0;font-size:22px;font-weight:600;letter-spacing:-.02em}
+.pc h3 small{font-weight:400;color:#6B6378;font-size:15px}
+.pc dl{margin:0;display:grid;gap:10px;font-size:15px}
+.pc dt{font-weight:600;font-size:13px;color:#6B6378}
+.pc dd{margin:0}
+.crit{display:grid;gap:8px;padding-top:14px;border-top:1px solid #EEE9F4}
+.crit .r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;font-size:14px}
+.dots5{display:flex;gap:4px}
+.dots5 button{width:30px;height:30px;border-radius:8px;border:1px solid #DCD4E8;background:#fff;cursor:pointer;font-size:12px;color:#6B6378}
+.dots5 button.on{background:#7F35E6;border-color:#7F35E6;color:#fff}
+.tot{display:flex;align-items:center;gap:10px;font-weight:600}
+.tot .bar{flex:1;height:10px;background:#F0EBF6;border-radius:99px;overflow:hidden}
+.tot .bar i{display:block;height:100%;background:#7F35E6;border-radius:99px;transition:width .3s}
+.pc .go{margin-top:auto}
+.verdict{margin-top:28px;padding:24px 26px;border-radius:16px;background:#F5EEFF;display:grid;gap:8px}
+.verdict h3{margin:0;font-size:18px}
+.verdict p{margin:0;color:#3D3449}
+.refs{margin-top:28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;font-size:14px}
+.refs a{color:#5A24B8}
+@container site (max-width:760px){.refs{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="ev" role="toolbar" aria-label="Evaluador de propuestas">
+ <b><span data-mark></span>Axelior · Home</b>
+ <div class="seg" id="views">
+  <button data-v="a" aria-pressed="true">A · Mosaico</button>
+  <button data-v="b" aria-pressed="false">B · Señal</button>
+  <button data-v="c" aria-pressed="false">C · Bloques</button>
+  <button data-v="comparar" aria-pressed="false">Comparar</button>
+ </div>
+ <span class="sp"></span>
+ <div class="seg" id="vp" aria-label="Ancho de vista">
+  <button data-w="d" aria-pressed="true">Escritorio</button>
+  <button data-w="m" aria-pressed="false">Móvil</button>
+ </div>
+</div>
+
+<div class="stage"><div class="frame" id="frame">
+
+<!-- ======================= A · MOSAICO ======================= -->
+<div class="site pA" id="a">
+ <header><div class="wrap hd">
+  <a class="logo" href="#a" data-top><span data-mark></span>Axelior AI</a>
+  <nav class="nav" aria-label="Principal"><a href="#a-valor" data-to>Cómo trabajamos</a><a href="#a-clientes" data-to>Clientes</a><a href="#a-servicios" data-to>Servicios</a><a href="#a-contacto" data-to>Contacto</a></nav>
+  <span class="sp2"></span>
+  <a class="btn b1" href="#a-contacto" data-to>Agenda<span class="lg"> una conversación</span></a>
+ </div></header>
+
+ <div class="wrap hero">
+  <div>
+   <h1>Orquesta tu estrategia de tecnología desde un solo producto</h1>
+   <p class="lead">Somos un centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps. Entendemos tu negocio y sus indicadores para habilitar, cada año, las capacidades que escalan tu estrategia.</p>
+   <div class="ctas"><a class="btn b1" href="#a-contacto" data-to>Agenda una conversación</a><a class="btn b2" href="#a-valor" data-to>Cómo trabajamos</a></div>
+   <div class="doms"><span>Producto</span><span>Arquitectura</span><span>Ingeniería</span><span>DevSecOps</span></div>
+  </div>
+  <figure class="art" style="margin:0">
+   <canvas data-mosaic="frame" data-cell="14" data-reach=".55" data-c1="#A9D2FF" data-c2="#C4E0FF" data-period="3"></canvas>
+   <canvas data-ax="splash" data-g="120" data-ink="#B371FF" aria-label="El logotipo de Axelior se forma por división: 1, 2, 4 y 8 puntos" role="img"></canvas>
+   <figcaption>Uno se divide en cuatro dominios</figcaption>
+  </figure>
+ </div>
+
+ <section id="a-valor" style="padding-top:40px"><div class="wrap">
+  <h2>Entendemos el negocio desde adentro</h2>
+  <p class="sub">Cada estrategia empieza con tus clientes, tus necesidades y los indicadores que más importan. A partir de ahí, el producto gana las capacidades que la hacen crecer.</p>
+  <div class="steps" data-steps="A"></div>
+  <div class="band">
+   <canvas data-mosaic="right" data-cell="26" data-reach=".55" data-c1="#D9BEFF" data-c2="#E8D7FF"></canvas>
+   <div>
+    <h3>Nos anticipamos a cualquier deuda técnica</h3>
+    <p>Con Axel, nuestra IA, centralizas las capacidades tecnológicas de tu empresa y ves dónde actuar antes de que el problema llegue a producción.</p>
+    <a class="btn b1" href="#a-contacto" data-to>Conoce a Axel</a>
+   </div>
+   <div class="ax"><canvas data-ax="humano" data-g="96" data-ink="#7F35E6" role="img" aria-label="Una persona y su Axel trabajan juntos"></canvas></div>
+  </div>
+ </div></section>
+
+ <section id="a-clientes" style="padding-top:24px"><div class="wrap">
+  <h2>Equipos que escalan su estrategia con Axelior</h2>
+  <p class="sub">Acompañamos a organizaciones que necesitan que tecnología y negocio avancen al mismo ritmo.</p>
+  <div class="logos" data-logos></div>
+  <div class="quote"><p>Espacio para el testimonio de un cliente: qué cambió en sus indicadores después de trabajar con Axelior.</p><span class="note">Pendiente: logos y cita reales antes de publicar.</span></div>
+ </div></section>
+
+ <section id="a-servicios" style="padding-top:24px"><div class="wrap">
+  <h2>Cuatro dominios, un mismo equipo</h2>
+  <p class="sub">Integramos especialistas que te acompañan en la ejecución de la estrategia, del descubrimiento a producción.</p>
+  <div class="svc" data-svc="A"></div>
+ </div></section>
+
+ <section class="contact" id="a-contacto">
+  <canvas data-mosaic="frame" data-cell="34" data-reach=".42" data-c1="#E4CCFF" data-c2="#C99BFF"></canvas>
+  <div class="wrap">
+   <div><h2>Hablemos de tu estrategia</h2><p class="sub">Cuéntanos qué indicador quieres mover este año. Te respondemos con un primer diagnóstico.</p></div>
+   <form data-form novalidate>
+    <div class="fgrid">
+     <div><label for="a-n">Nombre</label><input id="a-n" autocomplete="name" required></div>
+     <div><label for="a-e">Empresa</label><input id="a-e" autocomplete="organization"></div>
+     <div class="full"><label for="a-m">Correo de trabajo</label><input id="a-m" type="email" autocomplete="email" required></div>
+     <div class="full"><label for="a-t">¿Qué quieres lograr?</label><textarea id="a-t"></textarea></div>
+    </div>
+    <button class="btn b1" type="submit">Enviar</button><div class="msg" aria-live="polite"></div>
+   </form>
+  </div>
+ </section>
+
+ <footer><div class="wrap" data-foot></div></footer>
+</div>
+
+<!-- ======================= B · SEÑAL ======================= -->
+<div class="site pB" id="b">
+ <header><div class="wrap hd">
+  <a class="logo" href="#b" data-top><span data-mark></span>Axelior AI</a>
+  <nav class="nav" aria-label="Principal"><a href="#b-valor" data-to>Proceso</a><a href="#b-clientes" data-to>Clientes</a><a href="#b-servicios" data-to>Servicios</a><a href="#b-contacto" data-to>Contacto</a></nav>
+  <span class="sp2"></span>
+  <a class="btn b1" href="#b-contacto" data-to>Hablemos</a>
+ </div></header>
+
+ <div class="hero">
+  <div class="wrap">
+   <div>
+    <div class="status mono"><canvas data-ax="cargando" data-g="40" data-ink="#B371FF" aria-hidden="true"></canvas><span id="ticker">Entendiendo tus indicadores…</span></div>
+    <h1>Tu estrategia de tecnología, <em>orquestada.</em></h1>
+    <p class="lead">Un centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps que parte de tu negocio y habilita en el producto las capacidades para escalar cada año.</p>
+    <div class="ctas"><a class="btn b1" href="#b-contacto" data-to>Agenda una conversación</a><a class="btn b2" href="#b-servicios" data-to>Ver dominios</a></div>
+   </div>
+   <div class="orb">
+    <canvas data-ax="splash" data-g="120" data-ink="#B371FF" role="img" aria-label="El logotipo de Axelior se forma y se desarma en bucle"></canvas>
+   </div>
+  </div>
+  <canvas class="floor" data-mosaic="bottom" data-cell="20" data-reach=".9" data-c1="#5B2D99" data-c2="#2A1745" data-period="1.6"></canvas>
+ </div>
+
+ <section id="b-valor"><div class="wrap">
+  <h2>Un ciclo que se repite cada año, con más capacidad</h2>
+  <p class="sub">No entregamos proyectos sueltos. Instalamos un ciclo: entender, habilitar, escalar. Y volver a empezar con mejores datos.</p>
+  <div class="loop" data-steps="B"></div>
+  <div class="debt"><p>Nos anticipamos a cualquier deuda técnica. <span style="color:var(--mut)">Axel la detecta antes que tú.</span></p><a class="btn b2" href="#b-contacto" data-to>Conoce a Axel</a></div>
+ </div></section>
+
+ <section id="b-clientes"><div class="wrap">
+  <h2>Confían en nosotros</h2>
+  <p class="sub">Organizaciones que necesitan que tecnología y negocio avancen al mismo ritmo.</p>
+  <div class="logos" data-logos></div>
+  <p class="note" style="margin-top:14px">Pendiente: logos reales de clientes.</p>
+ </div></section>
+
+ <section id="b-servicios"><div class="wrap">
+  <h2>Cuatro dominios tecnológicos</h2>
+  <p class="sub">Especialistas que se integran a tu equipo y te acompañan en la ejecución.</p>
+  <div class="svc" data-svc="B"></div>
+ </div></section>
+
+ <section class="contact" id="b-contacto">
+  <canvas class="floor" data-mosaic="bottom" data-cell="20" data-reach=".9" data-c1="#5B2D99" data-c2="#2A1745" data-period="1.6"></canvas>
+  <div class="wrap">
+   <div><h2>Empecemos por tus indicadores</h2><p class="sub">Escríbenos qué quieres mover este año. Respondemos con un primer diagnóstico.</p></div>
+   <form data-form novalidate>
+    <div class="fgrid">
+     <div><label for="b-n">Nombre</label><input id="b-n" autocomplete="name" required></div>
+     <div><label for="b-e">Empresa</label><input id="b-e" autocomplete="organization"></div>
+     <div class="full"><label for="b-m">Correo de trabajo</label><input id="b-m" type="email" autocomplete="email" required></div>
+     <div class="full"><label for="b-t">¿Qué quieres lograr?</label><textarea id="b-t"></textarea></div>
+    </div>
+    <button class="btn b1" type="submit">Enviar</button><div class="msg mono" aria-live="polite"></div>
+   </form>
+  </div>
+ </section>
+
+ <footer><div class="wrap" data-foot></div></footer>
+</div>
+
+<!-- ======================= C · BLOQUES ======================= -->
+<div class="site pC" id="c">
+ <header><div class="wrap hd">
+  <a class="logo" href="#c" data-top><span data-mark></span>Axelior AI</a>
+  <nav class="nav" aria-label="Principal"><a href="#c-valor" data-to>Cómo trabajamos</a><a href="#c-clientes" data-to>Clientes</a><a href="#c-servicios" data-to>Servicios</a><a href="#c-contacto" data-to>Contacto</a></nav>
+  <span class="sp2"></span>
+  <a class="btn b1" href="#c-contacto" data-to>Agenda<span class="lg"> una conversación</span></a>
+ </div></header>
+
+ <div class="hero">
+  <canvas data-mosaic="frame" data-cell="40" data-reach=".3" data-c1="#E9D7FF" data-c2="#F6EEFF" data-period="2.6"></canvas>
+  <div class="wrap">
+   <canvas class="mk" data-ax="splash" data-g="96" data-ink="#FFFFFF" role="img" aria-label="El logotipo de Axelior se forma por división"></canvas>
+   <h1>Orquesta tu estrategia de tecnología desde un solo producto</h1>
+   <p class="lead">Producto, Arquitectura, Ingeniería y DevSecOps en un mismo equipo. Partimos de tu negocio para habilitar las capacidades que lo hacen crecer cada año.</p>
+   <div class="ctas"><a class="btn b1" href="#c-contacto" data-to>Agenda una conversación</a><a class="btn b2" href="#c-servicios" data-to>Ver servicios</a></div>
+  </div>
+ </div>
+
+ <section id="c-valor"><div class="wrap">
+  <h2>Zoom in, fix, launch</h2>
+  <p class="sub">Entramos al detalle de tu negocio, resolvemos lo que frena la estrategia y lanzamos capacidades que se acumulan año tras año.</p>
+  <div class="steps" data-steps="C"></div>
+  <div class="axel">
+   <canvas data-ax="axel" data-g="64" data-ink="#B371FF" role="img" aria-label="Axel: la IA que trabaja junto a tu equipo"></canvas>
+   <div><h3>Agiliza tu arquitectura empresarial con Axel</h3><p>Una solución que centraliza las capacidades tecnológicas de tu empresa y se anticipa a la deuda técnica.</p></div>
+   <a class="btn b2" href="#c-contacto" data-to>Empezar prueba</a>
+  </div>
+ </div></section>
+
+ <section class="cli" id="c-clientes"><div class="wrap">
+  <h2>Entendemos el negocio desde adentro</h2>
+  <p class="sub">Por eso nuestros clientes nos tratan como parte del equipo.</p>
+  <div class="logos" data-logos></div>
+  <p class="note" style="margin-top:14px">Pendiente: logos reales de clientes.</p>
+ </div></section>
+
+ <section class="srv" id="c-servicios">
+  <canvas data-mosaic="right" data-cell="40" data-reach=".4" data-c1="#A6CFFF" data-c2="#CFE6FF" data-period="2.8"></canvas>
+  <div class="wrap">
+   <h2>Arquitectura, Producto, Ingeniería y DevSecOps</h2>
+   <p class="sub">Integramos especialistas que te acompañan en la ejecución de la estrategia.</p>
+   <div class="svc" data-svc="C"></div>
+  </div>
+ </section>
+
+ <section class="contact" id="c-contacto">
+  <canvas data-mosaic="frame" data-cell="40" data-reach=".3" data-c1="#E9D7FF" data-c2="#F6EEFF" data-period="2.6"></canvas>
+  <div class="wrap">
+   <h2>Hablemos de tu estrategia</h2>
+   <p class="sub">Cuéntanos qué indicador quieres mover este año. Te respondemos con un primer diagnóstico.</p>
+   <form data-form novalidate>
+    <div class="fgrid">
+     <div><label for="c-n">Nombre</label><input id="c-n" autocomplete="name" required></div>
+     <div><label for="c-e">Empresa</label><input id="c-e" autocomplete="organization"></div>
+     <div class="full"><label for="c-m">Correo de trabajo</label><input id="c-m" type="email" autocomplete="email" required></div>
+     <div class="full"><label for="c-t">¿Qué quieres lograr?</label><textarea id="c-t"></textarea></div>
+    </div>
+    <button class="btn b1" type="submit">Enviar</button><div class="msg" aria-live="polite"></div>
+   </form>
+  </div>
+ </section>
+
+ <footer><div class="wrap" data-foot></div></footer>
+</div>
+
+<!-- ======================= COMPARAR ======================= -->
+<section id="comparar"><div class="wrap">
+ <h2>Tres direcciones, la misma marca</h2>
+ <p>Las tres usan el violeta #B371FF, el logotipo de cuatro pares y los iconos en trama del sistema anterior. Cambia cómo se reparten el color y el ruido. Los puntajes iniciales son mi lectura; cámbialos con tu criterio y se guardan en este navegador.</p>
+ <div class="cmp" id="cmp"></div>
+ <div class="verdict">
+  <h3>Mi recomendación: A · Mosaico como base, con el contacto de C</h3>
+  <p>A comunica más rápido (titular, dominios y prueba de proceso en el primer pantallazo) y deja que el mosaico y la trama sean la firma, igual que Cohere usa su ilustración. B es la más distinta pero el negro empuja la marca hacia "infraestructura"; úsala para el producto Axel. C tiene la mayor energía de marca, pero el violeta pleno en cada banda cansa y compite con el contenido.</p>
+  <p class="note">Accesibilidad: texto blanco sobre #B371FF no llega a 4.5:1 (≈2.9:1). Por eso en A y C el texto sobre violeta va en tinta oscura, y los botones son negros o violeta con texto oscuro.</p>
+ </div>
+ <div class="refs">
+  <div><b>Cohere</b> · <a href="https://cohere.com/">cohere.com</a><br>Titular grande, una ilustración propia como firma, bandas de color plano.</div>
+  <div><b>Notion</b> · <a href="https://www.notion.com/">notion.com</a><br>Bloques de color suave, tarjetas cercanas, mensaje claro antes que efecto.</div>
+  <div><b>Linear</b> · <a href="https://linear.app/">linear.app</a><br>Referencia de B: oscuro, tipografía apretada, estados del sistema como narrativa.</div>
+ </div>
+</div></section>
+
+</div></div>
+
+<script src="mark.js"></script>
+<script src="core.js"></script>
+<script src="engine.js"></script>
+<script>{
+// ---------- contenido compartido ----------
+const SV=[
+ {id:'producto',n:'Producto',d:'Descubrimiento, roadmap y métricas que conectan cada entrega con los indicadores del negocio.',l:['Descubrimiento','Roadmap por resultados','Analítica de producto']},
+ {id:'arquitectura',n:'Arquitectura',d:'Arquitectura empresarial y de soluciones para decidir con claridad y no acumular deuda técnica.',l:['Arquitectura empresarial','Modernización','Gobierno técnico']},
+ {id:'ingenieria',n:'Ingeniería',d:'Equipos especialistas que construyen y evolucionan tus plataformas con calidad.',l:['Desarrollo web y móvil','Datos e integración','Calidad continua']},
+ {id:'devsecops',n:'DevSecOps',d:'Del commit a producción de forma segura, automatizada y observable.',l:['CI/CD','Seguridad desde el diseño','Nube y observabilidad']},
+];
+const ST=[
+ {id:'buscar',n:'Entender',k:'Necesidades e indicadores',d:'Mapeamos tus clientes, tus procesos y los indicadores que de verdad mueven el negocio.'},
+ {id:'red',n:'Habilitar',k:'Capacidades en el producto',d:'Convertimos esos indicadores en capacidades concretas: arquitectura, producto y entrega.'},
+ {id:'escalar',n:'Escalar',k:'Cada año',d:'Cada ciclo suma capacidad. La estrategia del próximo año parte de una base más sólida.'},
+];
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const ICON=(id,ink,g=72,o='')=>`<canvas data-ax="${id}" data-g="${g}" data-ink="${ink}" ${o} aria-hidden="true"></canvas>`;
+
+$$('[data-svc]').forEach(el=>{const v=el.dataset.svc;el.innerHTML=SV.map((s,i)=>
+ v==='A'?`<article class="card"><div class="ic">${ICON(s.id,'#7F35E6',72)}</div><div><h3>${s.n}</h3><p>${s.d}</p><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul></div></article>`:
+ v==='B'?`<article>${ICON(s.id,'#B371FF',96,`data-off="${i*.25}"`)}<h3>${s.n}</h3><p>${s.d}</p><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul></article>`:
+ `<article class="card"><div class="ic">${ICON(s.id,'#FFFFFF',56)}</div><h3>${s.n}</h3><p>${s.d}</p><ul>${s.l.map(x=>`<li>${x}</li>`).join('')}</ul></article>`).join('')});
+
+$$('[data-steps]').forEach(el=>{const v=el.dataset.steps;
+ if(v==='A')el.innerHTML=ST.map(s=>`<div class="step">${ICON(s.id,'#7F35E6',64)}<small>${s.k}</small><h3>${s.n}</h3><p>${s.d}</p></div>`).join('');
+ if(v==='C')el.innerHTML=ST.map((s,i)=>`<div class="step">${ICON(s.id,i===2?'#1B1026':'#7F35E6',64)}<h3>${s.n}</h3><p>${s.d}</p></div>`).join('');
+ if(v==='B'){const t=s=>`<div class="tile"><div class="tg"><i>${s.k}</i></div><h3>${s.n}</h3><p>${s.d}</p></div>`;
+  el.innerHTML=`<div class="col">${t(ST[0])}${t(ST[1])}</div><div class="mid">${ICON('devsecops','#B371FF',96)}<small class="mono">ciclo anual · se repite</small></div><div class="col">${t(ST[2])}<div class="tile"><div class="tg"><i>Resultado</i></div><h3>Estrategia que crece</h3><p>Capacidades acumuladas, menos deuda técnica y decisiones con datos.</p></div></div>`}});
+
+$$('[data-logos]').forEach(el=>el.innerHTML=Array.from({length:6},()=>'<div>Logo cliente</div>').join(''));
+$$('[data-foot]').forEach(el=>{const v=el.closest('.site').id;el.innerHTML=`<div class="ft"><div><a class="logo" href="#${v}" data-top style="opacity:1"><span data-mark></span>Axelior AI</a><p class="note" style="max-width:22em;margin:14px 0 0">Centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps.</p></div>
+ <div><h4>Dominios</h4>${SV.map(s=>`<a href="#${v}-servicios" data-to>${s.n}</a>`).join('')}</div>
+ <div><h4>Compañía</h4><a href="#${v}-valor" data-to>Cómo trabajamos</a><a href="#${v}-clientes" data-to>Clientes</a><a href="#${v}-contacto" data-to>Contacto</a></div>
+ <div><h4>Axel</h4><a href="#${v}-contacto" data-to>Solicitar demo</a><a href="https://axelior.ai">axelior.ai</a></div></div>
+ <div class="fb"><span>© 2026 Axelior AI</span><span>axelior.ai</span></div>`});
+
+// ---------- comparar ----------
+const P=[
+ {v:'a',n:'A · Mosaico',t:'Claro y editorial',bg:'#DCEEFF',m:['frame','#A9D2FF','#C4E0FF'],ink:'#B371FF',idea:'Blanco, titulares grandes y una sola ilustración viva por sección. El mosaico enmarca, no decora.',ref:'Cohere (estructura y titulares), Notion (claridad), slides 1, 4 y 7 de la referencia.',pro:'Lectura más rápida; escala bien a páginas internas y a un blog.',risk:'Puede verse "correcto" si el mosaico y la trama se diluyen.',s:[5,4,3,5]},
+ {v:'b',n:'B · Señal',t:'Oscuro y técnico',bg:'#0C0A10',m:['bottom','#5B2D99','#2A1745'],ink:'#B371FF',idea:'Negro con violeta como señal. Los estados del sistema ("Entendiendo tus indicadores…") cuentan el proceso.',ref:'Slide 5 "Generando…", Linear, secciones oscuras de Cohere.',pro:'La más diferenciada y la que mejor luce la trama de 1 bit.',risk:'Se aleja del tono cercano de consultoría; menos cálida para negocio.',s:[4,4,5,3]},
+ {v:'c',n:'C · Bloques',t:'Color pleno',bg:'#B371FF',m:['frame','#E9D7FF','#F6EEFF'],ink:'#FFFFFF',idea:'Bandas de violeta y azul que llegan al borde, como las slides 3 y 8. Tarjetas amables, tipografía gruesa.',ref:'Notion (bloques de color), slides 2, 3, 8 y 9 de la referencia.',pro:'La más memorable y la más fiel al mood board.',risk:'Mucho color plano compite con el contenido; difícil de sostener en páginas largas.',s:[4,5,4,3]},
+];
+const CR=['Claridad del mensaje','Identidad','Diferenciación','Escalabilidad del sistema'];
+let SC;try{SC=JSON.parse(localStorage.getItem('ax-home-sc')||'null')}catch(e){}
+if(!SC)SC=Object.fromEntries(P.map(p=>[p.v,[...p.s]]));
+const cmp=document.getElementById('cmp');
+function rc(){cmp.innerHTML=P.map(p=>{const tot=SC[p.v].reduce((a,b)=>a+b,0);return`<article class="pc">
+ <button class="th" data-go="${p.v}" style="background:${p.bg}" aria-label="Abrir ${p.n}"><canvas data-mosaic="${p.m[0]}" data-cell="12" data-reach=".6" data-c1="${p.m[1]}" data-c2="${p.m[2]}"></canvas>${ICON('splash',p.ink,72)}</button>
+ <div class="bd"><h3>${p.n} <small>· ${p.t}</small></h3>
+ <dl><div><dt>Idea</dt><dd>${p.idea}</dd></div><div><dt>Referencias</dt><dd>${p.ref}</dd></div><div><dt>Fuerte en</dt><dd>${p.pro}</dd></div><div><dt>Riesgo</dt><dd>${p.risk}</dd></div></dl>
+ <div class="crit">${CR.map((c,i)=>`<div class="r"><span>${c}</span><div class="dots5" role="group" aria-label="${c} para ${p.n}">${[1,2,3,4,5].map(k=>`<button data-sc="${p.v},${i},${k}" class="${SC[p.v][i]>=k?'on':''}" aria-pressed="${SC[p.v][i]===k}" aria-label="${k} de 5">${k}</button>`).join('')}</div></div>`).join('')}
+ <div class="tot"><span>${tot}/20</span><span class="bar"><i style="width:${tot/20*100}%"></i></span></div></div>
+ <a class="btn go" href="#${p.v}" style="background:#17121F;color:#fff">Ver propuesta</a></div></article>`}).join('');AX.scan(cmp)}
+rc();
+cmp.addEventListener('click',e=>{const b=e.target.closest('[data-sc]');if(b){const[v,i,k]=b.dataset.sc.split(',');SC[v][+i]=+k;try{localStorage.setItem('ax-home-sc',JSON.stringify(SC))}catch(_){}rc()}
+ const g=e.target.closest('[data-go]');if(g)location.hash=g.dataset.go});
+
+// ---------- vistas (hash) y ancho ----------
+const V=['a','b','c','comparar'];
+function show(){const h=location.hash.slice(1),v=V.includes(h)?h:(V.find(x=>h.startsWith(x+'-'))||'a');
+ V.forEach(x=>document.getElementById(x).classList.toggle('on',x===v));
+ $$('#views button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===v)));
+ if(V.includes(h)||!h)scrollTo(0,0);requestAnimationFrame(()=>AX.redraw())}
+addEventListener('hashchange',show);
+document.getElementById('views').onclick=e=>{const b=e.target.closest('[data-v]');if(b)location.hash=b.dataset.v};
+const fr=document.getElementById('frame');
+document.getElementById('vp').onclick=e=>{const b=e.target.closest('[data-w]');if(!b)return;fr.classList.toggle('m',b.dataset.w==='m');
+ $$('#vp button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));try{localStorage.setItem('ax-home-vp',b.dataset.w)}catch(_){}setTimeout(()=>AX.redraw(),380)};
+try{if(localStorage.getItem('ax-home-vp')==='m')document.querySelector('[data-w=m]').click()}catch(_){}
+
+// navegación interna sin tocar el hash de la vista
+document.addEventListener('click',e=>{const a=e.target.closest('a[data-to]');if(a){e.preventDefault();document.getElementById(a.getAttribute('href').slice(1))?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}
+ const t=e.target.closest('a[data-top]');if(t){e.preventDefault();scrollTo({top:0,behavior:'smooth'})}});
+
+// formularios (no hay servidor: se dice claramente)
+$$('[data-form]').forEach(f=>f.addEventListener('submit',e=>{e.preventDefault();const m=f.querySelector('.msg'),req=[...f.querySelectorAll('[required]')].find(i=>!i.value.trim()||(i.type==='email'&&!/^\S+@\S+\.\S+$/.test(i.value)));
+ if(req){m.textContent=req.type==='email'?'Revisa el correo.':'Falta tu nombre.';req.focus();return}
+ m.textContent='Prototipo: el formulario aún no está conectado. No se envió nada.'}));
+
+// ticker de estado (B)
+const TK=['Entendiendo tus indicadores…','Habilitando capacidades…','Escalando la estrategia…','Anticipando deuda técnica…'];let ti=0;const tk=document.getElementById('ticker');
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(document.getElementById('b').classList.contains('on')){ti=(ti+1)%TK.length;tk.textContent=TK[ti]}},2600);
+
+AX.marks();AX.scan();show();
+}</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
