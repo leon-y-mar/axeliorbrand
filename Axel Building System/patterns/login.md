@@ -49,6 +49,7 @@
 - **Web 1440:** 2 columnas; formulario 360 centrado y panel con margen 24.
 - **Mobile 390:** 1 columna sin panel; margen 24, 48 entre logo y formulario, Input con texto de 16.
 - **Carrusel (solo web):** avanza cada 5 s, en bucle. Se detiene con el cursor encima, con foco de teclado o con el botón de pausa. Responde a puntos, flechas y deslizamiento. Con movimiento reducido inicia en pausa. Solo el primer mensaje es del diseño; los otros cuatro son texto de ejemplo.
+- **Animación del panel:** nunca toca el texto. Mantiene al menos 24 de separación y se reduce si falta altura.
 
 ## Reglas
 - **Alert:** Destructive = falló · Warning = hay que esperar o pedir algo · Info = contexto · Success = listo · Default = cancelado.
