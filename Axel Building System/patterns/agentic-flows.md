@@ -10,7 +10,7 @@ Ejemplos de referencia, no especificación final. Muestran cómo los componentes
 | 04 | Notificaciones | Popover + Tabs Line, Toasts (Sonner), Alert info | Notificaciones accionables (aprobar desde la notificación) |
 | 05 | Confirmación human-in-the-loop | Alert Dialog, resumen de impacto en Code, Checkbox de reconocimiento | Acciones de alto riesgo requieren decisión humana explícita e informada |
 | 06 | Iteraciones | Historial de versiones, comparación v2→v3, diff, composer con feedback | El usuario dirige al agente iterando; cada versión es trazable |
-| 07 | Login (web) | Field, Input, Input OTP, Checkbox, Button, Separator, Alert, Badge | Un solo primary; cada error dice cómo resolverlo y **no revela** si el correo existe. Casos en [`login.md`](login.md) |
+| 07 | Login (web y mobile) | Field, Input, Input OTP, Checkbox, Button, Separator, Alert, Badge | Un solo primary; cada error dice cómo resolverlo y **no revela** si el correo existe. Casos en [`login.md`](login.md) |
 
 ## Reglas para UI agéntica
 1. **Transparencia:** mostrar el razonamiento resumido, las fuentes y las herramientas usadas.

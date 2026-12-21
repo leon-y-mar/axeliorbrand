@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Prototipo de login Axel</title>
+<meta name="claude:search" content="Prototipo funcional del login de Axel en web y móvil. Incluye los 23 casos del flujo: correo y contraseña, Microsoft, errores genéricos, verificación en dos pasos y recuperación de contraseña. El panel derecho muestra un carrusel con textos de ejemplo. Los datos son simulados y no se envían.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap">
+<style>
+/* Tokens: Axel Building System/tokens/globals.css (modo claro) */
+:root{
+  --background:#fff;--foreground:#09090b;--primary:#b371ff;--primary-hover:#9a4ff0;--primary-text:#7a2edb;
+  --muted:#f4f4f5;--muted-foreground:#71717a;--accent:#f7f0ff;--accent-foreground:#42167a;
+  --destructive:#dc2626;--border:#e4e4e7;--input:#d4d4d8;--ring:#b371ff;
+  --success:#15803d;--warning:#b45309;--info:#1d4ed8;
+  --radius-md:8px;--radius-lg:10px;
+  --bar:52px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:400 14px/20px "Space Grotesk",system-ui,sans-serif;color:var(--foreground);background:#e4e4e7;-webkit-font-smoothing:antialiased;overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* ---------- Controles del prototipo (no son parte del producto) ---------- */
+.bar{height:var(--bar);background:#18181b;color:#fafafa;display:flex;align-items:center;gap:4px;padding:0 8px}
+.bar button,.side button,.side select{background:transparent;border:0;border-radius:6px;color:#fafafa}
+.bar button{height:44px;min-width:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:500;flex:none}
+.bar button:hover,.side button:hover{background:#27272a}
+.bar button:focus-visible,.side :focus-visible{outline:2px solid #d3abff;outline-offset:-2px}
+.now{flex:1;min-width:0;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.now b{font-weight:500}
+.seg{display:flex;background:#27272a;border-radius:8px;flex:none}
+.seg button[aria-pressed=true]{background:#52525b}
+.work{display:flex;height:calc(100% - var(--bar));position:relative}
+.side{width:280px;flex:none;background:#18181b;color:#fafafa;overflow-y:auto;padding:12px;border-top:1px solid #3f3f46}
+.side h2{font-size:12px;line-height:16px;font-weight:500;color:#a1a1aa;padding:16px 8px 4px}
+.side ul{list-style:none;margin:0;padding:0}
+.side li button{width:100%;text-align:left;padding:7px 8px;display:flex;gap:10px}
+.side li span{color:#a1a1aa;width:20px;flex:none;font-variant-numeric:tabular-nums}
+.side li button[aria-current=true]{background:#3f2b5c}
+.side li button[aria-current=true] span{color:#d3abff}
+.test{background:#27272a;border-radius:10px;padding:12px;display:grid;gap:8px}
+.test h2{padding:0;color:#fafafa;font-size:14px;line-height:20px}
+.test p,.test dl{margin:0;color:#d4d4d8;font-size:13px;line-height:18px}
+.test dl{display:grid;gap:6px}
+.test dt{color:#a1a1aa}
+.test dd{margin:0;color:#fafafa;overflow-wrap:anywhere}
+.test button,.test select{background:#3f3f46;width:100%;min-height:40px;padding:8px 10px;font-weight:500}
+.test button:hover{background:#52525b}
+.test label{font-size:13px;color:#d4d4d8;display:grid;gap:4px}
+.stage{flex:1;min-width:0;overflow:auto;background:var(--background)}
+.stage.phone{background:#d4d4d8;padding:24px}
+@media (max-width:899px){
+  .side{position:absolute;inset:0 auto 0 0;z-index:5;width:min(320px,100%);box-shadow:0 0 40px #0006}
+  .side li button{padding:12px 8px}
+  .seg,.txt{display:none!important}
+  .bar{padding:0 4px;gap:0}
+}
+
+/* ---------- Producto ---------- */
+.app{container-type:inline-size;height:100%;min-height:640px;background:var(--background)}
+.phone .app{width:390px;height:844px;margin:0 auto;border-radius:32px;overflow:auto;box-shadow:0 0 0 8px #18181b,0 24px 48px #0003}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100%}
+.col{padding:40px;display:flex;flex-direction:column;min-width:0;overflow-y:auto}
+.logo{width:148px;height:32px;flex:none;display:block}
+#form{width:100%;max-width:360px;margin:auto;padding:32px 0;display:grid;gap:32px}
+.head{display:grid;gap:4px}
+.head h1{font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.01em;outline:0}
+.head p{color:var(--muted-foreground)}
+.fields{display:grid;gap:20px}
+.field{display:grid;gap:8px}
+label,.lab{font-weight:500}
+.control{position:relative}
+.input{width:100%;height:36px;border:1px solid var(--input);border-radius:var(--radius-md);background:var(--background);padding:0 12px;outline:0;transition:border-color .15s,box-shadow .15s}
+.input.pw{padding-right:40px}
+.input::placeholder{color:var(--muted-foreground);opacity:1}
+.input:focus{border-color:var(--ring);box-shadow:0 0 0 3px #b371ff80}
+.input[aria-invalid=true]{border-color:var(--destructive);box-shadow:0 0 0 3px #dc262633}
+.input:disabled{opacity:.5;background:var(--muted);cursor:not-allowed}
+input::-ms-reveal{display:none}
+.eye{position:absolute;right:2px;top:2px;width:32px;height:32px;border:0;border-radius:6px;background:none;display:grid;place-items:center}
+.eye::after{content:"";position:absolute;inset:-6px}
+.eye:hover{background:var(--accent)}
+svg.i{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.err{color:var(--destructive);display:flex;gap:6px}
+.err svg{margin-top:2px}
+.help{color:var(--muted-foreground)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.check{display:flex;align-items:center;gap:8px;font-weight:400;cursor:pointer;min-height:24px}
+.check input{appearance:none;width:16px;height:16px;margin:0;border:1px solid var(--input);border-radius:4px;display:grid;place-items:center;cursor:pointer}
+.check input:checked{background:var(--primary);border-color:var(--primary)}
+.check input:checked::after{content:"";width:9px;height:5px;border:solid #1e0a3c;border-width:0 0 2px 2px;transform:translateY(-1px) rotate(-45deg)}
+.check input:disabled{opacity:.5}
+.link{border:0;background:none;padding:2px 0;color:var(--primary-text);font-weight:500;border-radius:4px;position:relative}
+.link::after{content:"";position:absolute;inset:-10px 0}
+.link:hover{text-decoration:underline;text-underline-offset:4px}
+.link:disabled{opacity:.5;cursor:not-allowed;text-decoration:none}
+.center{justify-self:center}
+.actions{display:grid;gap:16px}
+.btn{height:40px;width:100%;border-radius:var(--radius-md);border:1px solid transparent;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:background-color .15s,opacity .15s}
+.btn.pri{background:var(--primary);color:#fff}
+.btn.pri:hover:not(:disabled){background:var(--primary-hover)}
+.btn.out{background:var(--background);border-color:var(--input)}
+.btn.out:hover:not(:disabled){background:var(--accent);color:var(--accent-foreground)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn[aria-busy=true]{opacity:1;cursor:progress}
+.app button:focus-visible,.check input:focus-visible{outline:0;box-shadow:0 0 0 3px #b371ff80;border-color:var(--ring)}
+.sep{display:flex;align-items:center;gap:12px;color:var(--muted-foreground)}
+.sep::before,.sep::after{content:"";height:1px;background:var(--border);flex:1}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.alert{--c:var(--foreground);border:1px solid var(--border);border-radius:var(--radius-lg);padding:12px 16px;display:grid;grid-template-columns:16px 1fr;gap:4px 12px;animation:in .2s ease-out}
+.alert svg{color:var(--c);margin-top:2px}
+.alert strong{font-weight:500;color:var(--c)}
+.alert p{grid-column:2;color:var(--muted-foreground)}
+.alert.destructive{--c:var(--destructive);background:#fef2f2;border-color:var(--c)}
+.alert.warning{--c:var(--warning);background:#fffbeb;border-color:var(--c)}
+.alert.info{--c:var(--info);background:#eff6ff;border-color:var(--c)}
+.alert.success{--c:var(--success);background:#f0fdf4;border-color:var(--c)}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.otp{position:relative;display:flex;align-items:center;gap:8px;width:max-content}
+.otp input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:16px;cursor:text}
+.slots{display:flex}
+.slot{width:36px;height:36px;border:1px solid var(--input);margin-left:-1px;display:grid;place-items:center;font-size:16px;position:relative}
+.slot:first-child{border-radius:8px 0 0 8px;margin-left:0}.slot:last-child{border-radius:0 8px 8px 0}
+.otp:focus-within .slot.on{border-color:var(--ring);box-shadow:0 0 0 3px #b371ff80;z-index:1}
+.otp:focus-within .slot.on:empty::after{content:"";width:1px;height:16px;background:var(--foreground);animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.otp.bad .slot{border-color:var(--destructive)}
+.otp.busy{opacity:.5}
+
+/* Panel + carrusel */
+.side-panel{padding:24px;min-width:0;min-height:0}
+.panel{height:100%;min-height:560px;border-radius:24px;background:linear-gradient(#b371ff,#a52fff);color:#fff;padding:clamp(32px,9.5%,64px);display:flex;flex-direction:column;gap:24px;min-width:0}
+.art{flex:1;min-height:0;display:grid;place-items:center}
+.art canvas{width:100%;height:100%;max-width:497px;object-fit:contain;image-rendering:pixelated;display:block}
+.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0;padding:0;list-style:none;border-radius:6px}
+.track::-webkit-scrollbar{display:none}
+.track:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.slide{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:grid;gap:12px;justify-items:start;align-content:end;padding-right:24px}
+.slide>*{transition:opacity .3s ease-in-out,transform .3s ease-in-out}
+.slide:not(.cur)>*{opacity:0;transform:translateY(8px)}
+.slide.cur>:nth-child(2){transition-delay:60ms}.slide.cur>:nth-child(3){transition-delay:120ms}
+.badge{height:22px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:12px;line-height:16px;font-weight:500;padding:0 8px;display:inline-flex;align-items:center;gap:4px}
+.badge svg{width:12px;height:12px}
+.slide h2{font-size:24px;line-height:32px;font-weight:500;letter-spacing:-.01em;text-wrap:balance}
+.ctl{display:flex;align-items:center;gap:4px;min-height:44px;margin-top:-4px}
+.ctl .ib{width:44px;height:44px;margin-left:-8px;border:0;border-radius:8px;background:none;color:#fff;display:grid;place-items:center}
+.ctl .ib+.ib{margin-left:0}
+.ctl .ib:hover{background:#ffffff26}
+.app .ctl button:focus-visible{box-shadow:0 0 0 2px #fff}
+.arrows{display:flex;opacity:0;transition:opacity .15s}
+.panel:hover .arrows,.panel:focus-within .arrows{opacity:1}
+@media (hover:none){.arrows{opacity:1}}
+.dots{display:flex;margin:0 -5px 0 auto}
+.dots button{width:19px;height:44px;border:0;background:none;padding:0;display:grid;place-items:center;border-radius:6px}
+.dots button::before{content:"";width:9px;height:9px;border-radius:50%;background:#dad6e0;transition:background-color .2s,transform .2s}
+.dots button:hover::before{transform:scale(1.25)}
+.dots button[aria-current=true]::before{background:#7f35e6}
+
+/* Layout móvil: mismo contenedor, sin panel */
+@container (max-width:819px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .side-panel{display:none}
+  .col{padding:24px}
+  .logo{margin:0}
+  #form{margin:0 auto;padding:48px 0 24px}
+  .input{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;transition:none!important}
+  .spin{animation:spin 2s linear infinite!important}
+}
+</style>
+</head>
+<body>
+<header class="bar" aria-label="Controles del prototipo">
+  <button type="button" id="toggle" aria-expanded="true" aria-controls="side"><svg class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Casos</span></button>
+  <button type="button" id="prev" aria-label="Caso anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+  <button type="button" id="next" aria-label="Caso siguiente"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+  <div class="now" id="now" aria-live="polite"></div>
+  <div class="seg" role="group" aria-label="Vista"><button type="button" id="web" aria-pressed="true">Web</button><button type="button" id="mob" aria-pressed="false">Móvil</button></div>
+  <button type="button" id="reset" aria-label="Reiniciar prototipo"><svg class="i" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg><span class="txt">Reiniciar</span></button>
+</header>
+<div class="work">
+  <nav class="side" id="side" aria-label="Casos del prototipo">
+    <section class="test" id="test" aria-label="Datos de prueba"></section>
+    <div id="list"></div>
+  </nav>
+  <div class="stage" id="stage">
+    <div class="app" id="app">
+      <div class="layout">
+        <main class="col">
+          <div id="logo"></div>
+          <div id="form"></div>
+        </main>
+        <aside class="side-panel" aria-label="Conoce a Axel">
+          <div class="panel" id="panel" role="region" aria-roledescription="carrusel" aria-label="Novedades de Axel">
+            <div class="art"><canvas id="art" width="120" height="120" aria-hidden="true"></canvas></div>
+            <ul class="track" id="track" tabindex="0" aria-label="Mensajes. Usa las flechas izquierda y derecha"></ul>
+            <div class="ctl">
+              <button type="button" class="ib" id="pause"></button>
+              <span class="arrows"><button type="button" class="ib" id="sprev" aria-label="Mensaje anterior"><svg class="i" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><button type="button" class="ib" id="snext" aria-label="Mensaje siguiente"><svg class="i" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button></span>
+              <div class="dots" id="dots"></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+
+/* ===== Íconos (Lucide) ===== */
+const ic = (d, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const I = {
+  eye: ic('<path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0"/><circle cx="12" cy="12" r="3"/>'),
+  eyeOff: ic('<path d="M10.73 5.08A10.74 10.74 0 0 1 21.94 11.65a1 1 0 0 1 0 .7 10.8 10.8 0 0 1-1.44 2.49M14.08 14.16a3 3 0 0 1-4.24-4.24M17.48 17.5A10.75 10.75 0 0 1 2.06 12.35a1 1 0 0 1 0-.7A10.75 10.75 0 0 1 6.5 6.51M2 2l20 20"/>'),
+  x: ic('<circle cx="12" cy="12" r="10"/><path d="m15 9-6 6M9 9l6 6"/>'),
+  ok: ic('<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>'),
+  info: ic('<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'),
+  warn: ic('<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3M12 9v4M12 17h.01"/>'),
+  spin: ic('<path d="M21 12a9 9 0 1 1-6.22-8.56"/>', 'spin'),
+  spark: ic('<path d="M9.94 15.5A2 2 0 0 0 8.5 14.06l-6.14-1.58a.5.5 0 0 1 0-.96L8.5 9.94A2 2 0 0 0 9.94 8.5l1.58-6.14a.5.5 0 0 1 .96 0L14.06 8.5A2 2 0 0 0 15.5 9.94l6.14 1.58a.5.5 0 0 1 0 .96L15.5 14.06a2 2 0 0 0-1.44 1.44l-1.58 6.14a.5.5 0 0 1-.96 0zM20 3v4M22 5h-4"/>'),
+  pause: ic('<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>'),
+  play: ic('<path d="m6 3 14 9-14 9z"/>'),
+  ms: '<svg width="16" height="16" viewBox="0 0 21 21" aria-hidden="true"><path fill="#f25022" d="M1 1h9v9H1z"/><path fill="#7fba00" d="M11 1h9v9h-9z"/><path fill="#00a4ef" d="M1 11h9v9H1z"/><path fill="#ffb900" d="M11 11h9v9h-9z"/></svg>'
+};
+
+/* ===== Datos simulados ===== */
+const MAIL = 'ana.rios@empresa.com', PASS = 'axel-demo-2026', CODE = '123456';
+const E = {
+  mail: 'Ingresa tu correo.', bad: 'Ingresa un correo válido, ej. ana@empresa.com.', pass: 'Ingresa tu contraseña.',
+  code: 'Código incorrecto. Revísalo e inténtalo de nuevo.', old: 'El código venció. Ingresa el código actual.',
+  short: 'Usa al menos 12 caracteres.', diff: 'Las contraseñas no coinciden.'
+};
+const AL = {
+  a4: ['destructive', 'No pudimos iniciar tu sesión', 'Correo o contraseña incorrectos.'],
+  a5: ['warning', 'Demasiados intentos', 'Vuelve a intentarlo en 15 minutos.'],
+  a6: ['destructive', 'Tu acceso está desactivado', 'Comunícate con tu administrador.'],
+  a7: ['info', 'Tu sesión expiró', 'Ingresa nuevamente.'],
+  b2: ['default', 'No pudimos validar tu usuario Microsoft', 'Inténtalo de nuevo.'],
+  b3: ['destructive', 'Tu cuenta no tiene acceso a Axel', 'Pide acceso a tu administrador.'],
+  b5: ['destructive', 'Tu empresa bloqueó este ingreso', 'Contacta a tu equipo de TI.'],
+  b7: ['destructive', 'No pudimos conectar con Microsoft', 'Inténtalo de nuevo en unos minutos.'],
+  c1: ['warning', 'No tienes conexión a internet', 'Revisa tu red e inténtalo de nuevo.'],
+  c2: ['destructive', 'Ocurrió un error inesperado', 'Inténtalo de nuevo.'],
+  e6: ['success', 'Contraseña actualizada', 'Ingresa con tu nueva contraseña.']
+};
+const full = {email: MAIL, pass: 'contrasena12'};
+/* id: [grupo, nombre, estado inicial] */
+const CASES = {
+  base: ['Inicio', 'Pantalla base', {}],
+  a1: ['A · Correo y contraseña', 'Campos vacíos', {err: {email: E.mail, pass: E.pass}}],
+  a2: ['A · Correo y contraseña', 'Correo inválido', {email: 'ana.rios@empresa', err: {email: E.bad}}],
+  a3: ['A · Correo y contraseña', 'Cargando', {...full, busy: 'form'}],
+  a4: ['A · Correo y contraseña', 'Credenciales incorrectas', {...full}],
+  a5: ['A · Correo y contraseña', 'Demasiados intentos', {...full, lock: MAIL}],
+  a6: ['A · Correo y contraseña', 'Cuenta desactivada', {...full}],
+  a7: ['A · Correo y contraseña', 'Sesión expirada', {email: MAIL}],
+  b1: ['B · Microsoft', 'Conectando', {busy: 'ms'}],
+  b2: ['B · Microsoft', 'Ingreso cancelado', {}],
+  b3: ['B · Microsoft', 'Cuenta sin acceso', {}],
+  b5: ['B · Microsoft', 'Bloqueado por política', {}],
+  b7: ['B · Microsoft', 'Error de conexión', {}],
+  c1: ['C · Errores genéricos', 'Sin conexión', {...full}],
+  c2: ['C · Errores genéricos', 'Error inesperado', {...full}],
+  d1: ['D · Verificación en dos pasos', 'Código', {view: 'otp'}],
+  d2: ['D · Verificación en dos pasos', 'Código incorrecto', {view: 'otp', code: '482915', err: {code: E.code}}],
+  d3: ['D · Verificación en dos pasos', 'Código vencido', {view: 'otp', code: '482915', err: {code: E.old}}],
+  e1: ['E · Recuperar contraseña', 'Solicitar enlace', {view: 'forgot'}],
+  e2: ['E · Recuperar contraseña', 'Enlace enviado', {view: 'sent', email: MAIL}],
+  e3: ['E · Recuperar contraseña', 'Nueva contraseña', {view: 'new'}],
+  e4: ['E · Recuperar contraseña', 'Contraseña no válida', {view: 'new', n1: 'axel123', n2: 'axel1234', err: {n1: E.short, n2: E.diff}}],
+  e5: ['E · Recuperar contraseña', 'Enlace vencido', {view: 'expired'}],
+  e6: ['E · Recuperar contraseña', 'Contraseña actualizada', {email: MAIL}],
+  fin: ['Final', 'Ingreso correcto', {view: 'home'}]
+};
+const ids = Object.keys(CASES);
+const fresh = () => ({view: 'login', email: '', pass: '', code: '', n1: '', n2: '', remember: false, err: {}, busy: '', lock: '', show: {}, left: 45});
+let S = fresh(), cur = 'base', run = 0, tick = 0;
+let good = PASS, fails = {}, msReply = 'fin';
+
+/* ===== Vistas del producto ===== */
+const field = (id, label, ph, {pw, auto, type = 'text', help} = {}) => `
+  <div class="field"><label for="${id}">${label}</label>
+    <div class="control"><input class="input ${pw ? 'pw' : ''}" id="${id}" data-f="${id}" type="${pw && !S.show[id] ? 'password' : pw ? 'text' : type}" placeholder="${ph}" value="${esc(S[id])}" autocomplete="${auto}" autocapitalize="none" spellcheck="false" aria-describedby="${id}-m" ${S.err[id] ? 'aria-invalid="true"' : ''} ${S.busy ? 'disabled' : ''}>
+    ${pw ? `<button type="button" class="eye" data-eye="${id}" aria-label="${S.show[id] ? 'Ocultar' : 'Mostrar'} contraseña" ${S.busy ? 'disabled' : ''}>${S.show[id] ? I.eyeOff : I.eye}</button>` : ''}</div>
+    <div id="${id}-m" data-help="${help || ''}" ${S.err[id] || help ? '' : 'hidden'}>${msg(id, help)}</div>
+  </div>`;
+const msg = (id, help) => S.err[id] ? `<p class="err">${I.x}<span>${S.err[id]}</span></p>` : help ? `<p class="help">${help}</p>` : '';
+const head = (t, d) => `<div class="head"><h1 tabindex="-1">${t}</h1><p>${d}</p></div>`;
+const alertBox = () => { const a = AL[cur]; if (!a) return '';
+  const icon = {destructive: I.x, warning: I.warn, info: I.info, success: I.ok, default: I.info}[a[0]];
+  return `<div class="alert ${a[0]}" role="alert">${icon}<strong>${a[1]}</strong><p>${a[2]}</p></div>`; };
+const pri = (act, t, busyT, off) => `<button type="button" class="btn pri" data-a="${act}" ${S.busy === 'form' ? 'disabled aria-busy="true"' : S.busy || off ? 'disabled' : ''}>${S.busy === 'form' ? I.spin + busyT : t}</button>`;
+const back = `<button type="button" class="link center" data-a="back">Volver al ingreso</button>`;
+const mmss = n => `0:${String(n).padStart(2, '0')}`;
+
+const VIEW = {
+  login: () => head('Entra a Axel', 'Usa tu correo corporativo.') + alertBox() + `
+    <div class="fields">${field('email', 'Correo', 'nombre@empresa.com', {type: 'email', auto: 'username'})}
+      <div class="field">${field('pass', 'Contraseña', 'Tu contraseña', {pw: 1, auto: 'current-password'})}
+        <div class="row"><label class="check"><input type="checkbox" id="remember" ${S.remember ? 'checked' : ''} ${S.busy ? 'disabled' : ''}>Recordarme</label>
+        <button type="button" class="link" data-a="forgot" ${S.busy ? 'disabled' : ''}>¿Olvidaste tu contraseña?</button></div></div></div>
+    <div class="actions">${pri('login', 'Ingresar', 'Ingresando…', locked())}
+      <div class="sep">o</div>
+      <button type="button" class="btn out" data-a="ms" ${S.busy === 'ms' ? 'disabled aria-busy="true"' : S.busy ? 'disabled' : ''}>${S.busy === 'ms' ? I.spin + 'Conectando con Microsoft…' : I.ms + 'Continuar con Microsoft'}</button></div>`,
+  otp: () => head('Verifica tu identidad', 'Ingresa el código de 6 dígitos de tu app autenticadora.') + `
+    <div class="field"><label for="code">Código de verificación</label>
+      <div class="otp ${S.err.code ? 'bad' : ''} ${S.busy ? 'busy' : ''}" id="otp"><div class="slots" aria-hidden="true">${slot(0)}${slot(1)}${slot(2)}</div><span aria-hidden="true">–</span><div class="slots" aria-hidden="true">${slot(3)}${slot(4)}${slot(5)}</div>
+      <input id="code" data-f="code" inputmode="numeric" autocomplete="one-time-code" value="${S.code}" aria-describedby="code-m" ${S.err.code ? 'aria-invalid="true"' : ''} ${S.busy ? 'disabled' : ''}></div>
+      <div id="code-m" ${S.err.code ? 'role="alert"' : 'hidden'}>${msg('code')}</div></div>
+    <div class="actions">${pri('verify', 'Verificar', 'Verificando…')}${back}</div>`,
+  forgot: () => head('Recupera tu contraseña', 'Te enviaremos un enlace para crear una nueva.') + field('email', 'Correo', 'nombre@empresa.com', {type: 'email', auto: 'username'}) +
+    `<div class="actions">${pri('send', 'Enviar enlace', 'Enviando…')}${back}</div>`,
+  sent: () => head('Revisa tu correo', `Si ${esc(S.email)} tiene una cuenta, recibirás un enlace válido por 30 minutos.`) +
+    `<div class="actions"><button type="button" class="btn out" id="again" data-a="again" ${S.left ? 'disabled' : ''}>${S.left ? 'Reenviar en ' + mmss(S.left) : 'Reenviar enlace'}</button>${back}</div>`,
+  new: () => head('Crea una nueva contraseña', 'Úsala la próxima vez que ingreses a Axel.') + `
+    <div class="fields">${field('n1', 'Nueva contraseña', 'Crea una contraseña', {pw: 1, auto: 'new-password', help: 'Mínimo 12 caracteres.'})}${field('n2', 'Confirma la contraseña', 'Repite la contraseña', {pw: 1, auto: 'new-password'})}</div>
+    <div class="actions">${pri('save', 'Guardar contraseña', 'Guardando…')}${back}</div>`,
+  expired: () => head('Este enlace ya no es válido', 'Venció o ya se usó. Pide uno nuevo para continuar.') + `<div class="actions">${pri('forgot', 'Pedir otro enlace', '')}${back}</div>`,
+  home: () => head('Ingresaste a Axel', 'Aquí termina el prototipo y empieza el producto.') + `<div class="actions"><button type="button" class="btn out" data-a="expire">Simular sesión expirada</button><button type="button" class="link center" data-a="out">Cerrar sesión</button></div>`
+};
+const slot = i => `<div class="slot ${i === Math.min(S.code.length, 5) ? 'on' : ''}">${S.code[i] || ''}</div>`;
+const locked = () => S.lock && S.lock === norm(S.email);
+const norm = s => s.trim().toLowerCase();
+const okMail = s => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s.trim());
+
+/* ===== Panel del prototipo ===== */
+const TEST = {
+  login: () => `<h2>Datos de prueba</h2><dl><div><dt>Ingreso correcto</dt><dd>${MAIL}<br>${esc(good)}</dd></div>
+      <div><dt>Otros correos, con ${PASS}</dt><dd>desactivada@empresa.com<br>sinred@empresa.com<br>error@empresa.com</dd></div>
+      <div><dt>Bloqueo</dt><dd>5 intentos con otra contraseña</dd></div></dl>
+      <button type="button" data-t="fill">Rellenar ingreso correcto</button>
+      <label>Al continuar con Microsoft<select id="msr">${[['fin', 'Ingreso correcto'], ['b2', 'Cancelado'], ['b3', 'Sin acceso'], ['b5', 'Bloqueado por política'], ['b7', 'Error de conexión']].map(o => `<option value="${o[0]}" ${msReply === o[0] ? 'selected' : ''}>${o[1]}</option>`).join('')}</select></label>`,
+  otp: () => `<h2>Datos de prueba</h2><dl><div><dt>Código correcto</dt><dd>${CODE}</dd></div><div><dt>Código vencido</dt><dd>000000</dd></div><div><dt>Código incorrecto</dt><dd>Cualquier otro</dd></div></dl><button type="button" data-t="code">Ingresar código correcto</button>`,
+  forgot: () => `<h2>Datos de prueba</h2><p>Cualquier correo válido sirve. No se envía nada.</p>`,
+  sent: () => `<h2>El correo es simulado</h2><p>Elige qué enlace abre la persona.</p><button type="button" data-t="link">Abrir enlace válido</button><button type="button" data-t="dead">Abrir enlace vencido</button>`,
+  new: () => `<h2>Datos de prueba</h2><p>Escribe 12 caracteres o más, iguales en ambos campos. No uses una contraseña real.</p>`,
+  expired: () => `<h2>Enlace vencido</h2><p>Pide otro enlace o vuelve al ingreso.</p>`,
+  home: () => `<h2>Flujo completo</h2><p>Simula una sesión expirada o elige otro caso.</p>`
+};
+
+/* ===== Render y navegación ===== */
+function render(focus) {
+  $('form').innerHTML = VIEW[S.view]();
+  $('test').innerHTML = TEST[S.view]();
+  const c = CASES[cur], code = cur.length === 2 ? cur.toUpperCase() + ' · ' : '';
+  $('now').innerHTML = `<span class="txt">Prototipo · </span><b>${code}${c[1]}</b>`;
+  document.querySelectorAll('[data-c]').forEach(b => b.setAttribute('aria-current', b.dataset.c === cur));
+  if (focus) (focus === 'h1' ? $('form').querySelector('h1') : $(focus))?.focus({preventScroll: focus === 'h1'});
+}
+function go(id, patch = {}, focus) {           // cambia de caso y conserva lo que llega en patch
+  run++; clearInterval(tick);
+  S = {...fresh(), ...structuredClone(CASES[id][2]), ...patch}; cur = id;
+  try { history.replaceState(null, '', '#' + id); } catch {}
+  render(focus);
+  if (id === 'e2') countdown();
+}
+function countdown() {
+  clearInterval(tick); S.left = 45;
+  tick = setInterval(() => { S.left--; const b = $('again'); if (!b) return clearInterval(tick);
+    if (S.left <= 0) { S.left = 0; clearInterval(tick); b.disabled = false; b.textContent = 'Reenviar enlace'; } else b.textContent = 'Reenviar en ' + mmss(S.left); }, 1000);
+}
+const keep = () => ({email: S.email, pass: S.pass, remember: S.remember, lock: S.lock});
+async function busy(id, kind, ms, patch) {     // estado de carga cancelable
+  if (id !== cur) go(id, patch); 
+  S.busy = kind; render(); const me = run; await wait(ms); return me === run;
+}
+function invalid(errs, id) {
+  const first = Object.keys(errs)[0]; if (!first) return false;
+  S.err = errs; if (id) { cur = id; try { history.replaceState(null, '', '#' + id); } catch {} }
+  render(first); return true;
+}
+const mailErr = () => !S.email.trim() ? E.mail : okMail(S.email) ? '' : E.bad;
+
+const ACT = {
+  async login() {
+    if (locked()) return;
+    const errs = {}, m = mailErr(); if (m) errs.email = m; if (!S.pass) errs.pass = E.pass;
+    if (invalid(errs, m === E.bad ? 'a2' : 'a1')) return;
+    const k = keep(), who = norm(S.email);
+    if (!navigator.onLine) return go('c1', k);
+    if (!await busy('a3', 'form', 1200, k)) return;
+    if (who === 'sinred@empresa.com') return go('c1', k);
+    if (who === 'error@empresa.com') return go('c2', k);
+    if (who === 'desactivada@empresa.com' && k.pass === PASS) return go('a6', k);
+    if (who === MAIL && k.pass === good) { fails = {}; return go('d1', {email: k.email}, 'code'); }
+    fails[who] = (fails[who] || 0) + 1;
+    if (fails[who] >= 5) return go('a5', {...k, lock: who});
+    go('a4', k, 'pass');
+  },
+  async ms() { const k = keep(); k.pass = ''; const r = msReply; if (await busy('b1', 'ms', 1800, k)) go(r, r === 'fin' ? {} : k, r === 'fin' && 'h1'); },
+  async verify() {
+    const v = S.code, m = S.email; if (S.busy) return;
+    if (v.length < 6) return invalid({code: E.code}, 'd2');
+    S.err = {}; if (!await busy(cur, 'form', 900)) return;
+    if (v === CODE) return go('fin', {}, 'h1');
+    go(v === '000000' ? 'd3' : 'd2', {code: v, email: m}, 'code');
+  },
+  async send() {
+    const e = mailErr(); if (e) return invalid({email: e});
+    const m = S.email.trim(); S.err = {}; if (await busy(cur, 'form', 900)) go('e2', {email: m}, 'h1');
+  },
+  again() { countdown(); render(); },
+  async save() {
+    const errs = {}; if (S.n1.length < 12) errs.n1 = E.short; if (S.n1 !== S.n2 || !S.n2) errs.n2 = E.diff;
+    if (invalid(errs, 'e4')) return;
+    const p = S.n1, m = S.email || MAIL; S.err = {}; if (!await busy(cur, 'form', 900)) return;
+    if (norm(m) === MAIL) good = p; fails = {}; go('e6', {email: m}, 'pass');
+  },
+  forgot() { go('e1', {email: S.email}, 'h1'); },
+  back() { go('base', {email: S.email}, 'h1'); },
+  out() { go('base', {}, 'h1'); },
+  expire() { go('a7', {}, 'pass'); }
+};
+
+/* ===== Eventos del producto ===== */
+const form = $('form');
+let pressing = false;
+form.addEventListener('pointerdown', e => { pressing = !!e.target.closest('button'); });
+addEventListener('pointerup', () => setTimeout(() => pressing = false));
+form.addEventListener('click', e => {
+  const eye = e.target.closest('[data-eye]'), a = e.target.closest('[data-a]');
+  if (eye) { const f = eye.dataset.eye; S.show[f] = !S.show[f]; $(f).type = S.show[f] ? 'text' : 'password'; eye.innerHTML = S.show[f] ? I.eyeOff : I.eye; eye.setAttribute('aria-label', (S.show[f] ? 'Ocultar' : 'Mostrar') + ' contraseña'); }
+  else if (a) ACT[a.dataset.a]();
+});
+form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.f) { e.preventDefault(); form.querySelector('.btn.pri:not(:disabled)')?.click(); } });
+form.addEventListener('change', e => { if (e.target.id === 'remember') S.remember = e.target.checked; });
+function paint(id) {                           // actualiza un error sin perder el foco
+  const inp = $(id), box = $(id + '-m'), help = box.dataset.help;
+  inp.toggleAttribute('aria-invalid', false); if (S.err[id]) inp.setAttribute('aria-invalid', 'true');
+  box.innerHTML = msg(id, help); box.hidden = !S.err[id] && !help;
+}
+form.addEventListener('input', e => {
+  const f = e.target.dataset.f; if (!f) return;
+  if (f === 'code') {
+    S.code = e.target.value.replace(/\D/g, '').slice(0, 6); e.target.value = S.code;
+    if (S.err.code) { delete S.err.code; $('code-m').hidden = true; $('otp').classList.remove('bad'); e.target.removeAttribute('aria-invalid'); }
+    document.querySelectorAll('.slot').forEach((s, i) => { s.textContent = S.code[i] || ''; s.classList.toggle('on', i === Math.min(S.code.length, 5)); });
+    if (S.code.length === 6) ACT.verify(); return;
+  }
+  S[f] = e.target.value;
+  if (S.err[f]) { delete S.err[f]; paint(f); }
+  if (f === 'email' && S.lock) { const b = form.querySelector('[data-a=login]'); b.disabled = !!locked(); form.querySelector('.alert').hidden = !locked(); }
+});
+form.addEventListener('focusin', e => { if (e.target.id === 'code') { const n = e.target.value.length; e.target.setSelectionRange(n, n); } });
+form.addEventListener('focusout', e => {       // validar al salir del campo
+  const f = e.target.dataset.f; if (pressing || S.busy || !f || !e.target.isConnected) return;
+  if (f === 'email' && S.email && !okMail(S.email)) S.err.email = E.bad;
+  else if (f === 'n1' && S.n1 && S.n1.length < 12) S.err.n1 = E.short;
+  else if (f === 'n2' && S.n2 && S.n1 !== S.n2) S.err.n2 = E.diff;
+  else return; paint(f);
+});
+
+/* ===== Eventos del prototipo ===== */
+$('list').innerHTML = ids.map((id, i) => { const [g, n] = CASES[id];
+  return (i && CASES[ids[i - 1]][0] === g ? '' : `${i ? '</ul>' : ''}<h2>${g}</h2><ul>`) + `<li><button type="button" data-c="${id}"><span>${id.length === 2 ? id.toUpperCase() : '–'}</span>${n}</button></li>`; }).join('') + '</ul>';
+const small = matchMedia('(max-width:899px)');
+const side = on => { $('side').hidden = !on; $('toggle').setAttribute('aria-expanded', on); };
+$('toggle').onclick = () => side($('side').hidden);
+$('side').addEventListener('click', e => {
+  const c = e.target.closest('[data-c]'), t = e.target.closest('[data-t]'); if (!c && !t) return;
+  if (c) go(c.dataset.c);
+  else ({ fill: () => { go('base', {email: MAIL, pass: good}); }, code: () => { S.code = CODE; ACT.verify(); }, link: () => go('e3', {email: S.email}), dead: () => go('e5', {email: S.email}) })[t.dataset.t]();
+  if (small.matches) side(false);
+});
+$('side').addEventListener('change', e => { if (e.target.id === 'msr') msReply = e.target.value; });
+const step = d => go(ids[(ids.indexOf(cur) + d + ids.length) % ids.length]);
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+const view = m => { $('stage').classList.toggle('phone', m); $('mob').setAttribute('aria-pressed', m); $('web').setAttribute('aria-pressed', !m); };
+$('web').onclick = () => view(false); $('mob').onclick = () => view(true);
+$('reset').onclick = () => { good = PASS; fails = {}; msReply = 'fin'; go('base'); };
+const fromHash = () => { const h = location.hash.slice(1).toLowerCase(); return CASES[h] ? h : 'base'; };
+addEventListener('hashchange', () => { if (fromHash() !== cur) go(fromHash()); });
+
+/* ===== Carrusel (scroll nativo) ===== */
+const SLIDES = [                                // el primero es del diseño; el resto es texto de ejemplo
+  ['Conoce a Axel', 'El agente propone, tú apruebas', 'Revisa cada plan antes de que llegue a producción.'],
+  ['Planes', 'De una idea a un plan claro', 'Describe lo que necesitas y edita cada paso.'],
+  ['Seguimiento', 'Mira el avance en vivo', 'Sabrás qué está listo, qué sigue y qué te necesita.'],
+  ['Historial', 'Cada cambio queda registrado', 'Consulta quién aprobó cada acción y cuándo.'],
+  ['Control', 'Detén al agente cuando quieras', 'Pausa una tarea y retómala donde quedó.']
+];
+const track = $('track'), panel = $('panel'), EVERY = 5000;
+track.innerHTML = SLIDES.map((s, i) => `<li class="slide" id="s${i + 1}" aria-label="${i + 1} de ${SLIDES.length}"><span class="badge">${I.spark}${s[0]}</span><h2>${s[1]}</h2><p>${s[2]}</p></li>`).join('');
+$('dots').innerHTML = SLIDES.map((s, i) => `<button type="button" aria-label="Ir al mensaje ${i + 1}"></button>`).join('');
+let at = -1, paused = calm.matches, hold = false, since = performance.now();
+const mark = i => { if (i === at) return; at = i; since = performance.now();
+  [...track.children].forEach((s, n) => s.classList.toggle('cur', n === i)); [...$('dots').children].forEach((d, n) => d.setAttribute('aria-current', n === i)); };
+const slideTo = i => { const n = SLIDES.length; i = (i + n) % n; track.scrollTo({left: i * track.clientWidth, behavior: calm.matches ? 'auto' : 'smooth'}); since = performance.now(); };
+track.addEventListener('scroll', () => { if (track.clientWidth) mark(Math.round(track.scrollLeft / track.clientWidth)); }, {passive: true});
+new ResizeObserver(() => { if (track.clientWidth) track.scrollLeft = at * track.clientWidth; }).observe(track);
+[...$('dots').children].forEach((d, i) => d.onclick = () => slideTo(i));
+$('sprev').onclick = () => slideTo(at - 1); $('snext').onclick = () => slideTo(at + 1);
+panel.addEventListener('keydown', e => { const d = {ArrowLeft: -1, ArrowRight: 1}[e.key]; if (d) { e.preventDefault(); slideTo(at + d); } });
+panel.addEventListener('pointerenter', () => hold = true);
+panel.addEventListener('pointerleave', () => { hold = false; since = performance.now(); });
+const drawPause = () => { $('pause').innerHTML = paused ? I.play : I.pause; $('pause').setAttribute('aria-label', paused ? 'Reanudar carrusel' : 'Pausar carrusel'); };
+$('pause').onclick = () => { paused = !paused; since = performance.now(); drawPause(); };
+setInterval(() => { const now = performance.now();
+  if (paused || hold || document.hidden || panel.querySelector(':focus-visible') || !track.clientWidth) { since = now; return; }
+  if (now - since > EVERY) slideTo(at + 1); }, 250);
+mark(0); drawPause();
+
+/* ===== Isotipo que se multiplica: 1 → 2 → 4 → 8 =====
+   Recrea el GIF axelior-escalar (480 px, 4 s, puntos de 4 px) midiendo sus cuadros. */
+const cv = $('art'), cx = cv.getContext('2d'), N = 120, img = cx.createImageData(N, N);
+const BAY = [0,32,8,40,2,34,10,42,48,16,56,24,50,18,58,26,12,44,4,36,14,46,6,38,60,28,52,20,62,30,54,22,3,35,11,43,1,33,9,41,51,19,59,27,49,17,57,25,15,47,7,39,13,45,5,37,63,31,55,23,61,29,53,21].map(v => (v + .5) / 64);
+const K = 1 / 4, C8 = [[294,131],[348,185],[348,292],[294,346],[187,346],[133,292],[133,185],[187,131]];
+const C4 = [[300,179],[300,297],[182,297],[182,179]], C2 = [[312,238],[168,238]];
+const POSE = [
+  C8.map(() => [240, 238, 100]),
+  C8.map((_, i) => [...C2[i < 4 ? 0 : 1], 70]),
+  C8.map((_, i) => [...C4[i >> 1], 48]),
+  C8.map(p => [...p, 34])
+];
+const ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
+const CUTS = [[.5, .95, 0, 1], [1.15, 1.6, 1, 2], [1.85, 2.3, 2, 3], [3.35, 3.6, 3, 0]];
+function discs(t) {
+  let a = 0, b = 0, k = 0;
+  for (const [s, e, f, g] of CUTS) if (t >= s) { a = f; b = g; k = ease(Math.min(1, (t - s) / (e - s))); }
+  const turn = a === 0 && b === 1 ? -.32 * Math.sin(k * Math.PI) : 0, c = Math.cos(turn), s = Math.sin(turn);
+  return POSE[a].map((p, i) => { const q = POSE[b][i], x = p[0] + (q[0] - p[0]) * k - 240, y = p[1] + (q[1] - p[1]) * k - 238;
+    return [(240 + x * c - y * s) * K, (238 + x * s + y * c) * K, (p[2] + (q[2] - p[2]) * k) * K]; });
+}
+function drawArt(t) {
+  const D = discs(t), light = t * Math.PI / 2, d = img.data;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    let v = 0;
+    for (const [px, py, r] of D) { const dx = x + .5 - px, dy = y + .5 - py; if (dx * dx + dy * dy > r * r) continue;
+      const q = Math.hypot(dx - Math.cos(light) * r * .12, dy - Math.sin(light) * r * .12) / r; v = Math.max(v, .48 + (1 - q) * 1.15); }
+    const o = (y * N + x) * 4, on = v > BAY[(y & 7) * 8 + (x & 7)];
+    d[o] = 247; d[o + 1] = 213; d[o + 2] = 255; d[o + 3] = on ? 255 : 0;
+  }
+  cx.putImageData(img, 0, 0);
+}
+let clock = 0, last = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (now - last < 40) return;                  // 25 cuadros por segundo, como el GIF
+  const dt = Math.min(now - last, 100); last = now;
+  if (paused || !cv.offsetParent) return;
+  clock = (clock + dt / 1000) % 4; drawArt(clock);
+}
+drawArt(2.6); clock = calm.matches ? 2.6 : 0; requestAnimationFrame(frame);
+
+/* ===== Logo e inicio ===== */
+$('logo').innerHTML = `<svg class="logo" role="img" aria-label="Axelior AI" viewBox="0 0 148 32" fill="none" xmlns="http://www.w3.org/2000/svg"><g clip-path="url(#clip0_45_1458)"><path d="M21.2559 8.62067C23.5189 8.62067 25.3533 6.78618 25.3533 4.52322C25.3533 2.26027 23.5189 0.425781 21.2559 0.425781C18.9929 0.425781 17.1585 2.26027 17.1585 4.52322C17.1585 6.78618 18.9929 8.62067 21.2559 8.62067Z" fill="#B371FF"/><path d="M27.0509 14.4156C29.3138 14.4156 31.1483 12.5811 31.1483 10.3181C31.1483 8.05519 29.3138 6.2207 27.0509 6.2207C24.7879 6.2207 22.9534 8.05519 22.9534 10.3181C22.9534 12.5811 24.7879 14.4156 27.0509 14.4156Z" fill="#B371FF"/><path d="M27.0509 25.7769C29.3138 25.7769 31.1483 23.9424 31.1483 21.6795C31.1483 19.4165 29.3138 17.582 27.0509 17.582C24.7879 17.582 22.9534 19.4165 22.9534 21.6795C22.9534 23.9424 24.7879 25.7769 27.0509 25.7769Z" fill="#B371FF"/><path d="M21.2559 31.5718C23.5189 31.5718 25.3533 29.7374 25.3533 27.4744C25.3533 25.2114 23.5189 23.377 21.2559 23.377C18.9929 23.377 17.1585 25.2114 17.1585 27.4744C17.1585 29.7374 18.9929 31.5718 21.2559 31.5718Z" fill="#B371FF"/><path d="M9.89272 31.5718C12.1557 31.5718 13.9902 29.7374 13.9902 27.4744C13.9902 25.2114 12.1557 23.377 9.89272 23.377C7.62976 23.377 5.79528 25.2114 5.79528 27.4744C5.79528 29.7374 7.62976 31.5718 9.89272 31.5718Z" fill="#B371FF"/><path d="M4.09776 25.7769C6.36072 25.7769 8.19521 23.9424 8.19521 21.6795C8.19521 19.4165 6.36072 17.582 4.09776 17.582C1.83481 17.582 0.000320435 19.4165 0.000320435 21.6795C0.000320435 23.9424 1.83481 25.7769 4.09776 25.7769Z" fill="#B371FF"/><path d="M4.09776 14.4156C6.36072 14.4156 8.19521 12.5811 8.19521 10.3181C8.19521 8.05519 6.36072 6.2207 4.09776 6.2207C1.83481 6.2207 0.000320435 8.05519 0.000320435 10.3181C0.000320435 12.5811 1.83481 14.4156 4.09776 14.4156Z" fill="#B371FF"/><path d="M9.89272 8.62067C12.1557 8.62067 13.9902 6.78618 13.9902 4.52322C13.9902 2.26027 12.1557 0.425781 9.89272 0.425781C7.62976 0.425781 5.79528 2.26027 5.79528 4.52322C5.79528 6.78618 7.62976 8.62067 9.89272 8.62067Z" fill="#B371FF"/></g><path d="M134.238 25.0068V7.27246H136.924V25.0068H134.238Z" fill="#343434"/><path d="M116.435 25.0068L122.946 7.27246H125.885L132.396 25.0068H129.533L128.039 20.6999H120.768L119.248 25.0068H116.435ZM121.553 18.5464H127.253L124.39 10.4646L121.553 18.5464Z" fill="#343434"/><path d="M103.118 25.0068V12.4407H105.702L105.778 14.5689C106.2 13.8088 106.775 13.2177 107.501 12.7954C108.244 12.3563 109.114 12.1367 110.11 12.1367V14.9489H109.376C108.176 14.9489 107.281 15.2613 106.69 15.8863C106.099 16.4943 105.803 17.4317 105.803 18.6984V25.0068H103.118Z" fill="#343434"/><path d="M94.5859 25.3108C93.3698 25.3108 92.272 25.049 91.2924 24.5254C90.3297 23.985 89.5612 23.2165 88.9869 22.22C88.4295 21.2235 88.1509 20.0496 88.1509 18.6984C88.1509 17.3472 88.438 16.1818 89.0122 15.2022C89.6034 14.2226 90.3888 13.471 91.3684 12.9474C92.3649 12.407 93.4712 12.1367 94.6872 12.1367C95.9033 12.1367 97.0012 12.3985 97.9808 12.9221C98.9604 13.4457 99.7457 14.1973 100.337 15.1769C100.928 16.1565 101.224 17.3304 101.224 18.6984C101.224 19.9821 100.936 21.1221 100.362 22.1186C99.8049 23.1151 99.0279 23.9005 98.0314 24.4748C97.0349 25.0321 95.8864 25.3108 94.5859 25.3108ZM94.6112 22.98C95.3544 22.98 96.0131 22.7942 96.5873 22.4226C97.1785 22.0511 97.643 21.5444 97.9808 20.9026C98.3186 20.2439 98.4875 19.5007 98.4875 18.6731C98.4875 17.8286 98.3186 17.0939 97.9808 16.469C97.6599 15.8272 97.2123 15.3373 96.638 14.9996C96.0638 14.6449 95.3966 14.4675 94.6366 14.4675C93.8427 14.4675 93.1587 14.6533 92.5844 15.0249C92.0271 15.3965 91.5964 15.9032 91.2924 16.545C91.0052 17.1699 90.8617 17.8877 90.8617 18.6984C90.8617 19.6274 91.0306 20.4128 91.3684 21.0546C91.7231 21.6964 92.1875 22.1777 92.7618 22.4986C93.3361 22.8196 93.9525 22.98 94.6112 22.98Z" fill="#343434"/><path d="M84.7205 10.2363C84.2307 10.2363 83.8085 10.0674 83.4538 9.72963C83.116 9.37494 82.9471 8.94425 82.9471 8.43755C82.9471 7.94775 83.116 7.53395 83.4538 7.19615C83.8085 6.85835 84.2307 6.68945 84.7205 6.68945C85.2272 6.68945 85.6495 6.85835 85.9873 7.19615C86.342 7.53395 86.5193 7.94775 86.5193 8.43755C86.5193 8.94425 86.342 9.37494 85.9873 9.72963C85.6495 10.0674 85.2272 10.2363 84.7205 10.2363ZM83.3778 25.0065V12.4405H86.0633V25.0065H83.3778Z" fill="#343434"/><path d="M78.1157 25.0068V7.27246H80.8012V25.0068H78.1157Z" fill="#343434"/><path d="M70.2481 25.3108C69.0151 25.3108 67.9257 25.0321 66.9799 24.4748C66.034 23.9174 65.2909 23.1405 64.7504 22.144C64.2268 21.1475 63.965 20.0074 63.965 18.7238C63.965 17.3895 64.2268 16.2325 64.7504 15.2529C65.274 14.2733 66.0087 13.5132 66.9545 12.9728C67.9172 12.4154 69.0235 12.1367 70.2734 12.1367C71.4895 12.1367 72.5535 12.407 73.4656 12.9474C74.3776 13.471 75.087 14.1888 75.5937 15.1009C76.1173 16.0129 76.3791 17.0517 76.3791 18.2171C76.3791 18.4535 76.3706 18.6562 76.3537 18.8251C76.3537 18.994 76.3368 19.1967 76.3031 19.4331H66.6505C66.7012 20.1425 66.8785 20.7759 67.1825 21.3332C67.4866 21.8737 67.9004 22.3044 68.4239 22.6253C68.9475 22.9293 69.5471 23.0814 70.2227 23.0814C70.949 23.0814 71.5655 22.9209 72.0722 22.6C72.5957 22.2622 72.9842 21.7893 73.2376 21.1812H76.0244C75.8048 21.9413 75.4332 22.6338 74.9097 23.2587C74.403 23.8836 73.7611 24.3819 72.9842 24.7534C72.2073 25.125 71.2952 25.3108 70.2481 25.3108ZM66.6758 17.533H73.6429C73.6091 16.5534 73.2629 15.7849 72.6042 15.2276C71.9455 14.6533 71.1432 14.3662 70.1974 14.3662C69.3529 14.3662 68.5844 14.628 67.8919 15.1516C67.1994 15.6751 66.7941 16.469 66.6758 17.533Z" fill="#343434"/><path d="M52.0592 25.0065L56.3155 18.6981L52.0339 12.4404H54.9981L58.0636 16.9754L61.0024 12.4404H63.8653L59.609 18.6981L63.8906 25.0065H60.9518L57.8609 20.4462L54.9221 25.0065H52.0592Z" fill="#343434"/><path d="M35.751 25.0068L42.262 7.27246H45.2008L51.7119 25.0068H48.849L47.3543 20.6999H40.0832L38.5631 25.0068H35.751ZM40.8686 18.5464H46.5689L43.7061 10.4646L40.8686 18.5464Z" fill="#343434"/><defs><clipPath id="clip0_45_1458"><rect width="31.1457" height="31.1457" fill="white" transform="translate(0 0.426758)"/></clipPath></defs></svg>`;
+side(!small.matches); go(fromHash());
+}
+</script>
+</body>
+</html>
