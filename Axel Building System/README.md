@@ -19,6 +19,7 @@ Especificación visual y de comportamiento de los componentes **shadcn/ui** adap
 | [`components/feedback-overlays.md`](components/feedback-overlays.md) | Alert, Progress, Sonner (toast), Tooltip, Hover Card, Popover, Dialog, Alert Dialog, Sheet, Drawer |
 | [`components/navigation.md`](components/navigation.md) | Tabs, Accordion, Collapsible, Breadcrumb, Pagination, Navigation Menu, Menubar, Dropdown / Context Menu, Command, Sidebar |
 | [`patterns/agentic-flows.md`](patterns/agentic-flows.md) | Patrones del producto agéntico (página *Referencias UI*) |
+| [`patterns/login.md`](patterns/login.md) | Flujo de login: 26 casos con mensajes, disparadores y componentes |
 | [`tokens/globals.css`](tokens/globals.css) | Variables CSS listas para shadcn/ui (Light/Dark) |
 | [`tokens/tokens.json`](tokens/tokens.json) | Mismos tokens en formato W3C Design Tokens |
 
