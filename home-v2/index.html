@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Axelior AI · Home v2</title>
-<meta name="claude:search" content="Página de inicio de Axelior AI, centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps. Navegación flotante, hero con el logo animado en trama de 1 bit, bloque violeta de propuesta, recorrido por pasos con scroll fijo, tarjetas de público, testimonio, sección de plataforma con integraciones y flujo de píxeles, lista filtrable de capacidades, llamado a la acción oscuro y pie violeta. Incluye un chat flotante "Pregúntale a Axel" que responde sobre los servicios de Axelior. Estilo landing de producto B2B, construido como sistema de componentes.">
+<meta name="claude:search" content="Página de inicio de Axelior AI, centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps. Navegación flotante, hero con el logo animado en trama de 1 bit, bloque violeta de propuesta, recorrido por pasos con scroll fijo, tarjetas de público, testimonio, sección de plataforma con integraciones y flujo de píxeles, lista filtrable de capacidades, llamado a la acción oscuro y pie violeta. Incluye un chat flotante (Pregúntale a Axel) que responde sobre los servicios de Axelior. Estilo landing de producto B2B, construido como sistema de componentes.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="flujo.css">
 <style>
 /* ========== tokens ========== */
 :root{color-scheme:light;--bg:#fff;--gray:#F4F4F5;--ink:#111015;--mut:#5A5566;--v:#B371FF;--v2:#7F35E6;--deep:#24123D;--lav:#E4CCFF;--card:#fff;--line:#DAD6E0;--r:28px;--gut:clamp(12px,2vw,24px)}
@@ -90,18 +91,9 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
 .plat h2{font-size:clamp(34px,4.2vw,58px);line-height:1.04;max-width:16em;margin:14px auto 32px}
 .cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:left;max-width:1392px;margin:0 auto;padding:0 var(--gut)}
 .cols3 h3{font-size:22px;letter-spacing:-.02em;margin-bottom:10px}.cols3 p{color:var(--mut);font-size:15px;max-width:30em}
-.pvis{position:relative;max-width:1200px;height:600px;margin:32px auto 0;border-radius:24px;display:grid;grid-template-columns:260px minmax(0,1fr) 260px;align-items:center;padding:0 40px}
-.pvis .flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.ints{list-style:none;margin:0;padding:0;display:grid;gap:12px;position:relative;z-index:2}
-.ints button{display:flex;align-items:center;justify-content:flex-end;gap:18px;width:100%;border:0;background:none;cursor:pointer;font:400 17px Geist,system-ui;color:var(--mut);padding:4px 0;text-align:right}
-.ints button[aria-pressed=true]{color:var(--ink)}
-.ints .tile{width:62px;height:62px;flex:none;border-radius:14px;background:#F4F2F7;display:grid;place-items:center;font:600 13px "Geist Mono",monospace;color:#3D3449;transition:background .3s,transform .3s}
-.ints button[aria-pressed=true] .tile{background:var(--lav);transform:scale(1.04)}
-.pvis .core{position:relative;z-index:2;display:grid;place-items:center}
-.pvis .core canvas{width:min(100%,260px);aspect-ratio:1}
-.ptags{position:relative;z-index:2;align-self:end;margin-bottom:120px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--mut);text-align:left}
-.ptags span{transition:color .3s}.ptags span.on{color:var(--v2)}
-@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}.pvis{grid-template-columns:minmax(0,1fr);height:auto;padding:24px 20px;gap:24px}.ints{grid-template-columns:repeat(2,minmax(0,1fr))}.ints button{justify-content:flex-start;flex-direction:row-reverse;text-align:left}.ints .tile{width:44px;height:44px}.ints button{font-size:15px;gap:12px}.pvis .core{order:-1}.pvis .core canvas{width:200px}.ptags{margin:0;justify-content:center}}
+.pvis{max-width:1200px;margin:32px auto 0;padding:0 var(--gut)}
+.pvis .flujo:not(.m){height:600px;text-align:left}
+@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}}
 
 /* ========== 4 · a quién servimos ========== */
 .serve{padding:64px 0 64px;text-align:center}
@@ -231,12 +223,8 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
   <div><h3>Conecta tus herramientas</h3><p>Se integra con tu nube, tus repositorios y tus datos sin reemplazar lo que ya funciona.</p></div>
   <div><h3>Anticipa la deuda técnica</h3><p>Detecta riesgos antes de que frenen la estrategia y propone qué habilitar primero.</p></div>
  </div>
- <div class="pvis">
-  <canvas class="flow" id="flow" aria-hidden="true"></canvas>
-  <ul class="ints" id="ints" aria-label="Integraciones de ejemplo"></ul>
-  <div class="core"><canvas data-ax="latido" data-g="96" data-ink="#7F35E6" role="img" aria-label="Axel recibe la información de tus herramientas"></canvas></div>
-  <div class="ptags" id="ptags" aria-label="Qué organiza Axel"></div>
- </div>
+ <!-- animación "Trama" (flujo.js): fuentes → isotipo → resultados. Los textos se editan al inicio de flujo.js -->
+ <div class="pvis"><div id="trama"></div></div>
 </section>
 
 <!-- 5 · testimonio -->
@@ -303,6 +291,7 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
 <script src="mark.js"></script>
 <script src="core.js"></script>
 <script src="engine.js"></script>
+<script src="flujo.js"></script>
 <script src="chat.js"></script>
 <script>{
 const $=id=>document.getElementById(id),still=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -332,28 +321,8 @@ function onScroll(){setStep(Math.min(STEPS.length-1,Math.floor(prog()*STEPS.leng
  const r=to.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(innerHeight*.4)));to.style.opacity=still()?1:(.35+.65*k).toFixed(2);from.style.opacity=still()?.4:(1-.6*k).toFixed(2)}
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
 
-// ---------- plataforma: integraciones → Axel (datos de ejemplo) ----------
-const INT=[['Google Cloud','GC'],['Azure DevOps','Az'],['AWS','aws'],['PostgreSQL','PG']];
-const TG=['Tareas de dev','FinOps','Arquetipos','Cloud','DevSecOps','Datos'];
-const MAP=[[3,5],[0,4],[3,1],[5,2]];let ai=1,auto=true,lastSw=0;
-$('ints').innerHTML=INT.map((x,i)=>`<li><button type="button" data-i="${i}">${x[0]}<span class="tile" aria-hidden="true">${x[1]}</span></button></li>`).join('');
-$('ptags').innerHTML=TG.map(t=>`<span>${t}</span>`).join('');
-function setInt(i){ai=i;[...$('ints').querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));[...$('ptags').children].forEach((t,k)=>t.classList.toggle('on',MAP[i].includes(k)))}
-$('ints').onclick=e=>{const b=e.target.closest('[data-i]');if(b){auto=false;setInt(+b.dataset.i)}};setInt(1);
-// flujo de píxeles: de la integración activa al núcleo y del núcleo a las etiquetas
-const fl=$('flow'),fx=fl.getContext('2d'),P=[];let fvis=false;new IntersectionObserver(e=>fvis=e[0].isIntersecting).observe(fl);
-function ptsOf(el,box){const r=el.getBoundingClientRect();return{x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2}}
-function flow(now){requestAnimationFrame(flow);if(!fvis)return;
- if(auto&&!still()&&now-lastSw>2600){lastSw=now;setInt((ai+1)%INT.length)}
- const box=fl.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(fl.width!==Math.round(box.width*d)){fl.width=Math.round(box.width*d);fl.height=Math.round(box.height*d)}
- fx.setTransform(d,0,0,d,0,0);fx.clearRect(0,0,box.width,box.height);if(still()||innerWidth<900)return;
- const a=ptsOf($('ints').querySelectorAll('.tile')[ai],box),c=ptsOf(document.querySelector('.pvis .core canvas'),box),tg=[...$('ptags').children].filter(t=>t.classList.contains('on')).map(t=>ptsOf(t,box));
- if(Math.random()<.5)P.push({t:0,s:.006+Math.random()*.006,a,b:{x:c.x-60,y:c.y},j:(Math.random()-.5)*40});
- if(tg.length&&Math.random()<.25){const T=tg[Math.floor(Math.random()*tg.length)];P.push({t:0,s:.008+Math.random()*.006,a:{x:c.x+60,y:c.y},b:{x:T.x,y:T.y-18},j:(Math.random()-.5)*50})}
- for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=p.s;if(p.t>=1){P.splice(i,1);continue}
-  const e=p.t,x=p.a.x+(p.b.x-p.a.x)*e,y=p.a.y+(p.b.y-p.a.y)*e+Math.sin(e*Math.PI)*p.j,q=6;
-  fx.globalAlpha=Math.sin(e*Math.PI);fx.fillStyle=e<.5?'#B371FF':'#7F35E6';fx.fillRect(Math.round(x/q)*q,Math.round(y/q)*q,q-1,q-1)}fx.globalAlpha=1}
-requestAnimationFrame(flow);
+// ---------- plataforma: animación Trama ----------
+FLUJO.mount($('trama'),'trama');
 
 // ---------- testimonios (espacios hasta tener citas reales) ----------
 const Q=[{q:'Aquí va la cita de un cliente real: qué indicador movió y qué capacidad habilitamos juntos.',n:'Nombre del cliente',c:'Cargo, empresa'},{q:'Segundo testimonio pendiente: idealmente de un líder de tecnología.',n:'Nombre del cliente',c:'Cargo, empresa'},{q:'Tercer testimonio pendiente: un caso de modernización con su indicador.',n:'Nombre del cliente',c:'Cargo, empresa'}];let qi=0;

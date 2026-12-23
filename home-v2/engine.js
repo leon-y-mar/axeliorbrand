@@ -97,5 +97,5 @@ addEventListener('resize',()=>items.forEach(cv=>cv._ax.kind==='mosaic'&&draw(cv,
 const markSVG=(fill='currentColor')=>`<svg viewBox="40 40 320 320" aria-hidden="true"><g fill="${fill}">${dots(pairs({r:32,ov:0}))}</g></svg>`;
 function marks(root=document){root.querySelectorAll('[data-mark]').forEach(el=>{if(!el.firstChild)el.innerHTML=markSVG()})}
 
-window.AX={scan,marks,draw,redraw:()=>items.forEach(cv=>draw(cv,T)),SCN};
+window.AX={shade,dither,paint,hash,scan,marks,draw,redraw:()=>items.forEach(cv=>draw(cv,T)),SCN};
 })();

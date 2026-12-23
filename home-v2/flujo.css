@@ -1,0 +1,62 @@
+/* Axelior · de fuentes a resultados · fondo transparente, pensado para blanco */
+.flujo,.flujo *{box-sizing:border-box}
+.flujo{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;border-radius:28px;padding:32px;min-height:500px;overflow:hidden;font-family:Geist,system-ui,sans-serif;color:#111015;isolation:isolate}
+.flujo ul,.flujo ol{list-style:none;margin:0;padding:0}
+.flujo img{display:block;object-fit:contain;flex:none}
+.flujo b{font-weight:500;letter-spacing:-.01em}
+.flujo small{display:block;font-size:13px;color:#5A5566}
+.flujo .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.flujo .hub{justify-self:center;width:168px;aspect-ratio:1}
+.flujo .src{display:grid;gap:12px;position:relative;z-index:2}
+.flujo .src li{display:flex;align-items:center;gap:12px;background:#F4F2F7;border-radius:16px;padding:14px 18px 14px 14px;width:184px;font-size:15px;line-height:1.3}
+.flujo .sm{display:none}
+.flujo.m{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto auto;align-content:start;padding:18px;min-height:0;border-radius:24px}
+.flujo.m .src{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.flujo.m .src li{width:auto;flex-direction:column;gap:6px;padding:12px 2px 10px;font-size:13px;text-align:center;border-radius:14px}
+.flujo.m .src small,.flujo.m .lg{display:none}.flujo.m .sm{display:inline}
+
+/* Gotas */
+.gotas .ln{fill:none;stroke:#DDD8E4;stroke-width:1.5}
+.gotas .src li{will-change:transform}
+.gotas .hub{width:min(84%,216px)}
+.tiles{display:grid;gap:10px;width:308px;position:relative;z-index:2}
+.tiles li{--on:0;--tx:0;--lg:0;--ox:0%;position:relative;height:72px;border-radius:16px;padding:0 60px 0 18px;background:#F4F2F7;overflow:hidden;font-size:15px;line-height:1.3;display:flex;flex-direction:column;justify-content:center}
+.tiles li>*{position:relative}
+/* la ficha se llena desde el punto donde entra la gota */
+.tiles li i{position:absolute;inset:0;background:#E4CCFF;clip-path:circle(calc(var(--on)*150%) at var(--ox) 50%)}
+.tiles li span{margin-top:3px;font-size:14px;color:#3B2160;opacity:var(--tx);white-space:nowrap}
+.tiles li::after{content:"";position:absolute;left:18px;bottom:19px;width:112px;height:8px;border-radius:4px;background:#E1DCE8;opacity:calc(1 - var(--on)*4)}
+.tiles li img{position:absolute;right:18px;top:50%;width:26px;height:26px;margin-top:-13px;transform:scale(var(--lg))}
+.gotas.m .hub{width:136px;margin:36px 0 40px}
+.m .tiles{width:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 22px}
+.m .tiles li{height:108px;padding:14px 10px 14px 14px;justify-content:flex-start}
+.m .tiles li:nth-child(odd){--ox:100%}
+.m .tiles li span{font-size:13px;white-space:normal}
+.m .tiles li::after{left:14px;bottom:auto;top:40px;width:70%}
+.m .tiles li img{right:auto;left:14px;top:auto;bottom:12px;width:22px;height:22px;margin:0}
+
+/* Trama */
+.trama .px{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.trama .hub{width:min(100%,250px);position:relative}
+.trama .hub canvas,.trama .foco canvas{display:block;width:100%;image-rendering:pixelated}
+.trama .src li{background:none;padding:0;width:auto;color:#6B6578;transition:color .3s}
+.trama .src li.on{color:#111015}
+.trama .src img{box-sizing:content-box;background:#F4F2F7;transition:background .3s;border-radius:14px;padding:11px;width:30px;height:30px}
+.trama .src{gap:22px}.trama:not(.m) .src li{flex-direction:row-reverse;justify-content:flex-start}
+.trama:not(.m) .src li span{width:104px;text-align:left;margin-right:auto}
+.trama .foco{width:270px;position:relative}
+.trama .foco canvas{width:168px;margin-left:-12px}
+.trama .fx{min-height:104px;margin-top:10px}
+.trama .fx b{display:block;font-size:34px;line-height:1.05;letter-spacing:-.035em}
+.trama .fx p{margin:10px 0 0;font-size:16px;line-height:1.4;color:#5A5566;text-wrap:balance}
+.trama .foco ul{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:22px;font-size:13px;color:#6B6578}
+.trama .foco li.on{color:#7F35E6}
+.trama .src li.on img{background:#E4CCFF}
+.trama.m .hub{width:180px;margin:44px 0 26px}
+.trama.m .foco{width:auto;text-align:center}.trama.m .foco canvas{width:132px;margin:0 auto}.trama.m .foco ul{justify-content:center}.trama.m .fx{min-height:96px}
+
+/* formato ancho */
+.flujo:not(.m) .src li{padding-block:18px}
+.trama:not(.m) .src li{padding-block:0}
+.trama:not(.m) .foco canvas{width:200px}
+@media(max-width:359px){.m .tiles li{font-size:14px;padding-inline:12px 6px}.m .tiles li b{white-space:nowrap}}
