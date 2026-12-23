@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Axelior AI · Home v2</title>
-<meta name="claude:search" content="Página de inicio de Axelior AI, centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps. Navegación flotante, hero con el logo animado en trama de 1 bit, bloque violeta de propuesta, recorrido por pasos con scroll fijo, tarjetas de público, testimonio, lista filtrable de capacidades, llamado a la acción oscuro y pie violeta. Incluye un chat flotante "Pregúntale a Axel" que responde sobre los servicios de Axelior. Estilo landing de producto B2B, construido como sistema de componentes.">
+<meta name="claude:search" content="Página de inicio de Axelior AI, centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps. Navegación flotante, hero con el logo animado en trama de 1 bit, bloque violeta de propuesta, recorrido por pasos con scroll fijo, tarjetas de público, testimonio, sección de plataforma con integraciones y flujo de píxeles, lista filtrable de capacidades, llamado a la acción oscuro y pie violeta. Incluye un chat flotante "Pregúntale a Axel" que responde sobre los servicios de Axelior. Estilo landing de producto B2B, construido como sistema de componentes.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 /* ========== tokens ========== */
-:root{color-scheme:light;--bg:#ECEAF0;--ink:#111015;--mut:#5A5566;--v:#B371FF;--v2:#7F35E6;--deep:#24123D;--lav:#E4CCFF;--card:#fff;--line:#DAD6E0;--r:28px;--gut:clamp(12px,2vw,24px)}
+:root{color-scheme:light;--bg:#fff;--gray:#F4F4F5;--ink:#111015;--mut:#5A5566;--v:#B371FF;--v2:#7F35E6;--deep:#24123D;--lav:#E4CCFF;--card:#fff;--line:#DAD6E0;--r:28px;--gut:clamp(12px,2vw,24px)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:100px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Geist,system-ui,sans-serif;overflow-x:clip}
@@ -46,24 +46,25 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
 .block{position:relative;margin:0 var(--gut);border-radius:var(--r);overflow:clip}
 
 /* ========== 2 · hero + bloque de propuesta ========== */
-.hero{text-align:center;padding:72px 20px 0}
-.hero h1{font-size:clamp(40px,5.4vw,76px);line-height:1;max-width:13em;margin:0 auto 20px}
+.hero{text-align:center;padding:64px 20px 64px}
+.hero .ic{width:112px;height:112px;margin:0 auto 32px}
+.hero h1{font-size:clamp(38px,4.2vw,60px);line-height:1;max-width:11em;margin:0 auto 24px}
 .hero p{max-width:34em;margin:0 auto;color:var(--mut);font-size:17px}
-.hero .vis{position:relative;z-index:3;width:min(520px,78vw);aspect-ratio:1;margin:28px auto calc(min(520px,78vw) * -.5)}
-.hero .vis canvas{width:100%;height:100%}
-.what{background:var(--v);padding:calc(min(520px,78vw) * .5 + 48px) 0 72px;text-align:center}
-.what .mono{display:block;margin-bottom:16px;color:var(--deep);position:relative}
+.what{background:linear-gradient(180deg,var(--v) 0%,#E4CCFF 100%);color:#fff;padding:200px 0 64px;text-align:center}
+.what .mono{display:block;margin-bottom:16px;color:#fff;position:relative}
 .what h2{position:relative;font-size:clamp(34px,4.6vw,64px);line-height:1.02;max-width:14em;margin:0 auto}
 .fromto{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px;max-width:960px;margin:96px auto 56px;text-align:center}
 .fromto h3{font-size:clamp(24px,2.4vw,32px);line-height:1.12;margin:10px 0 12px}
-.fromto p{color:#2A1A3D;max-width:26em;margin:0 auto}
-.fromto .to{transition:opacity .2s}
-.fromto .mono{color:#3B2160}
-@media(max-width:700px){.fromto{grid-template-columns:minmax(0,1fr);gap:36px;margin-top:64px}}
+.fromto p{max-width:26em;margin:0 auto}
+.fromto>div{transition:opacity .2s}
+.fromto .mono{color:#fff}
+@media(max-width:700px){.what{padding-top:96px}.fromto{grid-template-columns:minmax(0,1fr);gap:36px;margin-top:64px}}
 
 /* ========== 3 · recorrido por pasos (scroll fijo) ========== */
-.how{margin-top:80px;height:calc(var(--n,5) * 80vh + 20vh)}
-.how .stick{position:sticky;top:88px;height:calc(100vh - 104px);min-height:560px;background:var(--card);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);padding:36px 40px}
+.how{margin-top:64px;background:var(--lav);padding:64px 0;height:calc(var(--n,5) * 80vh + 20vh + 128px)}
+.how .stick{position:sticky;top:88px;height:calc(100vh - 104px);min-height:560px;background:radial-gradient(120% 90% at 20% 110%,#EBD9FF 0%,#F7F0FF 45%,#fff 75%);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:36px 40px}
+.how .stick>canvas[data-mosaic]{opacity:.55}
+.how .txt,.how .stage{position:relative}
 .how .txt{display:flex;flex-direction:column;justify-content:space-between;gap:24px;z-index:2}
 .how .stage{position:relative;display:grid;place-items:center}
 .how .stage canvas{width:min(100%,560px);aspect-ratio:1;height:auto;transition:opacity .35s}
@@ -72,34 +73,53 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
 .how h2{font-size:clamp(36px,4.4vw,62px);line-height:1}
 .how .slide p{max-width:28em;color:var(--mut);font-size:17px}
 .how .hf{display:flex;align-items:center;gap:14px}
-.how .arrows{display:flex;gap:8px;margin-left:auto}
+.how .arrows{display:flex;gap:8px;position:absolute;left:50%;bottom:40px;transform:translateX(-50%);z-index:3}
 .rbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:#fff;display:grid;place-items:center;cursor:pointer}
 .rbtn:disabled{opacity:.3;cursor:default}
 .rbtn svg{width:16px;height:16px}
-.how .count{font:500 40px "Geist Mono",monospace;position:absolute;right:40px;bottom:30px;letter-spacing:-.02em}
+.how .count{font:500 40px "Geist Mono",monospace;position:absolute;right:104px;bottom:30px;letter-spacing:-.02em}
 .how .dots{position:absolute;right:28px;top:40px;display:grid;gap:4px}
 .how .dots button{width:24px;height:24px;border:0;background:none;padding:0;display:grid;place-items:center;cursor:pointer}
 .how .dots button::after{content:"";width:9px;height:9px;border-radius:50%;background:#D3CEDA;transition:background .2s}
 .how .dots button[aria-current=true]::after{background:var(--v2)}
 .fade{animation:fd .45s ease both}@keyframes fd{from{opacity:0;transform:translateY(10px)}}
-@media(max-width:860px){.how .stick{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:24px 22px 22px}.how .stage{order:-1}.how .stage canvas{width:min(72%,300px)}.how .count{font-size:28px;right:22px;top:20px;bottom:auto}.how .dots{display:none}.how .arrows{display:none!important}.how h2{font-size:34px}}
+@media(max-width:860px){.how .hf{padding-right:64px}.how .stick{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;padding:24px 22px 22px}.how .stage{order:-1}.how .stage canvas{width:min(72%,300px)}.how .count{font-size:28px;right:22px;top:20px;bottom:auto}.how .dots{display:none}.how .arrows{display:none!important}.how h2{font-size:34px}}
+
+/* ========== 4 · plataforma Axel (nuevo en Figma) ========== */
+.plat{padding:64px 0 64px;text-align:center}
+.plat h2{font-size:clamp(34px,4.2vw,58px);line-height:1.04;max-width:16em;margin:14px auto 32px}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;text-align:left;max-width:1392px;margin:0 auto;padding:0 var(--gut)}
+.cols3 h3{font-size:22px;letter-spacing:-.02em;margin-bottom:10px}.cols3 p{color:var(--mut);font-size:15px;max-width:30em}
+.pvis{position:relative;max-width:1200px;height:600px;margin:32px auto 0;border-radius:24px;display:grid;grid-template-columns:260px minmax(0,1fr) 260px;align-items:center;padding:0 40px}
+.pvis .flow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ints{list-style:none;margin:0;padding:0;display:grid;gap:12px;position:relative;z-index:2}
+.ints button{display:flex;align-items:center;justify-content:flex-end;gap:18px;width:100%;border:0;background:none;cursor:pointer;font:400 17px Geist,system-ui;color:var(--mut);padding:4px 0;text-align:right}
+.ints button[aria-pressed=true]{color:var(--ink)}
+.ints .tile{width:62px;height:62px;flex:none;border-radius:14px;background:#F4F2F7;display:grid;place-items:center;font:600 13px "Geist Mono",monospace;color:#3D3449;transition:background .3s,transform .3s}
+.ints button[aria-pressed=true] .tile{background:var(--lav);transform:scale(1.04)}
+.pvis .core{position:relative;z-index:2;display:grid;place-items:center}
+.pvis .core canvas{width:min(100%,260px);aspect-ratio:1}
+.ptags{position:relative;z-index:2;align-self:end;margin-bottom:120px;display:flex;flex-wrap:wrap;gap:6px 14px;font-size:15px;color:var(--mut);text-align:left}
+.ptags span{transition:color .3s}.ptags span.on{color:var(--v2)}
+@media(max-width:900px){.cols3{grid-template-columns:minmax(0,1fr)}.pvis{grid-template-columns:minmax(0,1fr);height:auto;padding:24px 20px;gap:24px}.ints{grid-template-columns:repeat(2,minmax(0,1fr))}.ints button{justify-content:flex-start;flex-direction:row-reverse;text-align:left}.ints .tile{width:44px;height:44px}.ints button{font-size:15px;gap:12px}.pvis .core{order:-1}.pvis .core canvas{width:200px}.ptags{margin:0;justify-content:center}}
 
 /* ========== 4 · a quién servimos ========== */
-.serve{padding:150px 0 110px;text-align:center}
+.serve{padding:64px 0 64px;text-align:center}
 .serve h2,.events h2{font-size:clamp(34px,4.2vw,58px);line-height:1.04;max-width:14em;margin:14px auto 48px}
 .cards2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;max-width:1040px;margin:0 auto;text-align:left}
-.scard{background:var(--card);border-radius:20px;padding:16px 16px 22px;display:grid;gap:10px}
+.scard{display:grid;gap:10px}
 .scard .im{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;display:grid;place-items:center;margin-bottom:10px}
-.scard .im canvas[data-ax]{position:relative;width:38%;aspect-ratio:1}
-.scard h3{font-size:28px;letter-spacing:-.025em;padding:0 6px}
-.scard p{color:var(--mut);padding:0 6px;margin-bottom:12px}
-.scard .btn{justify-self:start;margin-left:6px}
+.scard .im{background:var(--lav)}.scard .im canvas[data-ax]{position:relative;width:30%;aspect-ratio:1}
+.scard h3{font-size:28px;letter-spacing:-.025em}
+.scard p{color:var(--mut);margin-bottom:12px}
+.scard .btn{justify-self:start}
 @media(max-width:760px){.cards2{grid-template-columns:minmax(0,1fr)}}
 
 /* ========== 5 · testimonio ========== */
+.qwrap{background:var(--lav);padding:64px 0}
 .quote{background:var(--deep);color:#fff;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;padding:24px}
 .quote .ph{position:relative;min-height:560px;border-radius:16px;overflow:hidden;background:#311A52;display:grid;place-items:center}
-.quote .ph span{position:relative;font-size:14px;color:#C9B5EA;background:rgba(36,18,61,.7);padding:8px 14px;border-radius:999px}
+.quote .ph [data-mark]{position:relative;width:136px;height:136px;color:#fff}
 .quote .tx{display:flex;flex-direction:column;padding:14px 16px 10px 0}
 .quote .mono{color:#CDBBEA}
 .quote h2{color:var(--lav);font-size:clamp(34px,4.2vw,58px);line-height:1.02;margin-top:28px}
@@ -111,7 +131,8 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
 @media(max-width:860px){.quote{grid-template-columns:minmax(0,1fr)}.quote .ph{min-height:280px}.quote blockquote{margin-top:48px}}
 
 /* ========== 6 · lista filtrable ========== */
-.events{padding:140px 0 120px}
+.evwrap{background:var(--gray)}
+.events{padding:64px clamp(20px,3vw,40px) 64px}
 .events h2{margin:14px 0 14px;text-align:left}
 .events .lead{color:var(--mut);margin-bottom:32px}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:28px}
@@ -128,6 +149,7 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
 @media(max-width:900px){.row{grid-template-columns:minmax(0,1fr) auto;gap:6px 16px}.row .mono{grid-column:1/-1}.row .loc{grid-column:1/-1}.row .tag{grid-row:2;grid-column:2}}
 
 /* ========== 7 · llamado a la acción oscuro ========== */
+.ctawrap{padding-top:64px}
 .cta{background:#09080C;color:#fff;min-height:540px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:40px}
 .cta .l{display:flex;flex-direction:column;gap:28px;z-index:2}
 .cta .mono{color:#A9A2B6}
@@ -170,16 +192,15 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
 <main id="top">
 <!-- 2 · hero -->
 <header class="hero">
- <h1>Orquesta tu estrategia de tecnología desde un solo producto</h1>
+ <canvas class="ic" data-ax="splash" data-g="72" data-ink="#D2AEFF" role="img" aria-label="El logotipo de Axelior se forma por división"></canvas>
+ <h1>Tu estrategia tecnológica en una sola plataforma</h1>
  <p>Axelior es un centro de excelencia en Producto, Arquitectura, Ingeniería y DevSecOps que parte de tu negocio para habilitar las capacidades que lo hacen crecer.</p>
- <div class="vis"><canvas data-ax="splash" data-g="120" data-ink="#111015" role="img" aria-label="El logotipo de Axelior se forma por división: uno, dos, cuatro y ocho"></canvas></div>
 </header>
 <section class="block what" id="que">
- <canvas data-mosaic="bottom" data-cell="36" data-reach=".55" data-c1="#C99BFF" data-c2="#D9BAFF" data-period="2.6"></canvas>
  <span class="mono">Qué hacemos</span>
  <h2>Convertimos tus indicadores en capacidades de producto</h2>
  <div class="fromto in">
-  <div><span class="mono">Antes</span><h3>Iniciativas sueltas y deuda técnica que crece</h3><p>La tecnología avanza por proyectos aislados, sin conexión con lo que mide el negocio.</p></div>
+  <div id="from"><span class="mono">Antes</span><h3>Iniciativas sueltas y deuda técnica que crece</h3><p>La tecnología avanza por proyectos aislados, sin conexión con lo que mide el negocio.</p></div>
   <div class="to" id="to"><span class="mono">Con Axelior</span><h3>Una estrategia que escala cada año</h3><p>Cada capacidad que habilitamos responde a un indicador y deja una base más sólida para el siguiente ciclo.</p></div>
  </div>
  <a class="btn k" href="#como" style="position:relative">Ver cómo trabajamos<i aria-hidden="true">›</i></a>
@@ -188,53 +209,70 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
 <!-- 3 · recorrido por pasos -->
 <section class="how" id="como" style="--n:5" aria-label="Cómo lo hacemos">
  <div class="block stick">
+  <canvas data-mosaic="frame" data-cell="40" data-reach=".35" data-c1="#F1E6FF" data-c2="#F7F1FF" data-period="3"></canvas>
   <div class="txt">
    <span class="mono">Cómo lo hacemos</span>
    <div class="slide" id="slide" aria-live="polite"></div>
    <div class="hf"><a class="btn v s" href="#contacto">Hablemos</a></div>
   </div>
-  <div class="stage"><canvas id="stageCv" data-ax="splash" data-g="120" data-ink="#7F35E6" aria-hidden="true"></canvas>
-   <div class="arrows" style="position:absolute;left:0;bottom:0"><button class="rbtn" id="up" aria-label="Paso anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l5-5 5 5"/></svg></button><button class="rbtn" id="dn" aria-label="Paso siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6l5 5 5-5"/></svg></button></div>
-  </div>
+  <div class="stage"><canvas id="stageCv" data-ax="splash" data-g="120" data-ink="#7F35E6" aria-hidden="true"></canvas></div>
+   <div class="arrows"><button class="rbtn" id="up" aria-label="Paso anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 10l5-5 5 5"/></svg></button><button class="rbtn" id="dn" aria-label="Paso siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6l5 5 5-5"/></svg></button></div>
   <div class="dots" id="dots" role="group" aria-label="Pasos"></div>
   <div class="count" id="count" aria-hidden="true">00</div>
  </div>
 </section>
 
-<!-- 4 · a quién servimos -->
-<section class="serve in" id="clientes">
- <span class="mono">A quién servimos</span>
- <h2>Tecnología y negocio avanzando al mismo ritmo</h2>
- <div class="cards2">
-  <article class="scard"><div class="im" style="background:#DCEEFF"><canvas data-mosaic="frame" data-cell="16" data-reach=".6" data-c1="#A9D2FF" data-c2="#C4E0FF"></canvas><canvas data-ax="datos" data-g="72" data-ink="#7F35E6" aria-hidden="true"></canvas></div>
-   <h3>Para líderes de negocio</h3><p>Conecta cada inversión en tecnología con los indicadores que reportas.</p><a class="btn k" href="#contacto">Saber más<i aria-hidden="true">›</i></a></article>
-  <article class="scard"><div class="im" style="background:#F3EBFF"><canvas data-mosaic="frame" data-cell="16" data-reach=".6" data-c1="#D9BEFF" data-c2="#E8D7FF"></canvas><canvas data-ax="arquitectura" data-g="72" data-ink="#7F35E6" aria-hidden="true"></canvas></div>
-   <h3>Para líderes de tecnología</h3><p>Suma especialistas en cuatro dominios sin perder el control de tu arquitectura.</p><a class="btn k" href="#contacto">Saber más<i aria-hidden="true">›</i></a></article>
+<!-- 4 · plataforma Axel (contenido de ejemplo: en Figma son placeholders "Title") -->
+<section class="plat" id="plataforma" aria-label="Plataforma Axel">
+ <span class="mono">Plataforma Axel</span>
+ <h2>Todo tu ecosistema en un solo lugar</h2>
+ <div class="cols3">
+  <div><h3>Centraliza tus capacidades</h3><p>Reúne en un solo producto las capacidades tecnológicas de tu empresa y su estado.</p></div>
+  <div><h3>Conecta tus herramientas</h3><p>Se integra con tu nube, tus repositorios y tus datos sin reemplazar lo que ya funciona.</p></div>
+  <div><h3>Anticipa la deuda técnica</h3><p>Detecta riesgos antes de que frenen la estrategia y propone qué habilitar primero.</p></div>
+ </div>
+ <div class="pvis">
+  <canvas class="flow" id="flow" aria-hidden="true"></canvas>
+  <ul class="ints" id="ints" aria-label="Integraciones de ejemplo"></ul>
+  <div class="core"><canvas data-ax="latido" data-g="96" data-ink="#7F35E6" role="img" aria-label="Axel recibe la información de tus herramientas"></canvas></div>
+  <div class="ptags" id="ptags" aria-label="Qué organiza Axel"></div>
  </div>
 </section>
 
 <!-- 5 · testimonio -->
-<section class="block quote" aria-label="Testimonios">
- <div class="ph"><canvas data-mosaic="frame" data-cell="28" data-reach=".5" data-c1="#4A2A78" data-c2="#3B2163"></canvas><span>Foto del cliente</span></div>
+<div class="qwrap"><section class="block quote" aria-label="Testimonios">
+ <div class="ph"><canvas data-mosaic="frame" data-cell="28" data-reach=".5" data-c1="#4A2A78" data-c2="#3B2163"></canvas><span data-mark></span></div>
  <div class="tx">
   <span class="mono">Testimonios</span>
   <h2>Lo que dicen nuestros clientes</h2>
   <blockquote id="qt">Aquí va la cita de un cliente real: qué indicador movió y qué capacidad habilitamos juntos.<cite><b>Nombre del cliente</b>Cargo, empresa</cite></blockquote>
   <div class="ar"><button class="rbtn" id="qp" aria-label="Testimonio anterior"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 3L5 8l5 5"/></svg></button><button class="rbtn" id="qn" aria-label="Testimonio siguiente"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 3l5 5-5 5"/></svg></button></div>
  </div>
+</section></div>
+
+<!-- 4b · a quién servimos -->
+<section class="serve in" id="clientes">
+ <span class="mono">A quién servimos</span>
+ <h2>Tecnología y negocio avanzando al mismo ritmo</h2>
+ <div class="cards2">
+  <article class="scard"><div class="im"><canvas data-mosaic="frame" data-cell="16" data-reach=".45" data-c1="#DDBFFF" data-c2="#E9D6FF"></canvas><canvas data-ax="latido" data-g="72" data-ink="#7F35E6" aria-hidden="true"></canvas></div>
+   <h3>Para líderes de negocio</h3><p>Conecta cada inversión en tecnología con los indicadores que reportas.</p><a class="btn k" href="#contacto">Saber más<i aria-hidden="true">›</i></a></article>
+  <article class="scard"><div class="im"><canvas data-mosaic="frame" data-cell="16" data-reach=".45" data-c1="#DDBFFF" data-c2="#E9D6FF"></canvas><canvas data-ax="latido" data-g="72" data-off=".5" data-ink="#7F35E6" aria-hidden="true"></canvas></div>
+   <h3>Para líderes de tecnología y producto</h3><p>Suma especialistas en cuatro dominios sin perder el control de tu arquitectura.</p><a class="btn k" href="#contacto">Saber más<i aria-hidden="true">›</i></a></article>
+ </div>
 </section>
 
 <!-- 6 · lista filtrable -->
-<section class="events in" id="capacidades">
+<div class="evwrap"><section class="events in" id="capacidades">
  <span class="mono">Capacidades</span>
  <h2>Lo que habilitamos en tu producto</h2>
  <p class="lead">Agenda una sesión sobre la capacidad que más te urge.</p>
  <div class="chips" id="chips" role="group" aria-label="Filtrar por dominio"></div>
  <div class="rows" id="rows"></div>
-</section>
+</section></div>
 
 <!-- 7 · llamado a la acción -->
-<section class="block cta" id="contacto">
+<div class="ctawrap"><section class="block cta" id="contacto">
  <div class="l">
   <span class="mono">¿Empezamos?</span>
   <h2>Lleva tu estrategia al siguiente año</h2>
@@ -242,7 +280,7 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
   <p>Partimos de tus indicadores y en la primera sesión te mostramos qué capacidades habilitar primero.</p>
  </div>
  <div class="r"><canvas data-ax="esfera" data-g="96" data-ink="#B371FF" aria-hidden="true"></canvas></div>
-</section>
+</section></div>
 </main>
 
 <!-- 8 · pie -->
@@ -252,7 +290,7 @@ canvas[data-mosaic]{position:absolute;inset:0;width:100%;height:100%;pointer-eve
   <div class="tag2"><span>Orquesta tu estrategia de tecnología desde un solo producto</span><a href="https://axelior.ai">axelior.ai</a></div>
   <div class="cols">
    <div><h4>Dominios</h4><a href="#como">Producto</a><a href="#como">Arquitectura</a><a href="#como">Ingeniería</a><a href="#como">DevSecOps</a></div>
-   <div><h4>Axel</h4><a href="#que">Qué es Axel</a><a href="#contacto">Solicitar demo</a></div>
+   <div><h4>Axel</h4><a href="#plataforma">Qué es Axel</a><a href="#contacto">Solicitar demo</a></div>
    <div><h4>Compañía</h4><a href="#que">Nosotros</a><a href="#clientes">Clientes</a><a href="#capacidades">Capacidades</a></div>
    <div><h4>Legal</h4><a href="#top">Privacidad</a><a href="#top">Términos</a></div>
   </div>
@@ -289,13 +327,36 @@ const go=i=>{i=Math.max(0,Math.min(STEPS.length-1,i));const tot=how.offsetHeight
 $('up').onclick=()=>go(cur-1);$('dn').onclick=()=>go(cur+1);dots.onclick=e=>{const b=e.target.closest('[data-i]');if(b)go(+b.dataset.i)};
 
 // ---------- antes → después ----------
-const to=$('to');
+const to=$('to'),from=$('from');
 function onScroll(){setStep(Math.min(STEPS.length-1,Math.floor(prog()*STEPS.length)));
- const r=to.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(innerHeight*.4)));to.style.opacity=still()?1:(.3+.7*k).toFixed(2)}
+ const r=to.getBoundingClientRect(),k=Math.min(1,Math.max(0,(innerHeight*.85-r.top)/(innerHeight*.4)));to.style.opacity=still()?1:(.35+.65*k).toFixed(2);from.style.opacity=still()?.4:(1-.6*k).toFixed(2)}
 addEventListener('scroll',onScroll,{passive:true});addEventListener('resize',onScroll);
 
+// ---------- plataforma: integraciones → Axel (datos de ejemplo) ----------
+const INT=[['Google Cloud','GC'],['Azure DevOps','Az'],['AWS','aws'],['PostgreSQL','PG']];
+const TG=['Tareas de dev','FinOps','Arquetipos','Cloud','DevSecOps','Datos'];
+const MAP=[[3,5],[0,4],[3,1],[5,2]];let ai=1,auto=true,lastSw=0;
+$('ints').innerHTML=INT.map((x,i)=>`<li><button type="button" data-i="${i}">${x[0]}<span class="tile" aria-hidden="true">${x[1]}</span></button></li>`).join('');
+$('ptags').innerHTML=TG.map(t=>`<span>${t}</span>`).join('');
+function setInt(i){ai=i;[...$('ints').querySelectorAll('button')].forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));[...$('ptags').children].forEach((t,k)=>t.classList.toggle('on',MAP[i].includes(k)))}
+$('ints').onclick=e=>{const b=e.target.closest('[data-i]');if(b){auto=false;setInt(+b.dataset.i)}};setInt(1);
+// flujo de píxeles: de la integración activa al núcleo y del núcleo a las etiquetas
+const fl=$('flow'),fx=fl.getContext('2d'),P=[];let fvis=false;new IntersectionObserver(e=>fvis=e[0].isIntersecting).observe(fl);
+function ptsOf(el,box){const r=el.getBoundingClientRect();return{x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2}}
+function flow(now){requestAnimationFrame(flow);if(!fvis)return;
+ if(auto&&!still()&&now-lastSw>2600){lastSw=now;setInt((ai+1)%INT.length)}
+ const box=fl.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(fl.width!==Math.round(box.width*d)){fl.width=Math.round(box.width*d);fl.height=Math.round(box.height*d)}
+ fx.setTransform(d,0,0,d,0,0);fx.clearRect(0,0,box.width,box.height);if(still()||innerWidth<900)return;
+ const a=ptsOf($('ints').querySelectorAll('.tile')[ai],box),c=ptsOf(document.querySelector('.pvis .core canvas'),box),tg=[...$('ptags').children].filter(t=>t.classList.contains('on')).map(t=>ptsOf(t,box));
+ if(Math.random()<.5)P.push({t:0,s:.006+Math.random()*.006,a,b:{x:c.x-60,y:c.y},j:(Math.random()-.5)*40});
+ if(tg.length&&Math.random()<.25){const T=tg[Math.floor(Math.random()*tg.length)];P.push({t:0,s:.008+Math.random()*.006,a:{x:c.x+60,y:c.y},b:{x:T.x,y:T.y-18},j:(Math.random()-.5)*50})}
+ for(let i=P.length-1;i>=0;i--){const p=P[i];p.t+=p.s;if(p.t>=1){P.splice(i,1);continue}
+  const e=p.t,x=p.a.x+(p.b.x-p.a.x)*e,y=p.a.y+(p.b.y-p.a.y)*e+Math.sin(e*Math.PI)*p.j,q=6;
+  fx.globalAlpha=Math.sin(e*Math.PI);fx.fillStyle=e<.5?'#B371FF':'#7F35E6';fx.fillRect(Math.round(x/q)*q,Math.round(y/q)*q,q-1,q-1)}fx.globalAlpha=1}
+requestAnimationFrame(flow);
+
 // ---------- testimonios (espacios hasta tener citas reales) ----------
-const Q=[{q:'Aquí va la cita de un cliente real: qué indicador movió y qué capacidad habilitamos juntos.',n:'Nombre del cliente',c:'Cargo, empresa'},{q:'Segundo testimonio pendiente: idealmente de un líder de tecnología.',n:'Nombre del cliente',c:'Cargo, empresa'}];let qi=0;
+const Q=[{q:'Aquí va la cita de un cliente real: qué indicador movió y qué capacidad habilitamos juntos.',n:'Nombre del cliente',c:'Cargo, empresa'},{q:'Segundo testimonio pendiente: idealmente de un líder de tecnología.',n:'Nombre del cliente',c:'Cargo, empresa'},{q:'Tercer testimonio pendiente: un caso de modernización con su indicador.',n:'Nombre del cliente',c:'Cargo, empresa'}];let qi=0;
 const showQ=d=>{qi=(qi+d+Q.length)%Q.length;const x=Q[qi];$('qt').innerHTML=`${x.q}<cite><b>${x.n}</b>${x.c}</cite>`};
 $('qp').onclick=()=>showQ(-1);$('qn').onclick=()=>showQ(1);
 

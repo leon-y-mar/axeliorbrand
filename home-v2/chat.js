@@ -41,6 +41,8 @@ const css=`
 .ax-fab:hover{transform:translateY(-2px)}
 .ax-fab canvas{width:38px;height:38px;border-radius:50%;background:#B371FF}
 .ax-fab[aria-expanded=true]{display:none}
+.ax-fab{transition:transform .2s,padding .25s,gap .25s}.ax-fab span{max-width:200px;overflow:hidden;white-space:nowrap;transition:max-width .25s,opacity .2s}
+.ax-fab.mini{padding:0 7px;gap:0}.ax-fab.mini span{max-width:0;opacity:0}
 .ax-pan{position:fixed;right:20px;bottom:20px;z-index:91;width:min(400px,calc(100vw - 24px));height:min(620px,calc(100dvh - 110px));display:none;flex-direction:column;background:#fff;color:#111015;border-radius:24px;overflow:hidden;box-shadow:0 30px 80px -20px rgba(36,18,61,.45),0 0 0 1px rgba(17,16,21,.06);font:15px/1.5 Geist,system-ui,sans-serif}
 .ax-pan.on{display:flex;animation:axin .25s ease both}@keyframes axin{from{opacity:0;transform:translateY(12px)}}
 .ax-hd{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 16px;background:#B371FF}
@@ -68,7 +70,7 @@ const css=`
 const st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 
 const wrap=document.createElement('div');
-wrap.innerHTML=`<button class="ax-fab" id="axFab" aria-expanded="false" aria-controls="axPan"><canvas data-ax="latido" data-g="40" data-ink="#111015" aria-hidden="true"></canvas>Pregúntale a Axel</button>
+wrap.innerHTML=`<button class="ax-fab" id="axFab" aria-expanded="false" aria-controls="axPan"><canvas data-ax="latido" data-g="40" data-ink="#111015" aria-hidden="true"></canvas><span>Pregúntale a Axel</span></button>
 <section class="ax-pan" id="axPan" role="dialog" aria-label="Chat con Axel">
  <div class="ax-hd"><canvas data-ax="axel" data-g="40" data-ink="#B371FF" aria-hidden="true"></canvas><div><b>Axel</b><small>Asistente de Axelior</small></div>
   <button class="ax-x" id="axX" aria-label="Cerrar chat"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#111015" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
@@ -91,7 +93,8 @@ greet();
 
 const open=()=>{pan.classList.add('on');fab.setAttribute('aria-expanded','true');setTimeout(()=>inp.focus(),50)};
 const close=()=>{pan.classList.remove('on');fab.setAttribute('aria-expanded','false');fab.focus()};
-fab.onclick=open;$('axX').onclick=close;
+fab.onclick=open;fab.setAttribute('aria-label','Pregúntale a Axel');
+const mini=()=>fab.classList.toggle('mini',scrollY>400);addEventListener('scroll',mini,{passive:true});mini();$('axX').onclick=close;
 pan.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
 // los CTA "Hablemos" siguen yendo a contacto; el chat es un canal aparte
 inp.addEventListener('input',()=>{inp.style.height='auto';inp.style.height=Math.min(120,inp.scrollHeight)+'px'});
